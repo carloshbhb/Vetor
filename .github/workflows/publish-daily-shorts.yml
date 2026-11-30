@@ -44,7 +44,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          pip install edge-tts aiohttp
+          pip install edge-tts aiohttp -r video/requirements-audio.txt
 
       - name: Install dependencies (CPU ONNX runtime only)
         env:
