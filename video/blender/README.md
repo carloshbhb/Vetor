@@ -42,6 +42,24 @@ Equivalent client configuration:
 
 Upstream: [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender).
 
+### Windows one-command setup
+
+From the repository root in PowerShell:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\video\blender\install-blender-mcp.ps1
+~~~
+
+The installer runs `uvx mcp-for-blender install-addon` and, when the Codex CLI is available, registers the local MCP with `BLENDER_MCP_SAFE_MODE=1`, `BLENDER_HOST=127.0.0.1` and port `9876`. It does not launch Blender for you and does not make the addon active.
+
+After enabling and starting the addon in Blender, verify the loopback listener:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\video\blender\check-blender-mcp.ps1
+~~~
+
+The checker intentionally refuses non-loopback addresses. It only tests TCP reachability; it does not prove the Blender-side tool session is authenticated or ready.
+
 ## 2. Author the product model
 
 Use the actual listing photos, official dimensions and product documentation as references. Create only details that are visible or documented. Do not infer hidden internals, ports, buttons, seams, materials or included accessories from a generic category archetype.
