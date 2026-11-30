@@ -1,8 +1,15 @@
 import { normalizeVetorTemplateId, VETOR_VISUAL_TEMPLATES } from "./visual-template-registry.mjs";
 import { selectShotcraftRecipe } from "./shotcraft-recipe-registry.mjs";
 import { selectPixelFxEffect } from "./pixel-fx-recipe-registry.mjs";
+import { selectCreativePromptRecipe } from "./creative-prompt-registry.mjs";
 
 const DIRECTING = Object.freeze({
+  "storytelling": {
+    primary: "hand-drawn-narrative",
+    support: ["cinematic-2d", "data-storytelling"],
+    transition: "layered-wipe",
+    energy: "medium",
+  },
   "rain": {
     primary: "pixel-fx-atmosphere",
     support: ["cinematic-2d", "data-storytelling"],
@@ -89,6 +96,7 @@ const LAYERS = Object.freeze({
   "comparison-arena": ["split-screen", "scoreboard", "arena-impact"],
   "editorial-luxury": ["editorial-frame", "negative-space", "slow-drift"],
   "pixel-fx-atmosphere": ["pixel-art-weather", "pixel-rain-overlay", "deterministic-pixel-fx"],
+  "hand-drawn-narrative": ["hand-painted-linework", "boiling-ink", "scene-bridges"],
 });
 
 function normalize(value) {
@@ -101,6 +109,7 @@ export function classifyNarrativeBeat(scene = {}, index = 0) {
     scene.type, scene.kind, scene.visualCue, scene.text, scene.title,
     ...(Array.isArray(scene.brollKeywords) ? scene.brollKeywords : []),
   ].filter(Boolean).join(" "));
+  if (/historia|historico|cronologia|linha do tempo|timeline|documentario|documentary|como funciona|etapas|passo a passo|processo|origem|evolucao/.test(text)) return "storytelling";
   if (/chuva|chuvoso|tempestade|temporal|rain|rainfall|downpour|thunderstorm/.test(text)) return "rain";
   if (/nevasca|neve|granizo|snow|hail|blizzard|vento|wind|previsao do tempo|weather|clima/.test(text)) return "weather";
   if (/preco|valor|custo|oferta|desconto|parcel/.test(text)) return "price-check";
@@ -301,6 +310,7 @@ export function planVetorSceneMixes({
   verified3DModel = null,
   hasUnverified3DModel = false,
   manualShotcraftRecipeId = null,
+  audioAnalysis = null,
 } = {}) {
   const manual = normalizeVetorTemplateId(manualTemplateId);
   let previousPrimary = null;
@@ -311,6 +321,7 @@ export function planVetorSceneMixes({
     const beat = classifyNarrativeBeat(scene, index);
     const direction = DIRECTING[beat] || DIRECTING.feature;
     const pixelFx = selectPixelFxEffect({ scene, beat });
+    const promptRecipe = selectCreativePromptRecipe({ beat, scene, title, category });
     const sceneHasBroll = Array.isArray(hasBroll) ? Boolean(hasBroll[index]) : Boolean(hasBroll);
     const aiSuggestions = Array.isArray(scene.visualTemplates)
       ? scene.visualTemplates.map(normalizeVetorTemplateId).filter(Boolean).slice(0, 3)
@@ -330,6 +341,34 @@ export function planVetorSceneMixes({
       primary = next;
     }
     previousPrimary = primary;
+
+    const postProcessingPreset = scene.postProcessingPreset || (
+      primary === "hologram-hud" ? "hud-clean" :
+      ["premium-product-3d", "comparison-arena", "exploded-teardown"].includes(primary) ? "cinematic-glow" : null
+    );
+    const handDrawnStyleId = primary === "hand-drawn-narrative"
+      ? (scene.handDrawnStyleId || promptRecipe.handDrawnStyleId || "story")
+      : null;
+    const sceneStartSeconds = Number.isFinite(Number(scene.startFrame)) ? Number(scene.startFrame) / 30 : 0;
+    const sceneEndSeconds = Number.isFinite(Number(scene.endFrame))
+      ? Number(scene.endFrame) / 30
+      : Number.POSITIVE_INFINITY;
+    const onsetEvents = Array.isArray(audioAnalysis?.onsets) ? audioAnalysis.onsets : [];
+    const sceneOnsets = onsetEvents
+      .filter((event) => Number.isFinite(Number(event?.time)) &&
+        Number(event.time) >= sceneStartSeconds && Number(event.time) < sceneEndSeconds)
+      .slice(0, 32)
+      .map((event) => ({
+        frameOffset: Math.max(0, Math.round((Number(event.time) - sceneStartSeconds) * 30)),
+        strength: Math.max(0, Math.min(1, Number(event.strength) || 0)),
+      }));
+    const audioSync = sceneOnsets.length
+      ? {
+          source: "librosa-onset",
+          onsetFrameOffsets: sceneOnsets.map((event) => event.frameOffset),
+          strengths: sceneOnsets.map((event) => event.strength),
+        }
+      : null;
 
     const templateIds = [primary, ...support].filter((id, itemIndex, all) =>
       all.indexOf(id) === itemIndex && Boolean(getTemplate(id))
@@ -367,6 +406,12 @@ export function planVetorSceneMixes({
       shotcraftRecipeSelection: shotcraftRecipe.selection,
       pixelFxEffectId: pixelFx?.id || null,
       pixelFxSelection: pixelFx?.selection || null,
+      postProcessingPreset: postProcessingPreset || null,
+      handDrawnStyleId,
+      creativePromptRecipeId: promptRecipe.id,
+      creativePromptRecipeSelection: promptRecipe.selection,
+      creativeBrief: promptRecipe.brief,
+      audioSync,
       energy: direction.energy,
       rhythmSeconds: beat === "hook" || beat === "comparison" ? 1.8 : 2.5,
       visualLayers,
@@ -377,7 +422,9 @@ export function planVetorSceneMixes({
         `Direção principal: ${getTemplate(primary)?.name || primary}`,
         `Combinação: ${names.slice(1).join(" + ") || "sem camada secundária"}`,
         `Shotcraft: ${shotcraftRecipe.id} (${shotcraftRecipe.selection})`,
-        pixelFx ? `PixelFX: ${pixelFx.id} (${pixelFx.selection})` : "",
+        pixelFx ? "PixelFX: " + pixelFx.id + " (" + pixelFx.selection + ")" : "",
+        "Brief Vetor: " + promptRecipe.id + " (" + promptRecipe.selection + ")",
+        audioSync ? "Sincronismo de áudio: " + audioSync.onsetFrameOffsets.length + " pontos de onset" : "",
         title ? `Produto: ${title}` : "",
         category ? `Categoria: ${category}` : "",
         typeof scene.visualIntent === "string" ? `Intenção visual: ${scene.visualIntent.slice(0, 240)}` : "",
