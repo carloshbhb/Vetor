@@ -113,20 +113,21 @@ export const HandDrawnScene: React.FC<{
 
   return (
     <AbsoluteFill style={{ pointerEvents: 'none', justifyContent: 'center', alignItems: 'center', opacity }}>
-      <canvas
-        ref={canvasRef}
-        width={WIDTH}
-        height={HEIGHT}
-        aria-hidden="true"
-        style={{
-          display: 'block',
-          width: '100%',
-          height: '100%',
-          maxHeight: '100%',
-          objectFit: 'contain',
-          mixBlendMode: 'screen',
-        }}
-      />
+      <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', maxHeight: '100%', overflow: 'hidden' }}>
+        <canvas
+          ref={canvasRef}
+          width={WIDTH}
+          height={HEIGHT}
+          aria-hidden="true"
+          style={{
+            display: 'block',
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            mixBlendMode: 'screen',
+          }}
+        />
+      </div>
     </AbsoluteFill>
   );
 };
