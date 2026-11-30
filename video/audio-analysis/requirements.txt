@@ -1,0 +1,4 @@
+# Optional analysis worker only; never install into the Remotion/YouTube runtime.
+librosa==0.11.0
+numpy>=1.24,<3
+soundfile>=0.12,<1
