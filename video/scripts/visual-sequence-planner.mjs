@@ -1,7 +1,20 @@
 import { normalizeVetorTemplateId, VETOR_VISUAL_TEMPLATES } from "./visual-template-registry.mjs";
 import { selectShotcraftRecipe } from "./shotcraft-recipe-registry.mjs";
+import { selectPixelFxEffect } from "./pixel-fx-recipe-registry.mjs";
 
 const DIRECTING = Object.freeze({
+  "rain": {
+    primary: "pixel-fx-atmosphere",
+    support: ["cinematic-2d", "data-storytelling"],
+    transition: "layered-wipe",
+    energy: "high",
+  },
+  "weather": {
+    primary: "cinematic-2d",
+    support: ["data-storytelling", "kinetic-typography"],
+    transition: "layered-wipe",
+    energy: "high",
+  },
   "price-check": {
     primary: "data-storytelling",
     support: ["kinetic-typography", "editorial-luxury"],
@@ -75,6 +88,7 @@ const LAYERS = Object.freeze({
   "data-storytelling": ["animated-metric", "data-viz", "number-counter"],
   "comparison-arena": ["split-screen", "scoreboard", "arena-impact"],
   "editorial-luxury": ["editorial-frame", "negative-space", "slow-drift"],
+  "pixel-fx-atmosphere": ["pixel-art-weather", "pixel-rain-overlay", "deterministic-pixel-fx"],
 });
 
 function normalize(value) {
@@ -87,6 +101,8 @@ export function classifyNarrativeBeat(scene = {}, index = 0) {
     scene.type, scene.kind, scene.visualCue, scene.text, scene.title,
     ...(Array.isArray(scene.brollKeywords) ? scene.brollKeywords : []),
   ].filter(Boolean).join(" "));
+  if (/chuva|chuvoso|tempestade|temporal|rain|rainfall|downpour|thunderstorm/.test(text)) return "rain";
+  if (/nevasca|neve|granizo|snow|hail|blizzard|vento|wind|previsao do tempo|weather|clima/.test(text)) return "weather";
   if (/preco|valor|custo|oferta|desconto|parcel/.test(text)) return "price-check";
   if (/limitacao|ponto de atencao|ressalva|contra|nao tem|sem gps|sem nfc|incompatib|garantia/.test(text)) return "tradeoff";
   if (/compar|versus|\bvs\b|alternativa|concorrente|qual comprar/.test(text)) return "comparison";
@@ -294,6 +310,7 @@ export function planVetorSceneMixes({
   return (Array.isArray(scenes) ? scenes : []).map((scene, index) => {
     const beat = classifyNarrativeBeat(scene, index);
     const direction = DIRECTING[beat] || DIRECTING.feature;
+    const pixelFx = selectPixelFxEffect({ scene, beat });
     const sceneHasBroll = Array.isArray(hasBroll) ? Boolean(hasBroll[index]) : Boolean(hasBroll);
     const aiSuggestions = Array.isArray(scene.visualTemplates)
       ? scene.visualTemplates.map(normalizeVetorTemplateId).filter(Boolean).slice(0, 3)
@@ -348,6 +365,8 @@ export function planVetorSceneMixes({
       shotcraftRecipeId: shotcraftRecipe.id,
       shotcraftRecipeCategory: shotcraftRecipe.category,
       shotcraftRecipeSelection: shotcraftRecipe.selection,
+      pixelFxEffectId: pixelFx?.id || null,
+      pixelFxSelection: pixelFx?.selection || null,
       energy: direction.energy,
       rhythmSeconds: beat === "hook" || beat === "comparison" ? 1.8 : 2.5,
       visualLayers,
@@ -358,6 +377,7 @@ export function planVetorSceneMixes({
         `Direção principal: ${getTemplate(primary)?.name || primary}`,
         `Combinação: ${names.slice(1).join(" + ") || "sem camada secundária"}`,
         `Shotcraft: ${shotcraftRecipe.id} (${shotcraftRecipe.selection})`,
+        pixelFx ? `PixelFX: ${pixelFx.id} (${pixelFx.selection})` : "",
         title ? `Produto: ${title}` : "",
         category ? `Categoria: ${category}` : "",
         typeof scene.visualIntent === "string" ? `Intenção visual: ${scene.visualIntent.slice(0, 240)}` : "",

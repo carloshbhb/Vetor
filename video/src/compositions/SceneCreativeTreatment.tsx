@@ -3,6 +3,7 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import { ThreeMotionGraphicsScene, type ThreeMotionVariant } from '../motion-graphics/ThreeMotionGraphicsScene';
 import { SceneMotionGraphicsRenderer } from '../motion-graphics/SceneMotionGraphicsRenderer';
 import { ShotcraftRecipeRenderer } from '../motion-graphics/ShotcraftRecipeRenderer';
+import { PixelFxOverlay } from '../motion-graphics/PixelFxOverlay';
 import { SHORTS_SAFE_ZONE } from '../utils/shorts-safe-zone';
 import { LANDSCAPE_OVERLAY_SAFE_ZONE } from '../utils/landscape-safe-zone';
 import { fitHeadlineSize, truncateHeadline } from '../utils/scene-headline';
@@ -29,6 +30,8 @@ export type SceneCreativeDirection = {
   shotcraftRecipeId?: string;
   shotcraftRecipeCategory?: string;
   shotcraftRecipeSelection?: 'narrative-auto' | 'manual' | 'scene-manual';
+  pixelFxEffectId?: string | null;
+  pixelFxSelection?: 'narrative-auto' | 'scene-manual' | null;
   renderPlan?: {
     version: number;
     renderer: string;
@@ -216,6 +219,10 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
         <AbsoluteFill style={{ opacity: threeOpacity }}>
           <ThreeMotionGraphicsScene variant={variant} accentColor={accent} />
         </AbsoluteFill>
+      ) : null}
+
+      {plan.pixelFxEffectId ? (
+        <PixelFxOverlay effectId={plan.pixelFxEffectId} />
       ) : null}
 
       {plan.renderPlan?.renderer === 'motion-graphics' ? (

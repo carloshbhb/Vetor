@@ -178,6 +178,8 @@ jobs:
               "supportTemplates": ["kinetic-typography", "cinematic-2d"],
               "templateIds": ["premium-product-3d", "kinetic-typography", "cinematic-2d"],
               "templateNames": ["Premium Product 3D", "Kinetic Typography", "Cinematic 2D"],
+              "pixelFxEffectId": "rain",
+              "pixelFxSelection": "scene-manual",
               "transitionIn": "cinematic-wipe",
               "energy": "high",
               "rhythmSeconds": 1.8,

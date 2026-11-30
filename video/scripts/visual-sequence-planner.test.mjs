@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { planVetorSceneMixes, classifyNarrativeBeat } from "./visual-sequence-planner.mjs";
 import { SHOTCRAFT_RECIPES } from "./shotcraft-recipe-registry.mjs";
+import { listPixelFxEffects, selectPixelFxEffect } from "./pixel-fx-recipe-registry.mjs";
+import { composite, createFrame, createFx } from "pixelfx";
+import * as rain from "pixelfx/fx/weather/rain";
 
 const scenes = [
   { id: 1, text: "Veja o Redmi Pad 2 Pro em destaque", visualCue: "Revelação do produto" },
@@ -75,4 +78,44 @@ const sceneRecipeManual = planVetorSceneMixes({
 assert.equal(sceneRecipeManual[0].shotcraftRecipeId, "chart-live-moves");
 assert.equal(sceneRecipeManual[0].shotcraftRecipeSelection, "scene-manual");
 
-console.log("[visual-sequence-planner] semantic scene direction, mixed styles, Shotcraft routing, manual overrides and asset-awareness passed.");
+const weatherPlan = planVetorSceneMixes({
+  scenes: [{ id: "storm", text: "A tempestade trouxe chuva forte para a região", visualCue: "Temporal e chuva" }],
+});
+assert.equal(weatherPlan[0].narrativeBeat, "rain");
+assert.equal(weatherPlan[0].primaryTemplate, "pixel-fx-atmosphere");
+assert.equal(weatherPlan[0].pixelFxEffectId, "rain");
+assert.equal(weatherPlan[0].pixelFxSelection, "narrative-auto");
+
+const snowPlan = planVetorSceneMixes({
+  scenes: [{ id: "snow", text: "A nevasca cobriu as ruas de neve", visualCue: "Neve e granizo" }],
+});
+assert.equal(snowPlan[0].narrativeBeat, "weather");
+assert.equal(snowPlan[0].pixelFxEffectId, null, "Rain overlay must not be selected for snow scenes");
+
+const manualPixelFx = planVetorSceneMixes({
+  scenes: [{ id: "manual-rain", text: "Cena editorial", pixelFxEffectId: "rain" }],
+});
+assert.equal(manualPixelFx[0].pixelFxEffectId, "rain");
+assert.equal(manualPixelFx[0].pixelFxSelection, "scene-manual");
+assert.deepEqual(listPixelFxEffects().map((effect) => effect.id), ["rain"]);
+assert.equal(selectPixelFxEffect({ scene: { pixelFxEffectId: "not-supported" }, beat: "weather" }), null);
+assert.equal(selectPixelFxEffect({ scene: {}, beat: "feature" }), null);
+
+// Exercise the pinned upstream effect itself, not only the selector. This is an in-memory
+// renderer smoke test; it creates no video artifact and never reaches the publishing worker.
+const pixelFrame = createFrame(320, 180);
+const rainFx = createFx(rain, {
+  x: 160,
+  y: 170,
+  seed: 31,
+  density: 0.72,
+  palette: ["#0E1322", "#1A2440", "#283A5E", "#3A5482", "#5674A8", "#84A6D6", "#C0DCF8", "#F2F8FF"],
+});
+rainFx.update(0.5);
+rainFx.draw(pixelFrame);
+const pixelRgba = new Uint8ClampedArray(320 * 180 * 4);
+composite(pixelFrame, pixelRgba, null, 0.42);
+assert.equal(pixelRgba.length, 320 * 180 * 4);
+assert.ok(pixelRgba.some((channel, index) => index % 4 === 3 && channel > 0), "PixelFX rain should render non-transparent pixels");
+
+console.log("[visual-sequence-planner] semantic scene direction, PixelFX selector and raster smoke, mixed styles, Shotcraft routing, manual overrides and asset-awareness passed.");

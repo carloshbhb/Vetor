@@ -13,11 +13,14 @@ Remotion has its own separate license terms. The licenses above apply only to th
 
 - **Lemo-Opuscar core**: optional render engine fetched on demand from [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar). The core renderer and bundled code are MIT-licensed; the repository's Markdown style guides are CC BY-NC 4.0 with a separate permission for adapting them into the user's own commercial film projects. The initial Vetor integration uses the official core renderer with an original Vetor composition and does not redistribute the style-guide Markdown or third-party demo assets. See the upstream [LICENSE](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE).
 
+## Integrated optional sources
+
+- **PixelFX** — MIT: https://github.com/patch-gg/pixelfx. The production integration pins commit `5294518ce7c72e48b6100a744596e0acf57f2826` and imports only the upstream `weather/rain` effect through the optional Remotion overlay. The upstream effect file credits its adapted Sprite Fusion rain implementation under MIT; the Patch Pixel font and gallery assets are not used.
+
 ## Evaluated but not vendored
 
 - **mcp-for-blender** — MIT: https://github.com/ahujasid/mcp-for-blender (local authoring workflow documented; the MCP server is not installed on the user's workstation by a GitHub change).
 - **librosa** — ISC: https://github.com/librosa/librosa (evaluated; no production dependency added).
-- **PixelFX** — MIT: https://github.com/patch-gg/pixelfx (evaluated; no effect source or bundled assets imported).
 - **awesome-opus5-5-videos**: https://github.com/yihui-dev/awesome-opus5-5-videos (reference collection only; no source prompt files redistributed).
 - **opus-video-prompts**: https://github.com/joeseesun/opus-video-prompts (reference collection only; no source prompt files redistributed).
 

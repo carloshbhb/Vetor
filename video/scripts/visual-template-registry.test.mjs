@@ -6,8 +6,8 @@ import {
   resolveVetorVisualTemplate,
 } from "./visual-template-registry.mjs";
 
-assert.equal(VETOR_VISUAL_TEMPLATES.length, 10);
-assert.equal(listVetorVisualTemplates().length, 10);
+assert.equal(VETOR_VISUAL_TEMPLATES.length, 11);
+assert.equal(listVetorVisualTemplates().length, 11);
 assert.equal(normalizeVetorTemplateId("Premium 3D"), "premium-product-3d");
 assert.equal(normalizeVetorTemplateId("HUD"), "hologram-hud");
 
@@ -31,4 +31,4 @@ assert.ok(["hologram-hud", "premium-product-3d", "data-storytelling"].includes(w
 assert.equal(VETOR_VISUAL_TEMPLATES.every((item) => item.renderer === "remotion"), true);
 assert.equal(VETOR_VISUAL_TEMPLATES.every((item) => Array.isArray(item.capabilities) && item.capabilities.length >= 3), true);
 
-console.log("[visual-template-registry] 10 templates, aliases, manual selection and automatic routing passed.");
+console.log("[visual-template-registry] 11 templates, aliases, manual selection and automatic routing passed.");

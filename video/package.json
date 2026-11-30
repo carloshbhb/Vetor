@@ -24,7 +24,8 @@
     "remotion": "4.0.534",
     "@react-three/fiber": "9.8.2",
     "@remotion/three": "4.0.534",
-    "three": "0.186.1"
+    "three": "0.186.1",
+    "pixelfx": "github:patch-gg/pixelfx#5294518ce7c72e48b6100a744596e0acf57f2826"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

@@ -11,6 +11,7 @@ export interface VisualDirectionSceneInput {
   productModelUrl?: string;
   verifiedComponents?: string[];
   shotcraftRecipeId?: string;
+  pixelFxEffectId?: string;
 }
 
 export interface VisualDirectionPlan {
@@ -26,6 +27,8 @@ export interface VisualDirectionPlan {
   shotcraftRecipeId: string;
   shotcraftRecipeCategory: string;
   shotcraftRecipeSelection: 'narrative-auto' | 'manual' | 'scene-manual';
+  pixelFxEffectId: string | null;
+  pixelFxSelection: 'narrative-auto' | 'scene-manual' | null;
   energy: string;
   rhythmSeconds: number;
   visualLayers: string[];
