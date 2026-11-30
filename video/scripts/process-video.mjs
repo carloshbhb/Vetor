@@ -12,6 +12,7 @@ import { resolveVisualTemplate } from './stickman-template.mjs';
 import { resolveVetorVisualTemplate } from './visual-template-registry.mjs';
 import { planVetorSceneMixes } from './visual-sequence-planner.mjs';
 import { verifyProductModelAssetIntegrity } from './product-model-verification.mjs';
+import { analyzeAudioFile } from './audio-analysis.mjs';
 
 const SITE_URL = (process.env.VETOR_SITE_URL || 'https://www.vetor.blog').replace(/\/$/, '');
 const CRON_SECRET = process.env.CRON_SECRET;
@@ -1156,8 +1157,15 @@ async function processVideo(video) {
       : null;
     const manualShotcraftRecipeId = shotcraftMarker?.recipeId || shotcraftMarker?.style || script.shotcraftRecipeId || null;
 
+    const audioAnalysis = analyzeAudioFile(combinedAudioPath, { kind: "narration" });
+    if (audioAnalysis) {
+      console.log("[LIBROSA] Onsets de fala detectados=" + (audioAnalysis.onsets?.length || 0) +
+        "; a sincronização de legendas continua exclusivamente nos WordBoundary do Edge TTS.");
+    }
+
     const visualSequence = planVetorSceneMixes({
       scenes: scenesWithFrames,
+      audioAnalysis,
       title: video.product_title,
       category: video.product_category,
       manualTemplateId: visualTemplate.selection === "manual" ? visualTemplate.id : null,
