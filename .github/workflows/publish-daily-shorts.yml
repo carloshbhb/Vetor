@@ -44,7 +44,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          pip install edge-tts aiohttp
+          pip install edge-tts aiohttp -r video/requirements-v3-renderer.txt
 
       - name: Install dependencies (CPU ONNX runtime only)
         env:
@@ -197,6 +197,7 @@ jobs:
           path: |
             video/out/video-*.mp4
             video/out/video-*-beats.json
+            video/out/video-*-storyboard-v3.json
             video/out/qa-*-frames/**
           if-no-files-found: ignore
           retention-days: 7

@@ -12,6 +12,7 @@ import { resolveVisualTemplate } from './stickman-template.mjs';
 import { resolveVetorVisualTemplate } from './visual-template-registry.mjs';
 import { planVetorSceneMixes } from './visual-sequence-planner.mjs';
 import { verifyProductModelAssetIntegrity } from './product-model-verification.mjs';
+import { compileV3Storyboard, validateV3Storyboard } from './v3-storyboard.mjs';
 
 const SITE_URL = (process.env.VETOR_SITE_URL || 'https://www.vetor.blog').replace(/\/$/, '');
 const CRON_SECRET = process.env.CRON_SECRET;
@@ -455,6 +456,69 @@ async function renderWithRemotion(videoData, outputPath) {
   } finally {
     if (fs.existsSync(dataPath)) fs.unlinkSync(dataPath);
   }
+}
+
+
+async function renderWithPillowV3(videoData, outputPath, storyboardPath, audioPath) {
+  const script = path.resolve("video/scripts/v3-pillow-renderer.py");
+  const args = [script, "--storyboard", storyboardPath, "--output", outputPath];
+  if (audioPath) args.push("--audio", audioPath);
+  const result = execFileSync(process.env.PYTHON || "python", args, {
+    cwd: process.cwd(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+    timeout: 2700000, maxBuffer: 5 * 1024 * 1024,
+  });
+  if (String(result || "").trim()) console.log("[PYTHON_V3] " + String(result).trim().slice(-2500));
+  if (!fs.existsSync(outputPath) || fs.statSync(outputPath).size < 10000) {
+    throw new Error("[PYTHON_V3] Renderer terminou sem MP4 utilizável.");
+  }
+  const probe = JSON.parse(execFileSync("ffprobe", [
+    "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate",
+    "-of", "json", outputPath,
+  ], { encoding: "utf8", timeout: 30000, maxBuffer: 1024 * 1024 }));
+  const stream = (probe.streams || []).find((item) => item.codec_type === "video");
+  const expected = videoData.type === "long" ? [1920, 1080] : [1080, 1920];
+  if (!stream || stream.codec_name !== "h264" || Number(stream.width) !== expected[0] ||
+      Number(stream.height) !== expected[1] || stream.r_frame_rate !== "30/1" ||
+      !(Number(probe.format?.duration) > 0)) {
+    throw new Error("[PYTHON_V3] ffprobe rejeitou codec, resolução, FPS ou duração.");
+  }
+  console.log("[PYTHON_V3_MP4_VALIDATED] " + stream.width + "x" + stream.height +
+    " @ " + stream.r_frame_rate + " H.264; " + Number(probe.format.duration).toFixed(2) + "s.");
+}
+
+function runV3QualityGate(videoPath, videoFormat, videoId, storyboard) {
+  const validation = validateV3Storyboard(storyboard);
+  if (!validation.valid) throw new Error("[V3_STORYBOARD_INVALID] " + validation.errors.join(" "));
+  const safeId = safeVideoAssetId(videoId), outputDir = path.dirname(videoPath);
+  const options = { cwd: process.cwd(), encoding: "utf8", timeout: 180000, maxBuffer: 4 * 1024 * 1024 };
+  const artifactScript = fileURLToPath(new URL("./render-artifact-qa.mjs", import.meta.url));
+  const artifactReport = path.join(outputDir, "video-" + safeId + "-v3-artifact-qa.json");
+  const profile = videoFormat === "long" ? "landscape" : "shorts";
+  const artifact = spawnSync(process.execPath, [artifactScript, "--input", videoPath,
+    "--profile", profile, "--require-audio", "true", "--max-black-seconds", "1.2",
+    "--report", artifactReport], options);
+  if (artifact.error || artifact.status !== 0) {
+    throw new Error("[V3_ARTIFACT_QA_FAILED] " +
+      String(artifact.stderr || artifact.stdout || artifact.error?.message || artifact.status).slice(-5000));
+  }
+  const scenes = storyboard.beats.map((beat) => ({
+    id: beat.beat_id,
+    startFrame: Math.max(0, Math.round(Number(beat.start_sec || 0) * 30)),
+    endFrame: Math.max(1, Math.round((Number(beat.start_sec || 0) + Number(beat.duration_sec)) * 30)),
+  })).filter((scene) => scene.endFrame > scene.startFrame);
+  const scenesPath = path.join(outputDir, "video-" + safeId + "-v3-scenes.json");
+  const visualReport = path.join(outputDir, "video-" + safeId + "-v3-visual-qa.json");
+  fs.writeFileSync(scenesPath, JSON.stringify({ fps: 30, scenes, allowRepeatedScenes: false }, null, 2));
+  const visualScript = fileURLToPath(new URL("./visual-artifact-qa.mjs", import.meta.url));
+  const visual = spawnSync(process.execPath, [visualScript, "--input", videoPath,
+    "--scenes-json", scenesPath, "--report", visualReport], options);
+  if (fs.existsSync(scenesPath)) fs.unlinkSync(scenesPath);
+  if (visual.error || visual.status !== 0) {
+    throw new Error("[V3_VISUAL_QA_FAILED] " +
+      String(visual.stderr || visual.stdout || visual.error?.message || visual.status).slice(-5000));
+  }
+  console.log("[V3_QA_PASS] queue_id=" + videoId + " profile=" + profile +
+    " beats=" + storyboard.beats.length + " reports=" + artifactReport + "," + visualReport);
 }
 
 function runRemotionQualityGate(videoPath, captionEntries, videoFormat, videoId, videoData = {}) {
@@ -1251,7 +1315,31 @@ async function processVideo(video) {
       renderProfile: script.renderProfile || "",
     };
 
-    const videoFileName = `video-${video.id}.mp4`;
+    const v3Storyboard = compileV3Storyboard({
+      formatMode: videoFormat === "long" ? "long_form" : "shorts",
+      category: video.product_category,
+      title: video.product_title,
+      seed: String(video.id),
+      hook: spokenHook,
+      totalDuration,
+      segments: narrationTimings.map((timing) => ({
+        kind: timing.kind || "scene",
+        text: timing.text || "",
+        start: Number(timing.start),
+        end: Number(timing.end),
+        backgroundAsset: path.resolve("video/public", productImageSource),
+      })),
+    });
+    const v3Validation = validateV3Storyboard(v3Storyboard);
+    if (!v3Validation.valid) throw new Error("[V3_STORYBOARD_INVALID] " + v3Validation.errors.join(" "));
+    const v3StoryboardPath = path.join(outputDir,
+      "video-" + safeVideoAssetId(video.id) + "-storyboard-v3.json");
+    fs.writeFileSync(v3StoryboardPath, JSON.stringify(v3Storyboard, null, 2) + "\n");
+    videoData.v3Storyboard = v3Storyboard;
+    console.log("[V3_STORYBOARD_COMPILED] format=" + v3Storyboard.meta.format_mode +
+      " beats=" + v3Storyboard.beats.length + " file=" + v3StoryboardPath);
+
+    const videoFileName = "video-" + video.id + ".mp4";
     const videoPath = path.join(outputDir, videoFileName);
     const selection = resolveRenderEngine({
       mediaAssets: video.media_assets,
@@ -1266,7 +1354,10 @@ async function processVideo(video) {
       " selecionado=" + renderEngine + " modo=" + selection.mode +
       " motivo=" + selection.reason);
 
-    if (renderEngine === "hyperframes") {
+    if (renderEngine === "python-pillow-v3") {
+      processingStage = "renderização determinística Pillow V3";
+      await renderWithPillowV3(videoData, videoPath, v3StoryboardPath, combinedAudioPath);
+    } else if (renderEngine === "hyperframes") {
       try {
         await renderWithHyperFrames({ ...videoData, id: video.id }, videoPath);
       } catch (hyperframesError) {
@@ -1295,7 +1386,11 @@ async function processVideo(video) {
       throw new Error("Motor de renderização inválido: " + renderEngine);
     }
     processingStage = "controle de qualidade do vídeo";
-    runRemotionQualityGate(videoPath, videoData.subtitleEntries, videoFormat, video.id, videoData);
+    if (renderEngine === "python-pillow-v3") {
+      runV3QualityGate(videoPath, videoFormat, video.id, v3Storyboard);
+    } else {
+      runRemotionQualityGate(videoPath, videoData.subtitleEntries, videoFormat, video.id, videoData);
+    }
 
     processingStage = 'upload YouTube';
     console.log('   [4/4] Upload para YouTube...');

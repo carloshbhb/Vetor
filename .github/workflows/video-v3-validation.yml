@@ -1,0 +1,43 @@
+name: Validate Manifesto V3 Renderer
+on:
+  push:
+    branches: [main]
+    paths: ["video/**", ".github/workflows/video-v3-validation.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["video/**", ".github/workflows/video-v3-validation.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vetor-video-v3-validation
+  cancel-in-progress: true
+jobs:
+  validate-v3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and Pillow renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --disable-pip-version-check -r video/requirements-v3-renderer.txt
+      - name: Validate V3 storyboard and engine routing
+        working-directory: video
+        run: |
+          node --check scripts/v3-storyboard.mjs
+          node scripts/v3-storyboard.test.mjs
+          node --check scripts/render-engine-router.mjs
+          node scripts/render-engine-router.test.mjs
+      - name: Smoke-render an H.264 MP4 with Pillow
+        working-directory: video
+        run: |
+          python -m py_compile scripts/v3-pillow-renderer.py scripts/v3-pillow-renderer.test.py
+          python scripts/v3-pillow-renderer.test.py

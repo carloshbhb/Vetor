@@ -1,0 +1,6 @@
+Pillow>=10.4,<13
+numpy>=1.26,<3
+imageio>=2.37,<3
+imageio-ffmpeg>=0.6,<1
+# Optional audio onset detection; renderer remains deterministic without Librosa.
+librosa>=0.10.2,<1
