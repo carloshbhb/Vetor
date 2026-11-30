@@ -32,6 +32,8 @@ export const PixelFxOverlay: React.FC<Props> = ({ effectId, opacity = 0.48 }) =>
 
     const pixelFrame = createFrame(FRAME_WIDTH, FRAME_HEIGHT);
     const effect = createFx(rain, {
+      x: FRAME_WIDTH / 2,
+      y: FRAME_HEIGHT - 10,
       seed: 31,
       density: 0.72,
       palette: RAIN_PALETTE,
