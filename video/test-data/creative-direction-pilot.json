@@ -8,14 +8,96 @@
   "rate": "-5%",
   "hook": "Tela grande faz diferença na rotina — mas um tablet grande vale o espaço na mochila?",
   "scenes": [
-    {"id":1,"text":"O Redmi Pad 2 Pro combina uma tela de 12,1 polegadas com resolução 2,5K.","visualCue":"Revelação do produto","visualIntent":"Hero shot do tablet em palco 3D paramétrico, câmera orbital curta, recorte de luz e nome do produto em tipografia editorial.","brollKeywords":[]},
-    {"id":2,"text":"A área ampla favorece vídeos, leitura e estudo; a nitidez entra em cena em um close do painel.","visualCue":"Detalhe da tela","visualIntent":"Macro tracking no painel com linhas HUD discretas e chamadas visuais sem inventar dados adicionais.","brollKeywords":[]},
-    {"id":3,"text":"No dia a dia, a tela maior dá espaço para assistir, ler e acompanhar tarefas.","visualCue":"Contexto de uso","visualIntent":"Composição lifestyle editorial com camadas 2D, parallax e cartões de atividade; tratar como contexto ilustrativo, não como filmagem real.","brollKeywords":[]},
-    {"id":4,"text":"A bateria de 12 mil miliampere-hora chama atenção, mas autonomia real depende de brilho, aplicativos e uso.","visualCue":"Bateria e autonomia","visualIntent":"Data storytelling com medidor animado e ressalva legível; não converter capacidade em horas de autonomia.","brollKeywords":[]},
-    {"id":5,"text":"O outro lado é o tamanho: não é tão compacto para carregar como um tablet menor.","visualCue":"Trade-off de mobilidade","visualIntent":"Comparação de escala e tipografia cinética para deixar o trade-off claro, sem números de peso não verificados.","brollKeywords":[]},
-    {"id":6,"text":"Compare peso, memória, armazenamento, conectividade e acessórios antes da compra.","visualCue":"Checklist de compra","visualIntent":"Painel técnico em camadas com checklist sequencial e foco alternado entre critérios de compra.","brollKeywords":[]},
-    {"id":7,"text":"Confira a versão exata do anúncio, a garantia e os acessórios que acompanham o pacote.","visualCue":"Verificação do anúncio","visualIntent":"Visual investigation em estilo de dossier, marcações precisas e destaque para a checagem da versão exata.","brollKeywords":[]},
-    {"id":8,"text":"É uma escolha para quem prioriza tela grande; mobilidade máxima pede um modelo menor.","visualCue":"Veredito editorial","visualIntent":"Hero shot final com espaço negativo, luz de recorte e síntese visual dos prós e do trade-off.","brollKeywords":[]}
+    {
+      "id": 1,
+      "text": "O Redmi Pad 2 Pro combina uma tela de 12,1 polegadas com resolução 2,5K.",
+      "visualCue": "Revelação do produto",
+      "visualIntent": "Hero shot do tablet em palco 3D paramétrico, câmera orbital curta, recorte de luz e nome do produto em tipografia editorial.",
+      "brollKeywords": []
+    },
+    {
+      "id": 2,
+      "text": "A área ampla favorece vídeos, leitura e estudo; a nitidez entra em cena em um close do painel.",
+      "visualCue": "Detalhe da tela",
+      "visualIntent": "Macro tracking no painel com linhas HUD discretas e chamadas visuais sem inventar dados adicionais.",
+      "brollKeywords": []
+    },
+    {
+      "id": 3,
+      "text": "No dia a dia, a tela maior dá espaço para assistir, ler e acompanhar tarefas.",
+      "visualCue": "Contexto de uso",
+      "visualIntent": "Composição lifestyle editorial com camadas 2D, parallax e cartões de atividade; tratar como contexto ilustrativo, não como filmagem real.",
+      "brollKeywords": [],
+      "brollSourceUrl": "https://videos.pexels.com/video-files/10040717/10040717-hd_1080_1920_24fps.mp4",
+      "brollLabel": "CONTEXTO DE USO"
+    },
+    {
+      "id": 4,
+      "text": "A bateria de 12 mil miliampere-hora chama atenção, mas autonomia real depende de brilho, aplicativos e uso.",
+      "visualCue": "Bateria e autonomia",
+      "visualIntent": "Data storytelling com medidor animado e ressalva legível; não converter capacidade em horas de autonomia.",
+      "brollKeywords": []
+    },
+    {
+      "id": 5,
+      "text": "O outro lado é o tamanho: não é tão compacto para carregar como um tablet menor.",
+      "visualCue": "Trade-off de mobilidade",
+      "visualIntent": "Comparação de escala e tipografia cinética para deixar o trade-off claro, sem números de peso não verificados.",
+      "brollKeywords": []
+    },
+    {
+      "id": 6,
+      "text": "Compare peso, memória, armazenamento, conectividade e acessórios antes da compra.",
+      "visualCue": "Checklist de compra",
+      "visualIntent": "Painel técnico em camadas com checklist sequencial e foco alternado entre critérios de compra.",
+      "brollKeywords": []
+    },
+    {
+      "id": 7,
+      "text": "Confira a versão exata do anúncio, a garantia e os acessórios que acompanham o pacote.",
+      "visualCue": "Verificação do anúncio",
+      "visualIntent": "Visual investigation em estilo de dossier, marcações precisas e destaque para a checagem da versão exata.",
+      "brollKeywords": []
+    },
+    {
+      "id": 8,
+      "text": "É uma escolha para quem prioriza tela grande; mobilidade máxima pede um modelo menor.",
+      "visualCue": "Veredito editorial",
+      "visualIntent": "Hero shot final com espaço negativo, luz de recorte e síntese visual dos prós e do trade-off.",
+      "brollKeywords": []
+    }
   ],
-  "callToAction": "Veja o anúncio e compare o preço atualizado antes de decidir."
+  "callToAction": "Veja o anúncio e compare o preço atualizado antes de decidir.",
+  "productModelLabel": "MODELO 3D POR REFERÊNCIA",
+  "referenceBuilt3DModel": {
+    "status": "reference-built",
+    "geometryVersion": "redmi-pad-2-pro-exterior-v1",
+    "dimensionsMm": {
+      "height": 279.8,
+      "width": 181.65,
+      "thickness": 7.5
+    },
+    "display": {
+      "diagonalInches": 12.1,
+      "aspectRatio": "16:10",
+      "resolution": "2560x1600"
+    },
+    "sourceReferences": [
+      "https://www.mi.com/global/product/redmi-pad-2-pro/specs/",
+      "https://www.mi.com/global/product/redmi-pad-2-pro/"
+    ],
+    "manufacturerCad": false,
+    "physicalScan": false,
+    "appearanceBasis": "Official Xiaomi public product imagery and published dimensions",
+    "cosmeticDetails": "Camera/button/speaker placement and surface detailing are approximate"
+  },
+  "brollManifest": {
+    "provider": "Pexels",
+    "creator": "Los Muertos Crew",
+    "sourcePage": "https://www.pexels.com/video/businesswoman-using-tablet-at-desk-10040717/",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "license": "Pexels License; free use for commercial and non-commercial projects",
+    "role": "Contextual lifestyle stock footage",
+    "disclaimer": "This clip depicts generic tablet use; it is not footage of the Redmi Pad 2 Pro."
+  }
 }
