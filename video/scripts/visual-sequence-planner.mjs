@@ -311,6 +311,16 @@ export function planVetorSceneMixes({
     const beat = classifyNarrativeBeat(scene, index);
     const direction = DIRECTING[beat] || DIRECTING.feature;
     const pixelFx = selectPixelFxEffect({ scene, beat });
+    const postProcessingEffectId = ({
+      hook: "film-grain",
+      specification: "scanline",
+      comparison: "chromatic-edge",
+      lifestyle: "soft-glow",
+      teardown: "blueprint",
+    })[beat] || null;
+    const handDrawnStyle = beat === "hook" || beat === "verdict" ? "scribble"
+      : beat === "detail" || beat === "specification" ? "underline"
+      : beat === "lifestyle" ? "orbit" : "none";
     const sceneHasBroll = Array.isArray(hasBroll) ? Boolean(hasBroll[index]) : Boolean(hasBroll);
     const aiSuggestions = Array.isArray(scene.visualTemplates)
       ? scene.visualTemplates.map(normalizeVetorTemplateId).filter(Boolean).slice(0, 3)
@@ -367,6 +377,8 @@ export function planVetorSceneMixes({
       shotcraftRecipeSelection: shotcraftRecipe.selection,
       pixelFxEffectId: pixelFx?.id || null,
       pixelFxSelection: pixelFx?.selection || null,
+      postProcessingEffectId,
+      handDrawnStyle,
       energy: direction.energy,
       rhythmSeconds: beat === "hook" || beat === "comparison" ? 1.8 : 2.5,
       visualLayers,
