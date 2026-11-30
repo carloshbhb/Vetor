@@ -28,7 +28,7 @@ Produce videos with a scene-specific creative direction, an honest asset-fidelit
 | HyperFrames | Alternative montage/composition engine | Optional; Remotion fallback retained |
 | remotion-qa | Captions, dead air and platform safe zones on rendered video | Integrated as a pre-upload gate |
 | librosa | Advanced audio feature/beat analysis | Evaluated, not integrated. Edge TTS word-boundary timing remains the source of speech-caption timing; a separate licensed music bed and an audio-analysis worker are prerequisites for meaningful music beat-sync |
-| PixelFX | Pixel-art/effect overlay library | Integrated as a pinned, optional rain-atmosphere overlay selected for weather beats or a per-scene marker; Remotion remains the renderer and ordinary scenes do not load the effect visually |
+| PixelFX | Pixel-art/effect overlay library | Integrated as a pinned, optional rain-atmosphere overlay selected only for rain beats or an explicit per-scene marker; general weather/snow scenes do not inherit the rain effect. Remotion remains the renderer |
 | Digital Maker AI | External video-generation service | Pilot explored; the production pipeline does not depend on this service |
 | Opus prompt collections | Prompt/reference inspiration for creative direction | Not yet a fully operational prompt pack in the production worker; the native Vetor scene director currently uses its own tested scene/template registry |
 
