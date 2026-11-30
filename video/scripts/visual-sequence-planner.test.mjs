@@ -81,10 +81,16 @@ assert.equal(sceneRecipeManual[0].shotcraftRecipeSelection, "scene-manual");
 const weatherPlan = planVetorSceneMixes({
   scenes: [{ id: "storm", text: "A tempestade trouxe chuva forte para a região", visualCue: "Temporal e chuva" }],
 });
-assert.equal(weatherPlan[0].narrativeBeat, "weather");
+assert.equal(weatherPlan[0].narrativeBeat, "rain");
 assert.equal(weatherPlan[0].primaryTemplate, "pixel-fx-atmosphere");
 assert.equal(weatherPlan[0].pixelFxEffectId, "rain");
 assert.equal(weatherPlan[0].pixelFxSelection, "narrative-auto");
+
+const snowPlan = planVetorSceneMixes({
+  scenes: [{ id: "snow", text: "A nevasca cobriu as ruas de neve", visualCue: "Neve e granizo" }],
+});
+assert.equal(snowPlan[0].narrativeBeat, "weather");
+assert.equal(snowPlan[0].pixelFxEffectId, null, "Rain overlay must not be selected for snow scenes");
 
 const manualPixelFx = planVetorSceneMixes({
   scenes: [{ id: "manual-rain", text: "Cena editorial", pixelFxEffectId: "rain" }],
