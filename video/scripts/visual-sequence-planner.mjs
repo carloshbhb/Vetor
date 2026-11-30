@@ -3,9 +3,15 @@ import { selectShotcraftRecipe } from "./shotcraft-recipe-registry.mjs";
 import { selectPixelFxEffect } from "./pixel-fx-recipe-registry.mjs";
 
 const DIRECTING = Object.freeze({
-  "weather": {
+  "rain": {
     primary: "pixel-fx-atmosphere",
     support: ["cinematic-2d", "data-storytelling"],
+    transition: "layered-wipe",
+    energy: "high",
+  },
+  "weather": {
+    primary: "cinematic-2d",
+    support: ["data-storytelling", "kinetic-typography"],
     transition: "layered-wipe",
     energy: "high",
   },
@@ -95,7 +101,8 @@ export function classifyNarrativeBeat(scene = {}, index = 0) {
     scene.type, scene.kind, scene.visualCue, scene.text, scene.title,
     ...(Array.isArray(scene.brollKeywords) ? scene.brollKeywords : []),
   ].filter(Boolean).join(" "));
-  if (/chuva|chuvoso|tempestade|temporal|nevasca|neve|granizo|storm|rain|snow|thunderstorm/.test(text)) return "weather";
+  if (/chuva|chuvoso|tempestade|temporal|rain|rainfall|downpour|thunderstorm/.test(text)) return "rain";
+  if (/nevasca|neve|granizo|snow|hail|blizzard|vento|wind|previsao do tempo|weather|clima/.test(text)) return "weather";
   if (/preco|valor|custo|oferta|desconto|parcel/.test(text)) return "price-check";
   if (/limitacao|ponto de atencao|ressalva|contra|nao tem|sem gps|sem nfc|incompatib|garantia/.test(text)) return "tradeoff";
   if (/compar|versus|\bvs\b|alternativa|concorrente|qual comprar/.test(text)) return "comparison";
