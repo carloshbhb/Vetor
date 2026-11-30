@@ -18,13 +18,14 @@ Remotion has its own separate license terms. The licenses above apply only to th
 - **PixelFX** — MIT: https://github.com/patch-gg/pixelfx. The production integration pins commit 5294518ce7c72e48b6100a744596e0acf57f2826 and imports only the upstream weather/rain effect through the optional Remotion overlay. The upstream effect file credits its adapted Sprite Fusion rain implementation under MIT; the Patch Pixel font and gallery assets are not used.
 - **pmndrs/react-postprocessing** — MIT: https://github.com/pmndrs/react-postprocessing. Integrated as two opt-in EffectComposer presets (cinematic-glow and hud-clean) inside the existing ThreeCanvas; it does not change the default scene or renderer.
 - **postprocessing** — Zlib license (verified in the pinned npm package metadata): https://github.com/pmndrs/postprocessing. Used through the official React Three Fiber adapter for Bloom, Chromatic Aberration, Noise and Vignette passes.
-- **p5** — LGPL-2.1: https://github.com/processing/p5.js (pinned runtime package 2.3.3).\n- **p5.brush** — MIT: https://github.com/acamposuribe/p5.brush. Integrated through its standalone WebGL2 entry point for original Vetor hand-drawn scene overlays. No sample gallery artwork is redistributed.
+- **p5.brush** — MIT: https://github.com/acamposuribe/p5.brush. Integrated through its standalone WebGL2 entry point for original Vetor hand-drawn scene overlays. No sample gallery artwork is redistributed.
 - **ClaudeAnimationBase** — MIT: https://github.com/JohnHeibel/ClaudeAnimationBase. The integration adapts only the broad hand-drawn animation technique (12fps line variation) into an original Vetor component; no Clawd character, artwork or upstream prompt text is bundled.
 - **librosa** — ISC: https://github.com/librosa/librosa. Production worker pins librosa==0.11.0 in video/requirements-audio.txt. It produces optional onset/energy metadata; it does not synthesize speech or replace Edge TTS word-boundary timing.
 
-## Evaluated but not vendored
+## Local-only tools
 
 - **mcp-for-blender** — MIT: https://github.com/ahujasid/mcp-for-blender. Windows install/check scripts and safe local configuration are included. The user must enable the add-on and start the localhost server inside their own Blender desktop; a GitHub change cannot activate that local application.
+
 ## Reference-only creative catalogs
 
 - **awesome-opus5-5-videos** — repository index: MIT, https://github.com/yihui-dev/awesome-opus5-5-videos. The Vetor integration keeps the reference link and independently authored creative briefs; it does not copy creator-submitted prompt text or third-party visual assets.
