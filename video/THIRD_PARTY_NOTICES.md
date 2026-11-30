@@ -13,6 +13,9 @@ Remotion has its own separate license terms. The licenses above apply only to th
 
 - **Lemo-Opuscar core**: optional render engine fetched on demand from [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar). The core renderer and bundled code are MIT-licensed; the repository's Markdown style guides are CC BY-NC 4.0 with a separate permission for adapting them into the user's own commercial film projects. The initial Vetor integration uses the official core renderer with an original Vetor composition and does not redistribute the style-guide Markdown or third-party demo assets. See the upstream [LICENSE](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE).
 
+## Integrated optional sources
+
+
 ## Evaluated but not vendored
 
 - **mcp-for-blender** — MIT: https://github.com/ahujasid/mcp-for-blender (local authoring workflow documented; the MCP server is not installed on the user's workstation by a GitHub change).
