@@ -38,6 +38,8 @@ type BeatStageProps = {
   motion: SceneMotionPreset;
   creativeDirection?: SceneCreativeDirection;
   productModelUrl?: string;
+  productModelLabel?: string;
+  brollLabel?: string;
 };
 
 const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
@@ -70,7 +72,7 @@ const ProductBox: React.FC<{
   />
 );
 
-export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, metric, metricLabel, accent, motion, creativeDirection, productModelUrl }) => {
+export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, metric, metricLabel, accent, motion, creativeDirection, productModelUrl, productModelLabel, brollLabel }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const length = Math.max(1, beat.endFrame - beat.startFrame);
@@ -90,6 +92,7 @@ export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, me
         cameraMove={renderPlan.cameraMove}
         accent={accent}
         modelUrl={productModelUrl}
+        modelLabel={productModelLabel}
         durationFrames={length}
       />
     );
@@ -238,7 +241,7 @@ export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, me
           position: 'absolute', left: 74, bottom: 72, padding: '12px 18px',
           borderLeft: '4px solid ' + accent, background: 'rgba(5,12,22,.72)',
           color: '#F7FAFF', fontSize: 20, fontWeight: 900, letterSpacing: 2,
-        }}>CENA DE USO REAL</div>
+        }}>{brollLabel || 'CENA DE USO REAL'}</div>
       </AbsoluteFill>
     );
   }
