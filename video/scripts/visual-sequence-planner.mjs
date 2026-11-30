@@ -327,6 +327,11 @@ export function planVetorSceneMixes({
       ? scene.visualTemplates.map(normalizeVetorTemplateId).filter(Boolean).slice(0, 3)
       : [];
     let primary = manual || aiSuggestions[0] || direction.primary;
+    const explicitPromptRecipe = Boolean(scene.creativePromptRecipeId || scene.promptRecipeId);
+    if (!manual && !aiSuggestions.length && explicitPromptRecipe &&
+      promptRecipe.beat === "storytelling" && promptRecipe.handDrawnStyleId) {
+      primary = "hand-drawn-narrative";
+    }
     const suggestedSupport = aiSuggestions.slice(1);
     let support = (aiSuggestions.length
       ? [...suggestedSupport, ...direction.support]
