@@ -1,0 +1,3 @@
+# Pinned Python 3.12-compatible audio analysis runtime.
+# Edge TTS remains the sole speech synthesis provider.
+librosa==0.11.0
