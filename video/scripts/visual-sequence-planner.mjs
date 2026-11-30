@@ -315,6 +315,7 @@ export function planVetorSceneMixes({
       hook: "film-grain",
       specification: "scanline",
       comparison: "chromatic-edge",
+      "price-check": "chromatic-edge",
       lifestyle: "soft-glow",
       teardown: "blueprint",
     })[beat] || null;
