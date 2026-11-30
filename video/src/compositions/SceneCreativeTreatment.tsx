@@ -38,11 +38,6 @@ export type SceneCreativeDirection = {
   creativePromptRecipeId?: string | null;
   creativeBrief?: string;
   audioSync?: { source: string; onsetFrameOffsets: number[]; strengths?: number[] } | null;
-  postProcessingPreset?: 'cinematic-glow' | 'hud-clean' | null;
-  handDrawnStyleId?: string | null;
-  creativePromptRecipeId?: string | null;
-  creativeBrief?: string;
-  audioSync?: { source: string; onsetFrameOffsets: number[]; strengths?: number[] } | null;
   renderPlan?: {
     version: number;
     renderer: string;
