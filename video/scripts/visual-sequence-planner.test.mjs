@@ -3,6 +3,7 @@ import { planVetorSceneMixes, classifyNarrativeBeat } from "./visual-sequence-pl
 import { SHOTCRAFT_RECIPES } from "./shotcraft-recipe-registry.mjs";
 import { listPixelFxEffects, selectPixelFxEffect } from "./pixel-fx-recipe-registry.mjs";
 import { composite, createFrame, createFx } from "pixelfx";
+import { listCreativePromptRecipes } from "./creative-prompt-registry.mjs";
 import * as rain from "pixelfx/fx/weather/rain";
 
 const scenes = [
@@ -97,6 +98,30 @@ const manualPixelFx = planVetorSceneMixes({
 });
 assert.equal(manualPixelFx[0].pixelFxEffectId, "rain");
 assert.equal(manualPixelFx[0].pixelFxSelection, "scene-manual");
+
+const storyPlan = planVetorSceneMixes({
+  scenes: [{ id: "history", text: "A história evoluiu ao longo de uma linha do tempo", visualCue: "Cronologia" }],
+});
+assert.equal(storyPlan[0].narrativeBeat, "storytelling");
+assert.equal(storyPlan[0].primaryTemplate, "hand-drawn-narrative");
+assert.equal(storyPlan[0].handDrawnStyleId, "timeline");
+assert.equal(storyPlan[0].creativePromptRecipeId, "documentary-timeline");
+assert.match(storyPlan[0].creativeBrief, /cronologia visual/);
+assert.equal(listCreativePromptRecipes().length, 11);
+
+const manualPromptPlan = planVetorSceneMixes({
+  scenes: [{ id: "manual", text: "Cena sem classificação", creativePromptRecipeId: "how-it-works", handDrawnStyleId: "diagram" }],
+});
+assert.equal(manualPromptPlan[0].creativePromptRecipeId, "how-it-works");
+assert.equal(manualPromptPlan[0].creativePromptRecipeSelection, "scene-manual");
+assert.equal(manualPromptPlan[0].handDrawnStyleId, "diagram");
+
+const onsetPlan = planVetorSceneMixes({
+  scenes: [{ id: "voice", text: "Cena sincronizada", startFrame: 60, endFrame: 180 }],
+  audioAnalysis: { onsets: [{ time: 2.0, strength: 0.8 }, { time: 3.1, strength: 0.5 }, { time: 7.0, strength: 0.7 }] },
+});
+assert.deepEqual(onsetPlan[0].audioSync.onsetFrameOffsets, [0, 33]);
+assert.equal(onsetPlan[0].postProcessingPreset, null);
 assert.deepEqual(listPixelFxEffects().map((effect) => effect.id), ["rain"]);
 assert.equal(selectPixelFxEffect({ scene: { pixelFxEffectId: "not-supported" }, beat: "weather" }), null);
 assert.equal(selectPixelFxEffect({ scene: {}, beat: "feature" }), null);
