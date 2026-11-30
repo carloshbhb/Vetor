@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { planVetorSceneMixes, classifyNarrativeBeat } from "./visual-sequence-planner.mjs";
 import { SHOTCRAFT_RECIPES } from "./shotcraft-recipe-registry.mjs";
+import { listPixelFxEffects, selectPixelFxEffect } from "./pixel-fx-recipe-registry.mjs";
 
 const scenes = [
   { id: 1, text: "Veja o Redmi Pad 2 Pro em destaque", visualCue: "Revelação do produto" },
@@ -75,4 +76,21 @@ const sceneRecipeManual = planVetorSceneMixes({
 assert.equal(sceneRecipeManual[0].shotcraftRecipeId, "chart-live-moves");
 assert.equal(sceneRecipeManual[0].shotcraftRecipeSelection, "scene-manual");
 
-console.log("[visual-sequence-planner] semantic scene direction, mixed styles, Shotcraft routing, manual overrides and asset-awareness passed.");
+const weatherPlan = planVetorSceneMixes({
+  scenes: [{ id: "storm", text: "A tempestade trouxe chuva forte para a região", visualCue: "Temporal e chuva" }],
+});
+assert.equal(weatherPlan[0].narrativeBeat, "weather");
+assert.equal(weatherPlan[0].primaryTemplate, "pixel-fx-atmosphere");
+assert.equal(weatherPlan[0].pixelFxEffectId, "rain");
+assert.equal(weatherPlan[0].pixelFxSelection, "narrative-auto");
+
+const manualPixelFx = planVetorSceneMixes({
+  scenes: [{ id: "manual-rain", text: "Cena editorial", pixelFxEffectId: "rain" }],
+});
+assert.equal(manualPixelFx[0].pixelFxEffectId, "rain");
+assert.equal(manualPixelFx[0].pixelFxSelection, "scene-manual");
+assert.deepEqual(listPixelFxEffects().map((effect) => effect.id), ["rain"]);
+assert.equal(selectPixelFxEffect({ scene: { pixelFxEffectId: "not-supported" }, beat: "weather" }), null);
+assert.equal(selectPixelFxEffect({ scene: {}, beat: "feature" }), null);
+
+console.log("[visual-sequence-planner] semantic scene direction, PixelFX weather routing, mixed styles, Shotcraft routing, manual overrides and asset-awareness passed.");
