@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { planVetorSceneMixes, classifyNarrativeBeat } from "./visual-sequence-planner.mjs";
 import { SHOTCRAFT_RECIPES } from "./shotcraft-recipe-registry.mjs";
 import { listPixelFxEffects, selectPixelFxEffect } from "./pixel-fx-recipe-registry.mjs";
+import { composite, createFrame, createFx } from "pixelfx";
+import * as rain from "pixelfx/fx/weather/rain";
 
 const scenes = [
   { id: 1, text: "Veja o Redmi Pad 2 Pro em destaque", visualCue: "Revelação do produto" },
@@ -93,4 +95,21 @@ assert.deepEqual(listPixelFxEffects().map((effect) => effect.id), ["rain"]);
 assert.equal(selectPixelFxEffect({ scene: { pixelFxEffectId: "not-supported" }, beat: "weather" }), null);
 assert.equal(selectPixelFxEffect({ scene: {}, beat: "feature" }), null);
 
-console.log("[visual-sequence-planner] semantic scene direction, PixelFX weather routing, mixed styles, Shotcraft routing, manual overrides and asset-awareness passed.");
+// Exercise the pinned upstream effect itself, not only the selector. This is an in-memory
+// renderer smoke test; it creates no video artifact and never reaches the publishing worker.
+const pixelFrame = createFrame(320, 180);
+const rainFx = createFx(rain, {
+  x: 160,
+  y: 170,
+  seed: 31,
+  density: 0.72,
+  palette: ["#0E1322", "#1A2440", "#283A5E", "#3A5482", "#5674A8", "#84A6D6", "#C0DCF8", "#F2F8FF"],
+});
+rainFx.update(0.5);
+rainFx.draw(pixelFrame);
+const pixelRgba = new Uint8ClampedArray(320 * 180 * 4);
+composite(pixelFrame, pixelRgba, null, 0.42);
+assert.equal(pixelRgba.length, 320 * 180 * 4);
+assert.ok(pixelRgba.some((channel, index) => index % 4 === 3 && channel > 0), "PixelFX rain should render non-transparent pixels");
+
+console.log("[visual-sequence-planner] semantic scene direction, PixelFX selector and raster smoke, mixed styles, Shotcraft routing, manual overrides and asset-awareness passed.");
