@@ -23,7 +23,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "fix/editorial-quality-*": false
+      "fix/editorial-quality-*": false,
+      "feat/scene-pixel-fx-atmosphere": false
     }
   }
 }
