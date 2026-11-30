@@ -12,6 +12,9 @@ export interface VisualDirectionSceneInput {
   verifiedComponents?: string[];
   shotcraftRecipeId?: string;
   pixelFxEffectId?: string;
+  handDrawnStyleId?: string;
+  creativePromptRecipeId?: string;
+  postProcessingPreset?: 'cinematic-glow' | 'hud-clean';
 }
 
 export interface VisualDirectionPlan {
@@ -29,6 +32,12 @@ export interface VisualDirectionPlan {
   shotcraftRecipeSelection: 'narrative-auto' | 'manual' | 'scene-manual';
   pixelFxEffectId: string | null;
   pixelFxSelection: 'narrative-auto' | 'scene-manual' | null;
+  postProcessingPreset: 'cinematic-glow' | 'hud-clean' | null;
+  handDrawnStyleId: string | null;
+  creativePromptRecipeId: string;
+  creativePromptRecipeSelection: string;
+  creativeBrief: string;
+  audioSync: { source: string; onsetFrameOffsets: number[]; strengths: number[] } | null;
   energy: string;
   rhythmSeconds: number;
   visualLayers: string[];
@@ -86,6 +95,7 @@ export function planVetorSceneMixes(input: {
   } | null;
   hasUnverified3DModel?: boolean;
   manualShotcraftRecipeId?: string | null;
+  audioAnalysis?: { onsets?: Array<{ time: number; strength?: number }> } | null;
 }): VisualDirectionPlan[];
 
 export function inferProductModelProfile(title?: string, category?: string): string;
