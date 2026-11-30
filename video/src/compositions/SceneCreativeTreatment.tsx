@@ -4,6 +4,8 @@ import { ThreeMotionGraphicsScene, type ThreeMotionVariant } from '../motion-gra
 import { SceneMotionGraphicsRenderer } from '../motion-graphics/SceneMotionGraphicsRenderer';
 import { ShotcraftRecipeRenderer } from '../motion-graphics/ShotcraftRecipeRenderer';
 import { PixelFxOverlay } from '../motion-graphics/PixelFxOverlay';
+import { ScenePostProcessing, type ScenePostProcessingEffect } from '../motion-graphics/ScenePostProcessing';
+import { HandDrawnMotionLayer, type HandDrawnStyle } from '../motion-graphics/HandDrawnMotionLayer';
 import { SHORTS_SAFE_ZONE } from '../utils/shorts-safe-zone';
 import { LANDSCAPE_OVERLAY_SAFE_ZONE } from '../utils/landscape-safe-zone';
 import { fitHeadlineSize, truncateHeadline } from '../utils/scene-headline';
@@ -32,6 +34,8 @@ export type SceneCreativeDirection = {
   shotcraftRecipeSelection?: 'narrative-auto' | 'manual' | 'scene-manual';
   pixelFxEffectId?: string | null;
   pixelFxSelection?: 'narrative-auto' | 'scene-manual' | null;
+  postProcessingEffectId?: ScenePostProcessingEffect | null;
+  handDrawnStyle?: HandDrawnStyle;
   renderPlan?: {
     version: number;
     renderer: string;
@@ -224,6 +228,9 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
       {plan.pixelFxEffectId ? (
         <PixelFxOverlay effectId={plan.pixelFxEffectId} />
       ) : null}
+
+      <ScenePostProcessing effect={plan.postProcessingEffectId || null} accent={accent} />
+      <HandDrawnMotionLayer style={plan.handDrawnStyle || 'none'} accent={accent} seed={Number(plan.sceneId) || 1} />
 
       {plan.renderPlan?.renderer === 'motion-graphics' ? (
         <SceneMotionGraphicsRenderer
