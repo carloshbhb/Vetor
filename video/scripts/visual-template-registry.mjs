@@ -148,6 +148,19 @@ export const VETOR_VISUAL_TEMPLATES = Object.freeze([
     capabilities: ["pixel-art-weather", "pixel-rain-overlay", "deterministic-pixel-fx"],
     priority: 76,
   },
+  {
+    id: "hand-drawn-narrative",
+    name: "Hand-drawn Narrative",
+    description: "Camada ilustrada original com traço orgânico, diagramas e cronologia desenhada.",
+    categories: ["documentary", "education", "history", "news", "explainer"],
+    keywords: ["história", "cronologia", "linha do tempo", "como funciona", "processo", "etapas", "documentário"],
+    visualCues: ["diagrama desenhado à mão", "cronologia conectada", "traço com variação controlada"],
+    motion: "boiling-linework-12fps",
+    transition: "hand-drawn-wipe",
+    renderer: "remotion",
+    capabilities: ["hand-painted-linework", "boiling-ink", "scene-bridges"],
+    priority: 78,
+  },
 ]);
 
 const normalize = (value) => String(value || "")
