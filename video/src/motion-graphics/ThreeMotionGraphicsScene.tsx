@@ -1,24 +1,40 @@
 import React from 'react';
 import { ThreeCanvas } from '@remotion/three';
 import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import {
+  Bloom,
+  ChromaticAberration,
+  EffectComposer,
+  Noise,
+  Vignette,
+} from '@react-three/postprocessing';
+import { Vector2 } from 'three';
 
 export type ThreeMotionVariant = 'orbit' | 'exploded' | 'hud' | 'isometric';
+export type ThreePostProcessingPreset = 'cinematic-glow' | 'hud-clean';
 
 type ThreeMotionGraphicsSceneProps = {
   accentColor?: string;
   variant?: ThreeMotionVariant;
+  postProcessingPreset?: ThreePostProcessingPreset | null;
 };
 
+const CINEMATIC_CHROMATIC_OFFSET = new Vector2(0.00055, 0.00055);
+const HUD_CHROMATIC_OFFSET = new Vector2(0.00012, 0.00012);
+
 /**
- * Deterministic 3D motion layer for Remotion compositions.
- * The real product photography remains the hero source; this adds a distinct 3D
- * motion-graphics language around it. All animation is frame-driven for render safety.
+ * Deterministic frame-addressable Three.js stage for Remotion.
+ * Postprocessing is opt-in per scene; the photo/B-roll and Remotion remain the
+ * primary production layers. Presets are intentionally restrained for 9:16.
  */
 export const ThreeMotionGraphicsScene: React.FC<ThreeMotionGraphicsSceneProps> = ({
   accentColor = '#4285F4',
   variant = 'orbit',
+  postProcessingPreset = null,
 }) => {
   const { width, height } = useVideoConfig();
+  const cinematic = postProcessingPreset === 'cinematic-glow';
+  const hud = postProcessingPreset === 'hud-clean';
   return (
     <ThreeCanvas
       width={width}
@@ -30,6 +46,32 @@ export const ThreeMotionGraphicsScene: React.FC<ThreeMotionGraphicsSceneProps> =
       <directionalLight position={[4, 5, 6]} intensity={2.1} />
       <pointLight position={[-4, -2, 3]} intensity={24} color="#8AB4FF" />
       <MotionGeometry accentColor={accentColor} variant={variant} />
+      {postProcessingPreset ? (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            intensity={cinematic ? 0.52 : 0.22}
+            luminanceThreshold={cinematic ? 0.58 : 0.78}
+            luminanceSmoothing={0.24}
+            mipmapBlur
+          />
+          {cinematic ? (
+            <ChromaticAberration
+              offset={CINEMATIC_CHROMATIC_OFFSET}
+              radialModulation={false}
+              modulationOffset={0}
+            />
+          ) : null}
+          {hud ? (
+            <ChromaticAberration
+              offset={HUD_CHROMATIC_OFFSET}
+              radialModulation={false}
+              modulationOffset={0}
+            />
+          ) : null}
+          <Noise opacity={cinematic ? 0.018 : 0.009} />
+          <Vignette eskil={false} offset={0.18} darkness={cinematic ? 0.42 : 0.26} />
+        </EffectComposer>
+      ) : null}
     </ThreeCanvas>
   );
 };
