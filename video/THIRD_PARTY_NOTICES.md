@@ -25,3 +25,9 @@ Remotion has its own separate license terms. The licenses above apply only to th
 - **opus-video-prompts**: https://github.com/joeseesun/opus-video-prompts (reference collection only; no source prompt files redistributed).
 
 The two prompt collections must be checked file-by-file for licensing and adapted into tested Vetor-authored prompts before they are shipped in a commercial production pipeline. Do not infer a license from repository availability.
+
+
+- **React Postprocessing concepts** — adapted as original deterministic Remotion overlays in `ScenePostProcessing.tsx`; no upstream source code or assets are bundled. Upstream: https://github.com/pmndrs/react-postprocessing (MIT).
+- **ClaudeAnimationBase concepts** — independently implemented as frame-driven SVG stroke animation in `HandDrawnMotionLayer.tsx`; no upstream code/assets are copied. Upstream: https://github.com/JohnHeibel/ClaudeAnimationBase (MIT).
+- **Librosa** — optional isolated Python analysis worker pinned in `audio-analysis/requirements.txt`; ISC. It emits advisory beat/energy metadata only; Edge TTS word-boundary timing remains authoritative. Upstream: https://github.com/librosa/librosa.
+- **Opus prompt references** — adapted into original Vetor-authored recipes; no upstream prompt text or demo assets redistributed.
