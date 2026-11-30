@@ -22,25 +22,28 @@ Produce videos with a scene-specific creative direction, an honest asset-fidelit
 |---|---|---|
 | Remotion | Main composition, captions, timing, transitions, delivery | Primary / production path |
 | Three.js + React Three Fiber | Product stages, camera moves and 3D motion graphics inside Remotion | Integrated |
+| @react-three/postprocessing | Opt-in Bloom, Chromatic Aberration, Noise and Vignette passes inside the existing ThreeCanvas | Integrated as cinematic-glow and hud-clean scene presets |
 | Shotcraft | Scene recipes and camera/visual treatment ideas | 7 selected recipes adapted as native Remotion components; not the full upstream agent/recipe catalogue |
 | Blender / GLB | Author/import real product meshes and export reviewed GLB assets for the Remotion stage | Export workflow present; local Blender MCP activation and model creation remain local steps |
 | Lemo-Opuscar | Alternative style-driven full-video renderer | Integrated as an optional on-demand engine; 99 style IDs are catalogued, but that does not mean all 99 have passed individual visual QA |
 | HyperFrames | Alternative montage/composition engine | Optional; Remotion fallback retained |
 | remotion-qa | Captions, dead air and platform safe zones on rendered video | Integrated as a pre-upload gate |
-| librosa | Advanced audio feature/beat analysis | Evaluated, not integrated. Edge TTS word-boundary timing remains the source of speech-caption timing; a separate licensed music bed and an audio-analysis worker are prerequisites for meaningful music beat-sync |
+| librosa | Audio onset and energy analysis; optional tempo/beat analysis for separately licensed music | Integrated as a pinned Python worker. Scene onset cues may drive subtle visual pulses; Edge TTS WordBoundary remains the sole source of speech/caption timing |
 | PixelFX | Pixel-art/effect overlay library | Integrated as a pinned, optional rain-atmosphere overlay selected only for rain beats or an explicit per-scene marker; general weather/snow scenes do not inherit the rain effect. Remotion remains the renderer |
+| p5.brush + ClaudeAnimationBase techniques | Hand-drawn linework, diagrams and 12fps boiling-line animation | Integrated through an original Vetor React/Remotion component; no Clawd or sample artwork is copied |
+| Opus creative catalogs | Video prompt techniques and examples | 11 original Vetor-authored creative briefs are selectable by the scene director; source prompt text is not redistributed |
 | Digital Maker AI | External video-generation service | Pilot explored; the production pipeline does not depend on this service |
 | Opus prompt collections | Prompt/reference inspiration for creative direction | Not yet a fully operational prompt pack in the production worker; the native Vetor scene director currently uses its own tested scene/template registry |
 
 ### Upstream reference audit
 
 - Vincentwei1021/video-shotcraft — selected ideas from the upstream shot/recipe library have been independently implemented as Vetor components. The seven current adaptations are spotlight-hero-card, product-card-progressive-assemble, scanline-annotate-focus, chart-live-moves, beat-cut-moves, flying-words and light-play-moves. This is a curated subset, not a claim that every source shot was ported.
-- ahujasid/mcp-for-blender — documented for local asset authoring. Its local Blender socket must stay on localhost and safe mode should remain enabled. The GitHub integration does not install Blender or activate the MCP on the user's computer.
+- ahujasid/mcp-for-blender — documented for local asset authoring, with a Windows install/check script. Its local Blender socket must stay on localhost and safe mode should remain enabled. The GitHub integration cannot activate Blender on the user's computer.
 - three.js — installed in the Remotion project and used by SceneProductStage3D / motion-graphics components.
-- librosa/librosa — not part of the production Node worker. Do not make every render depend on Python audio analysis when voice boundaries already provide exact speech timing and no licensed music bed is present.
-- patch-gg/pixelfx — not part of the main renderer. Its effect catalogue is a specialty visual option; importing all effects would add dependencies and noise without improving every genre.
+- librosa/librosa — the optional Python worker is installed by the video workflows. It yields visual onset/energy cues only; speech captions continue to use Edge TTS word boundaries.
+- patch-gg/pixelfx — not part of the main renderer. Its rain effect remains a specialty visual option, selected only for rain scenes.
 - lemomo-ai/lemo-opuscar — optional renderer plus catalog metadata. The external style guides and bundled assets retain their separate licensing restrictions; the code must not silently vendor non-commercial style-guide text into the commercial pipeline.
-- yihui-dev/awesome-opus5-5-videos and joeseesun/opus-video-prompts — reference collections only at this stage. Their complete prompts have not been turned into tested, versioned, selectable scene recipes. Treat the content/licensing of each source file independently before copying it.
+- yihui-dev/awesome-opus5-5-videos and joeseesun/opus-video-prompts — retained as links/reference-only. The scene director now uses original, versioned Vetor briefs; it does not copy creator prompts or unlicensed source text.
 - Digital Maker AI — the earlier pilot did not meet production quality. No production dependency on its API has been introduced.
 
 ## Visual artifact QA contract
