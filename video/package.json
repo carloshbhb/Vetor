@@ -25,7 +25,11 @@
     "@react-three/fiber": "9.8.2",
     "@remotion/three": "4.0.534",
     "three": "0.186.1",
-    "pixelfx": "github:patch-gg/pixelfx#5294518ce7c72e48b6100a744596e0acf57f2826"
+    "pixelfx": "github:patch-gg/pixelfx#5294518ce7c72e48b6100a744596e0acf57f2826",
+    "@react-three/postprocessing": "3.2.2",
+    "postprocessing": "6.39.6",
+    "p5": "2.3.3",
+    "p5.brush": "3.3.2"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
