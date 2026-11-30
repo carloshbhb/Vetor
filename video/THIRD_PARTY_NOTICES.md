@@ -15,13 +15,19 @@ Remotion has its own separate license terms. The licenses above apply only to th
 
 ## Integrated optional sources
 
-- **PixelFX** — MIT: https://github.com/patch-gg/pixelfx. The production integration pins commit `5294518ce7c72e48b6100a744596e0acf57f2826` and imports only the upstream `weather/rain` effect through the optional Remotion overlay. The upstream effect file credits its adapted Sprite Fusion rain implementation under MIT; the Patch Pixel font and gallery assets are not used.
+- **PixelFX** — MIT: https://github.com/patch-gg/pixelfx. The production integration pins commit 5294518ce7c72e48b6100a744596e0acf57f2826 and imports only the upstream weather/rain effect through the optional Remotion overlay. The upstream effect file credits its adapted Sprite Fusion rain implementation under MIT; the Patch Pixel font and gallery assets are not used.
+- **pmndrs/react-postprocessing** — MIT: https://github.com/pmndrs/react-postprocessing. Integrated as two opt-in EffectComposer presets (cinematic-glow and hud-clean) inside the existing ThreeCanvas; it does not change the default scene or renderer.
+- **postprocessing** — MIT: https://github.com/pmndrs/postprocessing. Used through the official React Three Fiber adapter for Bloom, Chromatic Aberration, Noise and Vignette passes.
+- **p5.brush** — MIT: https://github.com/acamposuribe/p5.brush. Integrated through its standalone WebGL2 entry point for original Vetor hand-drawn scene overlays. No sample gallery artwork is redistributed.
+- **ClaudeAnimationBase** — MIT: https://github.com/JohnHeibel/ClaudeAnimationBase. The integration adapts only the broad hand-drawn animation technique (12fps line variation) into an original Vetor component; no Clawd character, artwork or upstream prompt text is bundled.
+- **librosa** — ISC: https://github.com/librosa/librosa. Production worker pins librosa==0.11.0 in video/requirements-audio.txt. It produces optional onset/energy metadata; it does not synthesize speech or replace Edge TTS word-boundary timing.
 
 ## Evaluated but not vendored
 
-- **mcp-for-blender** — MIT: https://github.com/ahujasid/mcp-for-blender (local authoring workflow documented; the MCP server is not installed on the user's workstation by a GitHub change).
-- **librosa** — ISC: https://github.com/librosa/librosa (evaluated; no production dependency added).
-- **awesome-opus5-5-videos**: https://github.com/yihui-dev/awesome-opus5-5-videos (reference collection only; no source prompt files redistributed).
-- **opus-video-prompts**: https://github.com/joeseesun/opus-video-prompts (reference collection only; no source prompt files redistributed).
+- **mcp-for-blender** — MIT: https://github.com/ahujasid/mcp-for-blender. Windows install/check scripts and safe local configuration are included. The user must enable the add-on and start the localhost server inside their own Blender desktop; a GitHub change cannot activate that local application.
+## Reference-only creative catalogs
 
-The two prompt collections must be checked file-by-file for licensing and adapted into tested Vetor-authored prompts before they are shipped in a commercial production pipeline. Do not infer a license from repository availability.
+- **awesome-opus5-5-videos** — repository index: MIT, https://github.com/yihui-dev/awesome-opus5-5-videos. The Vetor integration keeps the reference link and independently authored creative briefs; it does not copy creator-submitted prompt text or third-party visual assets.
+- **opus-video-prompts** — https://github.com/joeseesun/opus-video-prompts. No repository license was found during this audit. Treat the prompt files as reference-only; the Vetor creative registry contains original briefs and does not redistribute source prompts.
+
+Preserve upstream notices and individual creator rights. The Opus catalogs are references for broad techniques, not a source of prompt text to copy into a commercial video pipeline.
