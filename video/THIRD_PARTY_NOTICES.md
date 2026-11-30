@@ -15,12 +15,12 @@ Remotion has its own separate license terms. The licenses above apply only to th
 
 ## Integrated optional sources
 
+- **PixelFX** — MIT: https://github.com/patch-gg/pixelfx. The production integration pins commit `5294518ce7c72e48b6100a744596e0acf57f2826` and imports only the upstream `weather/rain` effect through the optional Remotion overlay. The upstream effect file credits its adapted Sprite Fusion rain implementation under MIT; the Patch Pixel font and gallery assets are not used.
 
 ## Evaluated but not vendored
 
 - **mcp-for-blender** — MIT: https://github.com/ahujasid/mcp-for-blender (local authoring workflow documented; the MCP server is not installed on the user's workstation by a GitHub change).
 - **librosa** — ISC: https://github.com/librosa/librosa (evaluated; no production dependency added).
-- **PixelFX** — MIT: https://github.com/patch-gg/pixelfx. The production integration pins commit `5294518ce7c72e48b6100a744596e0acf57f2826` and imports only the upstream `weather/rain` effect through the optional Remotion overlay. The upstream effect file credits its adapted Sprite Fusion rain implementation under MIT; the Patch Pixel font and gallery assets are not used.
 - **awesome-opus5-5-videos**: https://github.com/yihui-dev/awesome-opus5-5-videos (reference collection only; no source prompt files redistributed).
 - **opus-video-prompts**: https://github.com/joeseesun/opus-video-prompts (reference collection only; no source prompt files redistributed).
 
