@@ -36,6 +36,10 @@ def validate_storyboard(d:dict[str,Any])->list[str]:
 def rgb(s):
  try:return tuple(int(str(s).lstrip("#")[i:i+2],16)for i in(0,2,4))
  except Exception:return(0,229,255)
+def rgb(value):
+ try:return tuple(int(str(value).lstrip("#")[i:i+2],16) for i in (0,2,4))
+ except (TypeError,ValueError):return (0,229,255)
+
 def drawtext(im,b,m,progress,scale):
  d=ImageDraw.Draw(im);w,h=im.size;z=m["safe_zones"];l=int(w*z["left"]);r=int(w*(1-z["right"]));top=int(h*z["top"]);bottom=int(h*(1-z["bottom"]));size=int((72 if h>w else 58)*scale);normal=font(size);big=font(size*1.25);gap=max(5,int(13*scale));ws=str(b.get("on_screen_text","")).split()
  if b.get("shot_treatment")=="kinetic_typography":ws=ws[:max(1,min(len(ws),math.ceil(progress*len(ws))))]
