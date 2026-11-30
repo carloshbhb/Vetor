@@ -23,7 +23,7 @@ export function selectPixelFxEffect({ scene = {}, beat = "feature" } = {}) {
     return effect ? { ...effect, selection: "scene-manual" } : null;
   }
 
-  if (beat === "weather") {
+  if (beat === "rain") {
     return { ...EFFECTS.rain, selection: "narrative-auto" };
   }
 
