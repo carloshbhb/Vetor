@@ -35,6 +35,12 @@ assert.ok(plan.some((item) => item.primaryTemplate === "lifestyle-demo"));
 assert.ok(plan.some((item) => item.primaryTemplate === "kinetic-typography"));
 assert.equal(plan[0].assets.realProductImage, true);
 assert.equal(plan[3].assets.lifestyleFootage, true);
+assert.equal(plan[0].postProcessingEffectId, "film-grain");
+assert.equal(plan[0].handDrawnStyle, "scribble");
+assert.equal(plan[1].postProcessingEffectId, "scanline");
+assert.equal(plan[3].postProcessingEffectId, "soft-glow");
+assert.equal(plan[5].postProcessingEffectId, "chromatic-edge");
+assert.ok(plan.every((item) => ["scribble", "underline", "orbit", "none"].includes(item.handDrawnStyle)));
 
 const aiDirected = planVetorSceneMixes({
   scenes: [{
