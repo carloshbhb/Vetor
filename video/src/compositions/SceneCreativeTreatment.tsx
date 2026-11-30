@@ -4,6 +4,7 @@ import { ThreeMotionGraphicsScene, type ThreeMotionVariant } from '../motion-gra
 import { SceneMotionGraphicsRenderer } from '../motion-graphics/SceneMotionGraphicsRenderer';
 import { ShotcraftRecipeRenderer } from '../motion-graphics/ShotcraftRecipeRenderer';
 import { PixelFxOverlay } from '../motion-graphics/PixelFxOverlay';
+import { HandDrawnScene } from '../motion-graphics/HandDrawnScene';
 import { SHORTS_SAFE_ZONE } from '../utils/shorts-safe-zone';
 import { LANDSCAPE_OVERLAY_SAFE_ZONE } from '../utils/landscape-safe-zone';
 import { fitHeadlineSize, truncateHeadline } from '../utils/scene-headline';
@@ -32,6 +33,11 @@ export type SceneCreativeDirection = {
   shotcraftRecipeSelection?: 'narrative-auto' | 'manual' | 'scene-manual';
   pixelFxEffectId?: string | null;
   pixelFxSelection?: 'narrative-auto' | 'scene-manual' | null;
+  postProcessingPreset?: 'cinematic-glow' | 'hud-clean' | null;
+  handDrawnStyleId?: string | null;
+  creativePromptRecipeId?: string | null;
+  creativeBrief?: string;
+  audioSync?: { source: string; onsetFrameOffsets: number[]; strengths?: number[] } | null;
   renderPlan?: {
     version: number;
     renderer: string;
@@ -217,12 +223,20 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
     <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden', clipPath: safeOverlay }}>
       {variant ? (
         <AbsoluteFill style={{ opacity: threeOpacity }}>
-          <ThreeMotionGraphicsScene variant={variant} accentColor={accent} />
+          <ThreeMotionGraphicsScene variant={variant} accentColor={accent} postProcessingPreset={plan.postProcessingPreset || null} />
         </AbsoluteFill>
       ) : null}
 
       {plan.pixelFxEffectId ? (
         <PixelFxOverlay effectId={plan.pixelFxEffectId} />
+      ) : null}
+
+      {plan.handDrawnStyleId ? (
+        <HandDrawnScene styleId={plan.handDrawnStyleId} accentColor={accent} />
+      ) : null}
+
+      {plan.audioSync?.onsetFrameOffsets?.length ? (
+        <AudioOnsetPulse offsets={plan.audioSync.onsetFrameOffsets} accent={accent} />
       ) : null}
 
       {plan.renderPlan?.renderer === 'motion-graphics' ? (
@@ -331,5 +345,23 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
 
       <SceneTransition kind={plan.transitionIn} accent={accent} />
     </AbsoluteFill>
+  );
+};
+
+
+const AudioOnsetPulse: React.FC<{ offsets: number[]; accent: string }> = ({ offsets, accent }) => {
+  const frame = useCurrentFrame();
+  const nearest = offsets.reduce((best, offset) => Math.min(best, Math.abs(frame - offset)), Number.POSITIVE_INFINITY);
+  const opacity = nearest <= 5 ? (1 - nearest / 6) * 0.16 : 0;
+  if (opacity <= 0) return null;
+  return (
+    <AbsoluteFill
+      style={{
+        pointerEvents: 'none',
+        opacity,
+        background: 'radial-gradient(ellipse at 50% 52%, ' + accent + '55 0%, transparent 58%)',
+        mixBlendMode: 'screen',
+      }}
+    />
   );
 };
