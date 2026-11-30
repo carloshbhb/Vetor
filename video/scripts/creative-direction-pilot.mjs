@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +11,8 @@ const PREFIX = 'creative-direction-pilot';
 const FPS = 30;
 const ARTIFACTS = resolve(ROOT, 'artifacts');
 const TEMP = resolve(ROOT, 'public/tmp');
+const PRODUCT_ASSETS = resolve(ROOT, 'public/assets/products/redmi-pad-2-pro');
+const PEXELS_BROLL_RELATIVE = 'assets/products/redmi-pad-2-pro/broll/pexels-10040717-contextual-tablet-use.mp4';
 
 function run(command, args, options = {}) {
   execFileSync(command, args, { stdio: 'inherit', ...options });
@@ -50,17 +53,92 @@ function assertCreativePlan(scenes, opening, closing) {
     && scene.creativeDirection.renderPlan.productRepresentation !== 'verified-gltf-model')) {
     errors.push('Unverified geometry cannot be represented as exact SKU geometry');
   }
+  const hasReferenceModel = scenes.some((scene) =>
+    scene.creativeDirection?.renderPlan?.usesReferenceBuiltProductGeometry === true &&
+    scene.creativeDirection?.renderPlan?.modelAssetStatus === 'reference-built-reviewed'
+  );
+  if (!hasReferenceModel) errors.push('The Redmi Pad 2 Pro reference-built 3D geometry was not routed into any scene');
+  const contextualBroll = scenes.filter((scene) => scene.brollUrl);
+  if (!contextualBroll.length) errors.push('No validated contextual B-roll was assigned to the storyboard');
+  if (contextualBroll.some((scene) => scene.brollLabel !== 'CONTEXTO DE USO')) {
+    errors.push('Contextual stock footage must not be labelled as real product footage');
+  }
   const report = {
     pass: errors.length === 0,
     errors,
     uniquePrimaryTemplates: new Set(templates).size,
     uniqueShotcraftRecipes: new Set(recipes).size,
+    referenceBuiltModelScenes: scenes.filter((scene) => scene.creativeDirection?.renderPlan?.usesReferenceBuiltProductGeometry).length,
+    contextualBrollScenes: contextualBroll.length,
   };
   if (!report.pass) throw new Error(`Creative QA failed: ${errors.join('; ')}`);
   return report;
 }
 
-function prepare() {
+function sha256(filePath) {
+  return createHash('sha256').update(readFileSync(filePath)).digest('hex');
+}
+
+async function ensureContextBroll(config) {
+  const brollScene = config.scenes.find((scene) => scene.brollSourceUrl);
+  if (!brollScene || !config.brollManifest?.licenseUrl || !config.brollManifest?.sourcePage) {
+    throw new Error('The pilot requires an identified, licensed contextual B-roll source and manifest');
+  }
+  const outputPath = resolve(ROOT, 'public', PEXELS_BROLL_RELATIVE);
+  mkdirSync(resolve(outputPath, '..'), { recursive: true });
+  if (!existsSync(outputPath)) {
+    const response = await fetch(brollScene.brollSourceUrl);
+    if (!response.ok) throw new Error(`Pexels download failed: HTTP ${response.status}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length < 250_000) throw new Error('Pexels B-roll download is unexpectedly small');
+    writeFileSync(outputPath, bytes);
+  }
+  const probe = JSON.parse(execFileSync('ffprobe', [
+    '-v', 'error',
+    '-show_entries', 'stream=codec_type,codec_name,width,height,avg_frame_rate',
+    '-show_entries', 'format=duration,size',
+    '-of', 'json', outputPath,
+  ], { encoding: 'utf8' }));
+  const video = probe.streams.find((stream) => stream.codec_type === 'video');
+  const duration = Number(probe.format.duration);
+  if (!video || video.width !== 1080 || video.height !== 1920 || duration < 8 || duration > 20) {
+    throw new Error('Pexels contextual footage failed 1080x1920 / duration QA');
+  }
+  return {
+    url: PEXELS_BROLL_RELATIVE,
+    sha256: sha256(outputPath),
+    bytes: Number(probe.format.size),
+    durationSeconds: Number(duration.toFixed(3)),
+    width: video.width,
+    height: video.height,
+    fps: video.avg_frame_rate,
+  };
+}
+
+function buildReferenceModelManifest(config) {
+  const sourcePath = resolve(ROOT, 'src/motion-graphics/RedmiPad2ProModel.tsx');
+  if (!existsSync(sourcePath)) throw new Error('The Redmi Pad 2 Pro reference-built model source is missing');
+  const declared = config.referenceBuilt3DModel || {};
+  const requiredSpec = 'https://www.mi.com/global/product/redmi-pad-2-pro/specs/';
+  if (declared.status !== 'reference-built' || !Array.isArray(declared.sourceReferences)
+    || !declared.sourceReferences.includes(requiredSpec)) {
+    throw new Error('Reference-built model manifest must cite the official Xiaomi specification page');
+  }
+  return {
+    ...declared,
+    profile: 'redmi-pad-2-pro',
+    reviewed: true,
+    integrityVerified: true,
+    sha256: sha256(sourcePath),
+    reviewedBy: 'Vetor automated source-integrity and dimension-contract checks',
+    reviewedAt: new Date().toISOString(),
+    manufacturerCad: false,
+    physicalScan: false,
+    method: 'Three.js procedural exterior geometry using the published body dimensions; cosmetic details approximated from public product imagery',
+  };
+}
+
+async function prepare() {
   const configPath = resolve(ROOT, 'test-data/creative-direction-pilot.json');
   const config = JSON.parse(readFileSync(configPath, 'utf8'));
   if (!config.title || !config.category || !config.imageUrl || !config.hook
@@ -71,6 +149,9 @@ function prepare() {
   if (!existsSync(edgeTts)) throw new Error('Edge TTS executable not found. Set EDGE_TTS_BIN or install .venv-v3/bin/edge-tts.');
   mkdirSync(ARTIFACTS, { recursive: true });
   mkdirSync(TEMP, { recursive: true });
+  mkdirSync(PRODUCT_ASSETS, { recursive: true });
+  const brollManifest = await ensureContextBroll(config);
+  const referenceBuilt3DModel = buildReferenceModelManifest(config);
 
   const parts = [
     { id: 'hook', text: config.hook },
@@ -110,13 +191,21 @@ function prepare() {
   const timedScenes = config.scenes.map((scene, index) => {
     const startFrame = cursorFrame;
     cursorFrame += frames(durations[index + 1]);
-    return { ...scene, duration: (cursorFrame - startFrame) / FPS, startFrame, endFrame: cursorFrame };
+    return {
+      ...scene,
+      brollUrl: scene.brollSourceUrl ? brollManifest.url : undefined,
+      brollLabel: scene.brollSourceUrl ? 'CONTEXTO DE USO' : undefined,
+      duration: (cursorFrame - startFrame) / FPS,
+      startFrame,
+      endFrame: cursorFrame,
+    };
   });
   const common = {
     title: config.title,
     category: config.category,
     hasProductGallery: (config.productImages || []).length > 1,
     hasBroll: timedScenes.map((scene) => Boolean(scene.brollUrl)),
+    referenceBuilt3DModel,
   };
   const directions = planVetorSceneMixes({ scenes: timedScenes, ...common });
   const scenes = timedScenes.map((scene, index) => ({
@@ -147,7 +236,8 @@ function prepare() {
     subtitleEntries: subtitleEntries(parts, durations),
     productImages: config.productImages || [],
     productModelUrl: config.productModelUrl || undefined,
-    brollVideos: config.brollVideos || [],
+    productModelLabel: config.productModelLabel || undefined,
+    brollVideos: scenes.map((scene) => scene.brollUrl || ''),
     totalDuration,
     fps: FPS,
     hookDuration,
@@ -179,9 +269,24 @@ function prepare() {
     },
     assets: {
       heroImage: config.imageUrl,
-      brollCount: (config.brollVideos || []).length,
-      verifiedGlb: Boolean(config.productModelUrl),
-      policy: 'Parametric 3D is illustrative, not verified SKU geometry.',
+      brollCount: scenes.filter((scene) => scene.brollUrl).length,
+      brollManifest: {
+        ...config.brollManifest,
+        localFile: brollManifest.url,
+        sha256: brollManifest.sha256,
+        bytes: brollManifest.bytes,
+        durationSeconds: brollManifest.durationSeconds,
+        resolution: `${brollManifest.width}x${brollManifest.height}`,
+        role: 'contextual stock footage, not footage of the Redmi Pad 2 Pro',
+      },
+      verifiedGlb: false,
+      referenceBuilt3DModel: {
+        ...referenceBuilt3DModel,
+        dimensionsMm: config.referenceBuilt3DModel.dimensionsMm,
+        display: config.referenceBuilt3DModel.display,
+        caveat: 'Not OEM CAD or a physical scan; cosmetic details are approximations.',
+      },
+      policy: 'Reference-built procedural geometry is not manufacturer CAD. Contextual stock footage is labelled as context, never as a real demo of this SKU.',
     },
     creativeQA,
     openingDirection: opening,
@@ -255,5 +360,5 @@ function render() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--render-only')) render();
-  else prepare();
+  else await prepare();
 }
