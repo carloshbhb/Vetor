@@ -135,6 +135,19 @@ export const VETOR_VISUAL_TEMPLATES = Object.freeze([
     capabilities: ["editorial-frame", "negative-space", "slow-drift"],
     priority: 80,
   },
+  {
+    id: "pixel-fx-atmosphere",
+    name: "PixelFX Atmosphere",
+    description: "Camada pixel-art atmosférica, aplicada somente em cenas de clima e chuva.",
+    categories: ["news", "documentary", "weather", "nature"],
+    keywords: ["chuva", "temporal", "tempestade", "nevasca", "granizo"],
+    visualCues: ["chuva pixel-art em uma faixa cinematográfica", "partículas climáticas com luz aditiva"],
+    motion: "pixel-weather-loop",
+    transition: "pixel-weather-reveal",
+    renderer: "remotion",
+    capabilities: ["pixel-art-weather", "pixel-rain-overlay", "deterministic-pixel-fx"],
+    priority: 76,
+  },
 ]);
 
 const normalize = (value) => String(value || "")
