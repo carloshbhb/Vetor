@@ -93,6 +93,7 @@ jobs:
         run: |
           npx tsx scripts/video-queue-quota.test.ts
           python video/scripts/fetch-trending-news.py --self-test
+          python video/audio-analysis/analyze_audio.test.py
 
       - name: Validate trend-to-product relevance
         run: npx tsx scripts/trend-product-relevance.test.ts
