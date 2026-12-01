@@ -232,7 +232,7 @@ function drawActor2(ac,t,c,spec,st,all){
  g+=limb([[0,0],p.ll[0],p.ll[1]],1,.15)+limb([[0,0],p.rl[0],p.rl[1]],2,.15);
  if(hasWorkClothes&&look.indexOf("vetor-polo")>=0)g+=`<path d="M -10 -3 L 10 -3 L 14 20 L 4 25 L 0 14 L -4 25 L -14 20 Z" fill="#1F242B" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
  const mid=[p.neck[0]*.5+(p.neck[1]>-30?0:-.6*Math.sin(t)),p.neck[1]*.5];
- g+=`<path d="M 0 0 Q ${f1(mid[0])} ${f1(mid[1])} ${f1(p.neck[0])} ${f1(p.neck[1])}" stroke="${col}" stroke-width="${f1(1.05+.06*hsh(sd+9,fr))}" fill="none" stroke-linecap="round"/>`;
+ g+=`<path d="M 0 0 Q ${f1(mid[0])} ${f1(mid[1])} ${f1(p.neck[0])} ${f1(p.neck[1])}" stroke="${col}" stroke-width="${hasWorkClothes?f1(1.05+.06*hsh(sd+9,fr)):"1.2"}" fill="none" stroke-linecap="round"/>`;
  if(hasWorkClothes&&look.indexOf("vetor-polo")>=0){
   const sx=p.sh[0],sy=p.sh[1];
   g+=`<path d="M -15 -40 Q 0 -49 15 -40 L 13 15 Q 0 24 -13 15 Z" fill="#3A86C8" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
