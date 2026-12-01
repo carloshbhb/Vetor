@@ -32,6 +32,8 @@ export type RigPose = {
   eyeX: number;
   leftFootOffset: number;
   rightFootOffset: number;
+  leftFootPlant: number;
+  rightFootPlant: number;
 };
 
 export type CharacterActionSegment = {
@@ -70,7 +72,7 @@ const NEUTRAL: RigPose = {
   rightArm: -34, rightElbow: -12,
   leftLeg: -7, leftKnee: 3,
   rightLeg: 7, rightKnee: -3,
-  lift: 0, mouth: 0, eyeX: 0, leftFootOffset: 0, rightFootOffset: 0,
+  lift: 0, mouth: 0, eyeX: 0, leftFootOffset: 0, rightFootOffset: 0, leftFootPlant: 0, rightFootPlant: 0,
 };
 
 const SITTING: RigPose = {
@@ -98,6 +100,8 @@ function mixPose(a: RigPose, b: RigPose, amount: number): RigPose {
     eyeX: lerp(a.eyeX, b.eyeX, t),
     leftFootOffset: lerp(a.leftFootOffset, b.leftFootOffset, t),
     rightFootOffset: lerp(a.rightFootOffset, b.rightFootOffset, t),
+    leftFootPlant: lerp(a.leftFootPlant, b.leftFootPlant, t),
+    rightFootPlant: lerp(a.rightFootPlant, b.rightFootPlant, t),
   };
 }
 
@@ -141,6 +145,8 @@ export function sampleCharacterMotion(
         lift: gait.lift,
         leftFootOffset: gait.leftFootOffset,
         rightFootOffset: gait.rightFootOffset,
+        leftFootPlant: gait.leftFootPlant,
+        rightFootPlant: gait.rightFootPlant,
       };
     }
     case 'run': {
