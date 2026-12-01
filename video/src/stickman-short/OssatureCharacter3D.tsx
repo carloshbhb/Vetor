@@ -10,6 +10,7 @@ type FigureBundle = {
   figure: ReturnType<typeof createFigure>;
   disposeCostume: () => void;
   briefcase: THREE.Group;
+  setCasual: (value: boolean) => void;
 };
 
 const materials = {
@@ -159,11 +160,15 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   const handle = addMesh(briefcase, new THREE.TorusGeometry(0.055, 0.009, 8, 20, Math.PI), caseLight, [0, 0.075, 0]);
   handle.rotation.z = Math.PI;
 
+  const setCasual = (value: boolean) => {
+    shirt.color.set(value ? "#D7E8F8" : materials.shirt);
+    shirtLight.color.set(value ? "#EEF5FC" : materials.shirtLight);
+  };
   const disposeCostume = () => {
     for (const geometry of geo) geometry.dispose();
     for (const mat of mats) mat.dispose();
   };
-  return {disposeCostume, briefcase};
+  return {disposeCostume, briefcase, setCasual};
 }
 
 export const OssatureCharacter3D: React.FC<{pose: MotionPose3D; casual?: boolean}> = ({pose, casual = false}) => {
@@ -180,6 +185,7 @@ export const OssatureCharacter3D: React.FC<{pose: MotionPose3D; casual?: boolean
   }, [bundle]);
 
   const {figure, briefcase} = bundle;
+  bundle.setCasual(casual);
   const bones = figure.bones;
   const defaults = useMemo(() => Object.fromEntries(BONE_DEFS.map(def => [def.id, def.rotation])), []);
 
