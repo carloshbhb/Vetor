@@ -27,6 +27,7 @@ export type FigureSpec = {
   cameraDrift: boolean;
   actors: Array<{
     label?: string;
+    hasWorkClothes?: boolean;
     s: number;
     look: string[];
     keys: Array<Record<string, string | number | boolean | null | undefined>>;
@@ -49,14 +50,14 @@ export const FIGURE_SPEC: FigureSpec = {
   cameraDrift: false,
   actors: [
     {
-      label: "VETOR_WORKER",
       s: 5.2,
       look: ["vetor-polo"],
+      hasWorkClothes: true,
       keys: [
-        {t: 0, x: 510, y: 1510, pose: "sit_write", expr: "sleep", face: 1, item: "pen", s: 1},
-        {t: 1.4, x: 510, y: 1510, pose: "facepalm", expr: "sleep", item: null},
-        {t: 2.25, x: 510, y: 1510, pose: "sit_write", expr: "neutral", item: "pen"},
-        {t: 2.48, x: 510, y: 1510, op: 0},
+        {t: 0, x: 510, y: 1510, pose: "sit_write", expr: "sleep", face: 1, item: null, typing: true, s: 1, hasWorkClothes: true},
+        {t: 1.4, x: 510, y: 1510, pose: "facepalm", expr: "sleep", item: null, typing: false},
+        {t: 2.25, x: 510, y: 1510, pose: "sit_write", expr: "neutral", item: null, typing: true},
+        {t: 2.48, x: 510, y: 1510, op: 0, typing: false},
         {t: 3.0, x: 510, y: 1380, pose: "standing", expr: "surprised", op: 0, item: null},
         {t: 3.0333, x: 510, y: 1380, pose: "standing", expr: "surprised", op: 1},
         {t: 3.55, x: 510, y: 1380, pose: "standing", expr: "happy"},
@@ -68,16 +69,15 @@ export const FIGURE_SPEC: FigureSpec = {
         {t: 9.8, x: 930, y: 1380, move: "walk", pose: "standing", expr: "sad"},
         {t: 10.0, x: 930, y: 1380, pose: "standing", expr: "sad"},
         {t: 11.2, x: 555, y: 1380, move: "walk", pose: "standing", expr: "sad"},
-        {t: 12.0, x: 555, y: 1480, pose: "lying", expr: "sleep", item: null},
-        {t: 13.0, x: 555, y: 1480, pose: "lying", expr: "sleep"},
-        {t: 15.0, x: 555, y: 1480, pose: "lying", expr: "sleep"},
-        {t: 15.35, x: 555, y: 1480, pose: "lying", expr: "surprised"},
-        {t: 16.0, x: 555, y: 1380, pose: "sit_think", expr: "worried"},
-        {t: 16.8, x: 555, y: 1380, pose: "sit_think", expr: "worried"},
-        {t: 17.45, x: 555, y: 1380, pose: "slump", expr: "sad"},
-        {t: 20.0, x: 540, y: 840, pose: "cheer", expr: "happy", glow: 0.35},
-        {t: 21.1, x: 540, y: 840, pose: "thumbs_up", expr: "happy", glow: 0.5},
-        {t: 23.0667, x: 540, y: 840, pose: "thumbs_up", expr: "happy", glow: 0.5}
+        {t: 12.0, x: 555, y: 1380, pose: "slump", expr: "sad", item: null, rot: 0},
+        {t: 12.833333, x: 555, y: 1305, pose: "lying", expr: "sleep", rot: -90},
+        {t: 13.0, x: 555, y: 1305, pose: "lying", expr: "sleep", rot: -90},
+        {t: 15.0, x: 555, y: 1305, pose: "lying", expr: "sleep", rot: -90},
+        {t: 15.35, x: 555, y: 1305, pose: "lying", expr: "sad", rot: -90},
+        {t: 19.966667, x: 555, y: 1305, pose: "lying", expr: "sad", rot: -90, hasWorkClothes: true},
+        {t: 20.0, x: 540, y: 840, pose: "cheer", expr: "happy", rot: 0, glow: 0.35, look: [], hasWorkClothes: false, leftHand: "fist"},
+        {t: 21.5, x: 540, y: 840, pose: "thumbs_up_left", expr: "happy", rot: 0, glow: 0.5, look: [], hasWorkClothes: false, leftHand: "thumbs_up"},
+        {t: 23.0667, x: 540, y: 840, pose: "thumbs_up_left", expr: "happy", rot: 0, glow: 0.5, look: [], hasWorkClothes: false, leftHand: "thumbs_up"}
       ],
     },
   ],
