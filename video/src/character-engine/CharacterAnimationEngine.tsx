@@ -1,5 +1,5 @@
 import React from 'react';
-import { sampleLocomotionPose, sampleCinematicCamera } from './cinematic-motion';
+import { sampleLocomotionPose, sampleCinematicCamera, solveTwoBoneIK } from './cinematic-motion';
 import {
   AbsoluteFill,
   useCurrentFrame,
@@ -30,6 +30,8 @@ export type RigPose = {
   lift: number;
   mouth: number;
   eyeX: number;
+  leftFootOffset: number;
+  rightFootOffset: number;
 };
 
 export type CharacterActionSegment = {
@@ -68,7 +70,7 @@ const NEUTRAL: RigPose = {
   rightArm: -34, rightElbow: -12,
   leftLeg: -7, leftKnee: 3,
   rightLeg: 7, rightKnee: -3,
-  lift: 0, mouth: 0, eyeX: 0,
+  lift: 0, mouth: 0, eyeX: 0, leftFootOffset: 0, rightFootOffset: 0,
 };
 
 const SITTING: RigPose = {
@@ -94,6 +96,8 @@ function mixPose(a: RigPose, b: RigPose, amount: number): RigPose {
     lift: lerp(a.lift, b.lift, t),
     mouth: lerp(a.mouth, b.mouth, t),
     eyeX: lerp(a.eyeX, b.eyeX, t),
+    leftFootOffset: lerp(a.leftFootOffset, b.leftFootOffset, t),
+    rightFootOffset: lerp(a.rightFootOffset, b.rightFootOffset, t),
   };
 }
 
@@ -135,6 +139,8 @@ export function sampleCharacterMotion(
         leftKnee: gait.leftKnee,
         rightKnee: gait.rightKnee,
         lift: gait.lift,
+        leftFootOffset: gait.leftFootOffset,
+        rightFootOffset: gait.rightFootOffset,
       };
     }
     case 'run': {
@@ -155,11 +161,12 @@ export function sampleCharacterMotion(
     }
     case 'reach': {
       const reach = Math.sin(eased * Math.PI);
+      const arm = solveTwoBoneIK({ x: 0, y: 0 }, { x: 28 + 34 * reach, y: 72 - 12 * reach }, 48, 43, -1);
       return {
         ...NEUTRAL,
         torso: -4 * reach,
-        rightArm: lerp(-34, -91, reach),
-        rightElbow: lerp(-12, 25, reach),
+        rightArm: arm.hip - 90,
+        rightElbow: arm.knee,
         head: -5 * reach,
         eyeX: 7 * reach,
       };
@@ -403,14 +410,14 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       <svg viewBox="0 0 230 350" width="100%" height="100%" role="img" aria-label="Personagem Vetor articulado">
         <ellipse cx="115" cy="342" rx="43" ry="6" fill="rgba(0,0,0,.28)" />
         <g fill="none" stroke={ink} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
-          <g transform={'translate(106 218) rotate(' + pose.leftLeg + ')'}>
+          <g transform={'translate(' + (106 + pose.leftFootOffset) + ' 218) rotate(' + pose.leftLeg + ')'}>
             <path d="M0 0 L0 63" />
             <g transform={'translate(0 63) rotate(' + pose.leftKnee + ')'}>
               <path d="M0 0 L0 58" />
               <path d="M0 57 L-18 65" strokeWidth="12" />
             </g>
           </g>
-          <g transform={'translate(124 218) rotate(' + pose.rightLeg + ')'}>
+          <g transform={'translate(' + (124 + pose.rightFootOffset) + ' 218) rotate(' + pose.rightLeg + ')'}>
             <path d="M0 0 L0 63" />
             <g transform={'translate(0 63) rotate(' + pose.rightKnee + ')'}>
               <path d="M0 0 L0 58" />
@@ -599,7 +606,7 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const sceneDurationFrames = Math.max(1, ...actions.map((item) => item.endFrame));
-  const cameraShot = camera === 'push-in' ? 'dolly-in' : camera === 'track' ? 'tracking' : camera || 'locked';
+  const cameraShot = camera === 'push-in' ? 'dolly-in' : camera === 'track' ? 'tracking' : camera === 'static' ? 'locked' : camera || 'locked';
   const cameraFrame = sampleCinematicCamera(cameraShot, frame / Math.max(1, sceneDurationFrames - 1));
   const cameraScale = cameraFrame.scale;
   const cameraX = cameraFrame.x;
