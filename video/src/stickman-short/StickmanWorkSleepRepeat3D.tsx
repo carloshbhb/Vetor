@@ -52,6 +52,20 @@ const SubscribeEndCard: React.FC = () => {
   );
 };
 
+const WakeUpCaption: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <div style={{ opacity: frame > 135 ? 0 : 1 }}>
+      <KaraokeCaption words={[
+        { text: "HERE", startFrame: 8, endFrame: 30 },
+        { text: "WE", startFrame: 31, endFrame: 48 },
+        { text: "GO", startFrame: 49, endFrame: 69 },
+        { text: "AGAIN!", startFrame: 70, endFrame: 135 },
+      ]} />
+    </div>
+  );
+};
+
 export const StickmanWorkSleepRepeat3D: React.FC = () => (
   <AbsoluteFill style={{ background: "#08111F", overflow: "hidden" }}>
     <StickmanWorld3D />
@@ -70,14 +84,7 @@ export const StickmanWorkSleepRepeat3D: React.FC = () => (
       ]} />
     </Sequence>
     <Sequence from={450} durationInFrames={150}>
-      <div style={{ opacity: useCurrentFrame() > 135 ? 0 : 1 }}>
-        <KaraokeCaption words={[
-          { text: "HERE", startFrame: 8, endFrame: 30 },
-          { text: "WE", startFrame: 31, endFrame: 48 },
-          { text: "GO", startFrame: 49, endFrame: 69 },
-          { text: "AGAIN!", startFrame: 70, endFrame: 135 },
-        ]} />
-      </div>
+      <WakeUpCaption />
     </Sequence>
     <Sequence from={600} durationInFrames={92}>
       <SubscribeEndCard />
