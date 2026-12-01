@@ -180,7 +180,7 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
 }
 
 
-function solveTwoBoneIK(
+export function solveTwoBoneIK(
   upper: THREE.Group,
   targetWorld: THREE.Vector3,
   poleWorld: THREE.Vector3,
