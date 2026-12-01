@@ -162,9 +162,9 @@ function face2(F,c,look,blink){const L=(a,b,d,e2,w=1.9)=>`<line x1="${f1(a)}" y1
  return s}
 function prep(ac){if(ac._v2)return ac._v2;const K=norm(ac.keys),TR=[],XT=[],FT=[];
  for(let i=1;i<K.length;i++){
-  if(K[i].pose!==K[i-1].pose){const D=Math.min(.42,K[i].t-K[i-1].t),A0=Q(K[i-1].pose),B0=Q(K[i].pose);
+  if(K[i].pose!==K[i-1].pose){const D=Math.min(.42,K[i].t-K[i-1].t),A0=Q(K[i-1].pose),B0=Q(K[i].pose),afterCue=K[i].pose==='thumbs_up_left';
    const big=Math.abs(angd(A0.ra[0][1],B0.ra[0][1]))+Math.abs(angd(A0.la[0][1],B0.la[0][1]))+Math.abs(angd(A0.ra[1][1],B0.ra[1][1]))>1.3;
-   TR.push({ts:K[i].t-D,D,A:big?Math.min(.13,D*.35):0,to:K[i].pose})}
+   TR.push({ts:afterCue?K[i].t:K[i].t-D,D,A:afterCue?0:(big?Math.min(.13,D*.35):0),to:K[i].pose})}
   if(K[i].expr!==K[i-1].expr)XT.push({ts:K[i].t-.22,to:K[i].expr});
   if(K[i].face!==K[i-1].face)FT.push({tc:K[i].t-.12,from:K[i-1].face,to:K[i].face})}
  return ac._v2={K,TR,XT,FT,seed:hsh((ac.label||'x').length*13.7+(K[0].x||0)*.37+(K[0].t||0))*1000}}
@@ -179,7 +179,7 @@ function baseAt(K,t){if(t<=K[0].t)return {...K[0]};const last=K[K.length-1];if(t
  let i=0;while(i<K.length-1&&K[i+1].t<=t)i++;const a=K[i],b=K[i+1],u=(t-a.t)/(b.t-a.t),ue=b.move?u:eio(u),s={...a};
  for(const k of ['x','y','s','op','rot','irot','glow']){const va=a[k]??(k==='s'||k==='op'?1:0),vb=b[k]??va;s[k]=lerp(va,vb,ue)}
  s.item=u>.5?b.item:a.item;s.look=a.look;
- for(const key of ['typing','hasWorkClothes','leftHand'])if(a[key]!==undefined||b[key]!==undefined)s[key]=u>.5?(b[key]??a[key]):(a[key]??b[key]);
+ for(const key of ['typing','hasWorkClothes','leftHand'])if(a[key]!==undefined||b[key]!==undefined)s[key]=key==='leftHand'?(a[key]??b[key]):u>.5?(b[key]??a[key]):(a[key]??b[key]);
  s._a=a;s._b=b;s._u=u;return s}
 function walkPts(kind,ph,dir){const run=kind==='run',L=run?40:26,H=run?14:6.5,Ab=run?3:1.6,lean=run?.16:.07,bob=Ab*Math.cos(2*TAU*ph);
  const neck=[42*Math.sin(lean),-42*Math.cos(lean)],head=[neck[0]+18*Math.sin(lean*1.4),neck[1]-18*Math.cos(lean*1.4)];
