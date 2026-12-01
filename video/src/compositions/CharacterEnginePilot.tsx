@@ -134,7 +134,7 @@ export const CharacterEnginePilot: React.FC<CharacterEnginePilotProps> = ({
         title: '05 / DECISÃO',
         subtitle: 'A tecnologia continua disponível. A diferença está em quem decide quando usá-la.',
         chapter: 'CONCLUSÃO',
-        camera: 'push-in',
+        camera: 'crane',
         initialX: 270,
       },
     ];
