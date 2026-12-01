@@ -89,6 +89,7 @@ jobs:
         run: |
           node --import tsx scripts/visual-storyboard.test.mjs
           node --import tsx scripts/character-engine.test.mjs
+          node --import tsx scripts/cinematic-motion.test.mjs
           node --import tsx scripts/shorts-safe-zone-layout.test.mjs
           node --import tsx scripts/landscape-safe-zone-layout.test.mjs
           node --import tsx scripts/caption-window.test.mjs
