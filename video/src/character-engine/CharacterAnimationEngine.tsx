@@ -2,7 +2,6 @@ import React from 'react';
 import { sampleLocomotionPose, sampleCinematicCamera } from './cinematic-motion';
 import {
   AbsoluteFill,
-  interpolate,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
@@ -599,7 +598,6 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
   initialX = 470, camera = 'static', showPhone = false,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
   const sceneDurationFrames = Math.max(1, ...actions.map((item) => item.endFrame));
   const cameraShot = camera === 'push-in' ? 'dolly-in' : camera === 'track' ? 'tracking' : camera || 'locked';
   const cameraFrame = sampleCinematicCamera(cameraShot, frame / Math.max(1, sceneDurationFrames - 1));
