@@ -6,11 +6,13 @@ import { ThreeCanvas } from '@remotion/three';
 import { SHORTS_STAGE } from '../utils/shorts-safe-zone';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { resolveMediaSource } from '../utils/media-source';
+import { RedmiPad2ProModel } from './RedmiPad2ProModel';
 
 export type ProductModelProfile =
   | 'thermal-carafe'
   | 'smartphone'
   | 'tablet'
+  | 'redmi-pad-2-pro'
   | 'laptop'
   | 'headphones'
   | 'wearable'
@@ -24,6 +26,7 @@ type Props = {
   cameraMove: string;
   accent: string;
   modelUrl?: string;
+  modelLabel?: string;
   durationFrames?: number;
 };
 
@@ -267,6 +270,8 @@ const ProductScene: React.FC<Props> = ({ profile, shot, cameraMove, accent, mode
           <CarafeModel shot={shot} accent={accent} />
         ) : profile === 'smartphone' ? (
           <MobileModel tablet={false} accent={accent} />
+        ) : profile === 'redmi-pad-2-pro' ? (
+          <RedmiPad2ProModel shot={shot} />
         ) : profile === 'tablet' ? (
           <MobileModel tablet accent={accent} />
         ) : profile === 'laptop' ? (
@@ -307,13 +312,13 @@ export const SceneProductStage3D: React.FC<Props> = (props) => {
         >
           <ProductScene {...props} />
         </ThreeCanvas>
-        {!props.modelUrl ? (
+        {props.modelLabel || !props.modelUrl ? (
           <div style={{
             position: 'absolute', left: 16, top: 16, padding: '7px 12px',
             color: '#D8E0EA', background: '#07111CCB', border: '1px solid #FFFFFF22',
             borderRadius: 8, fontSize: 12, fontWeight: 800, letterSpacing: 1.2,
           }}>
-            {profileResolved ? '3D ILUSTRATIVO' : 'ESTÁGIO 3D'}
+            {props.modelLabel || (profileResolved ? '3D ILUSTRATIVO' : 'ESTÁGIO 3D')}
           </div>
         ) : null}
       </div>

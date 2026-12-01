@@ -30,6 +30,7 @@ export type EditorialScene = {
   duration: number;
   visualCue: string;
   brollKeywords: string[];
+  brollLabel?: string;
   startFrame: number;
   endFrame: number;
   visualIntent?: string;
@@ -58,6 +59,7 @@ export type EditorialReviewProps = {
   subtitleEntries: EditorialSubtitle[];
   productImages?: string[];
   productModelUrl?: string;
+  productModelLabel?: string;
   brollVideos?: string[];
   totalDuration: number;
   fps: number;
@@ -271,7 +273,8 @@ const FeatureScene: React.FC<{
   visual: SceneVisualPlan;
   seed: string;
   productModelUrl?: string;
-}> = ({ scene, index, count, category, images, brollUrl, visual, seed, productModelUrl }) => {
+  productModelLabel?: string;
+}> = ({ scene, index, count, category, images, brollUrl, visual, seed, productModelUrl, productModelLabel }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const durationFrames = Math.max(1, scene.endFrame - scene.startFrame);
@@ -329,6 +332,8 @@ const FeatureScene: React.FC<{
             motion={visual.motion}
             creativeDirection={scene.creativeDirection}
             productModelUrl={productModelUrl}
+            productModelLabel={productModelLabel}
+            brollLabel={scene.brollLabel}
           />
           <BeatWipe strength={beatIndex === 0 ? 0.8 : 0.4} />
           {beat.kind === 'callout' ? <Audio src={staticFile('sfx/pop.mp3')} volume={0.5} /> : null}
@@ -538,6 +543,7 @@ export const EditorialReview: React.FC<EditorialReviewProps> = (props) => {
               visual={visualPlan[index]}
               seed={props.title}
               productModelUrl={props.productModelUrl}
+              productModelLabel={props.productModelLabel}
             />
           </Sequence>
         );

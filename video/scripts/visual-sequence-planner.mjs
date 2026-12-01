@@ -123,6 +123,7 @@ function inferProductModelProfile(title = "", category = "") {
   const text = normalize([title, category].join(" "));
   if (/garrafa termica|garrafa de cafe|jarra termica|carafe|coffee pot/.test(text)) return "thermal-carafe";
   if (/smartphone|celular|iphone|galaxy s|redmi note|poco [a-z0-9]+/.test(text)) return "smartphone";
+  if (/redmi pad 2 pro/.test(text)) return "redmi-pad-2-pro";
   if (/tablet|ipad|redmi pad|galaxy tab/.test(text)) return "tablet";
   if (/notebook|laptop|macbook|chromebook/.test(text)) return "laptop";
   if (/fone|headphone|headset|earbud|airpods|buds/.test(text)) return "headphones";
@@ -167,6 +168,7 @@ export function buildSceneRenderPlan({
   hasBroll = false,
   previousCameraMove = null,
   verified3DModel = null,
+  referenceBuilt3DModel = null,
   hasUnverified3DModel = false,
 } = {}) {
   const productProfile = inferProductModelProfile(title, category);
@@ -183,6 +185,20 @@ export function buildSceneRenderPlan({
     typeof verified3DModel.verifiedBy === "string" && verified3DModel.verifiedBy.trim() &&
     Number.isFinite(Date.parse(String(verified3DModel.verifiedAt || "")))
   );
+  const referenceModelAvailable = Boolean(
+    referenceBuilt3DModel?.status === "reference-built" &&
+    referenceBuilt3DModel?.reviewed === true &&
+    referenceBuilt3DModel?.integrityVerified === true &&
+    referenceBuilt3DModel?.profile === productProfile &&
+    typeof referenceBuilt3DModel.geometryVersion === "string" &&
+    /^[a-z0-9-]{4,80}$/i.test(referenceBuilt3DModel.geometryVersion) &&
+    /^[a-f0-9]{64}$/i.test(String(referenceBuilt3DModel.sha256 || "")) &&
+    typeof referenceBuilt3DModel.reviewedBy === "string" && referenceBuilt3DModel.reviewedBy.trim() &&
+    Number.isFinite(Date.parse(String(referenceBuilt3DModel.reviewedAt || ""))) &&
+    Array.isArray(referenceBuilt3DModel.sourceReferences) &&
+    referenceBuilt3DModel.sourceReferences.some((url) => /mi\.com\/(global\/)?product\/redmi-pad-2-pro\/specs/i.test(String(url)))
+  );
+  const hasUsableProductModel = modelAvailable || referenceModelAvailable;
   let renderer = "layered-2d";
   let shotType = "cinematic-product-parallax";
   let action = "animate-product-image-layers-and-camera";
@@ -191,15 +207,17 @@ export function buildSceneRenderPlan({
   let assetRequirement = "verified-product-photo";
 
   if (primaryTemplate === "premium-product-3d" || primaryTemplate === "exploded-teardown") {
-    if (modelAvailable || productProfile !== "unresolved") {
+    if (hasUsableProductModel || productProfile !== "unresolved") {
       renderer = "three-product";
-      productRepresentation = modelAvailable ? "verified-gltf-model" : "parametric-archetype";
+      productRepresentation = modelAvailable ? "verified-gltf-model" : referenceModelAvailable ? "reference-built-parametric-geometry" : "parametric-archetype";
       shotType = primaryTemplate === "exploded-teardown" ? "exploded-product-stage" : beat === "detail" ? "3d-macro-tracking" : "3d-hero-orbit";
       action = primaryTemplate === "exploded-teardown"
         ? (verifiedComponents.length ? "separate-verified-components-and-reassemble" : "illustrative-layer-separation-only")
-        : "rotate-product-and-move-camera";
-      assetRequirement = modelAvailable ? "glb-or-gltf-model" : "supported-parametric-product-profile";
-      if (!modelAvailable) {
+        : referenceModelAvailable ? "animate-reference-built-redmi-pad-2-pro-geometry" : "rotate-product-and-move-camera";
+      assetRequirement = modelAvailable ? "glb-or-gltf-model" : referenceModelAvailable ? "reference-built-product-geometry" : "supported-parametric-product-profile";
+      if (referenceModelAvailable) {
+        fallbackReason = "Modelo 3D paramétrico construído para o REDMI Pad 2 Pro a partir das dimensões oficiais da Xiaomi e imagens públicas. Não é CAD OEM nem digitalização física; detalhes cosméticos são aproximações."; 
+      } else if (!modelAvailable) {
         fallbackReason = hasUnverified3DModel
           ? "Um arquivo GLB foi encontrado, mas não possui manifesto de revisão humana completo; a cena usa somente um arquétipo 3D ilustrativo."
           : "Modelo 3D específico do produto não verificado; a cena usa somente um arquétipo 3D ilustrativo, sem afirmar fidelidade geométrica."; 
@@ -245,12 +263,14 @@ export function buildSceneRenderPlan({
     action = "animate-words-to-narration-beats-with-impact-cuts";
     assetRequirement = "narration-timing";
   } else if (primaryTemplate === "editorial-luxury") {
-    renderer = productProfile !== "unresolved" || modelAvailable ? "three-product" : "layered-2d";
-    productRepresentation = modelAvailable ? "verified-gltf-model" : productProfile !== "unresolved" ? "parametric-archetype" : "verified-product-photo";
+    renderer = productProfile !== "unresolved" || hasUsableProductModel ? "three-product" : "layered-2d";
+    productRepresentation = modelAvailable ? "verified-gltf-model" : referenceModelAvailable ? "reference-built-parametric-geometry" : productProfile !== "unresolved" ? "parametric-archetype" : "verified-product-photo";
     shotType = renderer === "three-product" ? "editorial-3d-hero" : "editorial-photo-dolly";
     action = renderer === "three-product" ? "slow-product-orbit-with-light-sweep" : "slow-photo-dolly-with-depth-layers";
-    assetRequirement = renderer === "three-product" ? "product-model-or-parametric-profile" : "verified-product-photo";
-    if (renderer === "three-product" && !modelAvailable) {
+    assetRequirement = renderer === "three-product" ? (referenceModelAvailable ? "reference-built-product-geometry" : "product-model-or-parametric-profile") : "verified-product-photo";
+    if (renderer === "three-product" && referenceModelAvailable) {
+      fallbackReason = "Modelo 3D paramétrico construído para o REDMI Pad 2 Pro com dimensões oficiais. Não é CAD OEM nem digitalização física; detalhes cosméticos são aproximações.";
+    } else if (renderer === "three-product" && !modelAvailable) {
       fallbackReason = hasUnverified3DModel
         ? "O arquivo GLB não foi aprovado pelo contrato de revisão; usar apenas o arquétipo 3D ilustrativo."
         : "Sem modelo 3D do produto aprovado; usar apenas o arquétipo 3D ilustrativo.";
@@ -269,13 +289,16 @@ export function buildSceneRenderPlan({
     hasMatchedBroll: Boolean(hasBroll),
     verifiedComponents,
     usesTrueProductGeometry: renderer === "three-product" && modelAvailable,
-    visualFidelity: renderer === "three-product" ? (modelAvailable ? "verified-3d-asset" : "illustrative-parametric-3d") : "verified-media-2.5d",
-    modelAssetStatus: modelAvailable ? "verified" : hasUnverified3DModel ? "unverified" : "missing",
-    modelAssetIntegrityVerified: modelAvailable,
-    modelAssetSha256: modelAvailable ? verified3DModel.sha256 : null,
+    usesReferenceBuiltProductGeometry: renderer === "three-product" && referenceModelAvailable,
+    visualFidelity: renderer === "three-product" ? (modelAvailable ? "verified-3d-asset" : referenceModelAvailable ? "reference-built-3d-asset" : "illustrative-parametric-3d") : "verified-media-2.5d",
+    modelAssetStatus: modelAvailable ? "verified" : referenceModelAvailable ? "reference-built-reviewed" : hasUnverified3DModel ? "unverified" : "missing",
+    modelAssetIntegrityVerified: modelAvailable || referenceModelAvailable,
+    modelAssetSha256: modelAvailable ? verified3DModel.sha256 : referenceModelAvailable ? referenceBuilt3DModel.sha256 : null,
     modelAssetVerifiedBy: modelAvailable ? verified3DModel.verifiedBy : null,
     modelAssetVerifiedAt: modelAvailable ? verified3DModel.verifiedAt : null,
-    modelAssetSourceReferences: modelAvailable ? verified3DModel.sourceReferences : [],
+    modelAssetReviewedBy: referenceModelAvailable ? referenceBuilt3DModel.reviewedBy : null,
+    modelAssetReviewedAt: referenceModelAvailable ? referenceBuilt3DModel.reviewedAt : null,
+    modelAssetSourceReferences: modelAvailable ? verified3DModel.sourceReferences : referenceModelAvailable ? referenceBuilt3DModel.sourceReferences : [],
     motionContract: {
       cameraMustMove: true,
       objectMustMove: renderer === "three-product",
@@ -299,6 +322,7 @@ export function planVetorSceneMixes({
   hasProductGallery = false,
   hasBroll = false,
   verified3DModel = null,
+  referenceBuilt3DModel = null,
   hasUnverified3DModel = false,
   manualShotcraftRecipeId = null,
 } = {}) {
@@ -361,7 +385,7 @@ export function planVetorSceneMixes({
       dataMustComeFromScene: true,
     };
     const names = templateIds.map((id) => getTemplate(id)?.name).filter(Boolean);
-    const renderPlan = buildSceneRenderPlan({ scene, beat, primaryTemplate: primary, index, title, category, hasBroll: sceneHasBroll, previousCameraMove, verified3DModel, hasUnverified3DModel });
+    const renderPlan = buildSceneRenderPlan({ scene, beat, primaryTemplate: primary, index, title, category, hasBroll: sceneHasBroll, previousCameraMove, verified3DModel, referenceBuilt3DModel, hasUnverified3DModel });
     previousCameraMove = renderPlan.cameraMove;
     return {
       sceneId: scene.id ?? index + 1,

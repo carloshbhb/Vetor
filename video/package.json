@@ -12,7 +12,10 @@
     "upload-youtube": "node scripts/upload-to-youtube.js",
     "hyperframes:catalog": "node hyperframes/install-catalog-library.mjs",
     "test:v3": "node scripts/v3-storyboard.test.mjs && python scripts/v3-pillow-renderer.test.py",
-    "render:v3": "python scripts/v3-pillow-renderer.py"
+    "render:v3": "python scripts/v3-pillow-renderer.py",
+    "pilot:creative:prepare": "node scripts/creative-direction-pilot.mjs",
+    "pilot:creative:render": "node scripts/creative-direction-pilot.mjs --render-only",
+    "test:creative-direction": "node scripts/creative-direction-pilot.test.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.534",

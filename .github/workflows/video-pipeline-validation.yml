@@ -131,6 +131,12 @@ jobs:
           node --check video/scripts/visual-render-qa.mjs
           node video/scripts/scene-render-qa.test.mjs
 
+      - name: Validate isolated creative-direction pilot assets and routing
+        working-directory: video
+        run: |
+          node --check scripts/creative-direction-pilot.mjs
+          node scripts/creative-direction-pilot.test.mjs
+
       - name: Type-check Remotion project
         working-directory: video
         run: npx tsc --noEmit

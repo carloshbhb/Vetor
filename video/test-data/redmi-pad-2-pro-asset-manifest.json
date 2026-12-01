@@ -1,0 +1,35 @@
+{
+  "model": {
+    "id": "redmi-pad-2-pro-reference-built-v1",
+    "status": "reference-built",
+    "geometry": "procedural Three.js exterior geometry",
+    "manufacturerCad": false,
+    "physicalScan": false,
+    "dimensionsMm": {
+      "height": 279.8,
+      "width": 181.65,
+      "thickness": 7.5
+    },
+    "display": {
+      "diagonalInches": 12.1,
+      "aspectRatio": "16:10",
+      "resolution": "2560x1600"
+    },
+    "sources": [
+      "https://www.mi.com/global/product/redmi-pad-2-pro/specs/",
+      "https://www.mi.com/global/product/redmi-pad-2-pro/"
+    ],
+    "limitations": "The body proportions follow published Xiaomi dimensions. Camera, speaker, side-key placement and cosmetic details are approximations based on public imagery; this is not OEM CAD or a physical scan."
+  },
+  "broll": {
+    "provider": "Pexels",
+    "creator": "Los Muertos Crew",
+    "title": "Businesswoman using tablet at desk",
+    "sourcePage": "https://www.pexels.com/video/businesswoman-using-tablet-at-desk-10040717/",
+    "sourceVideo": "https://videos.pexels.com/video-files/10040717/10040717-hd_1080_1920_24fps.mp4",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "licenseSummary": "Pexels License: free use for commercial and non-commercial projects, subject to the license terms.",
+    "role": "Contextual lifestyle B-roll. The footage is generic tablet use and does not depict the Redmi Pad 2 Pro.",
+    "requiredOverlay": "CONTEXTO DE USO"
+  }
+}

@@ -47,6 +47,9 @@ export type SceneCreativeDirection = {
     assetRequirement: string;
     hasMatchedBroll: boolean;
     usesTrueProductGeometry: boolean;
+    usesReferenceBuiltProductGeometry?: boolean;
+    modelAssetStatus?: string;
+    modelAssetIntegrityVerified?: boolean;
     visualFidelity: string;
     fallbackReason: string | null;
   };
