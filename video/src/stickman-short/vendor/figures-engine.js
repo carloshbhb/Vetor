@@ -12,7 +12,7 @@
  */
 (function(root){
 
-const INK='#2b2117', PAPER='#efe3c6', RED='#a8322d', GOLD='#c08a2e', BLUE='#4f7fa3', GREY='#8a7f6c';
+const INK='#1A1A1A', PAPER='#F5F7F8', RED='#D83232', GOLD='#F6C844', BLUE='#3A86C8', GREY='#D8E0E5';
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const eo=x=>1-Math.pow(1-cl(x),3);
@@ -108,6 +108,7 @@ function held(item,hand,rot,c){if(!item)return '';const [x,y]=hand;const g=b=>`<
   case 'clipboard':return g(`<rect x="-2" y="-30" width="24" height="32" fill="#f7efd9" stroke="${c}" stroke-width="2"/><line x1="3" y1="-20" x2="17" y2="-20" stroke="${c}"/><line x1="3" y1="-12" x2="17" y2="-12" stroke="${c}"/>`);
   case 'coinbag':return g(`<path d="M -12 0 Q -18 -22 0 -24 Q 18 -22 12 0 Z" fill="${GOLD}" stroke="${c}" stroke-width="2"/><text x="0" y="-6" font-size="14" text-anchor="middle" font-family="Georgia" font-weight="700" fill="${c}">$</text>`);
   case 'crown':return g(`<path d="M -14 0 L -14 -18 L -7 -9 L 0 -22 L 7 -9 L 14 -18 L 14 0 Z" fill="${GOLD}" stroke="${c}" stroke-width="1.6"/>`);
+  case 'briefcase':return g(`<rect x="-36" y="-34" width="72" height="48" rx="5" fill="#37414A" stroke="${c}" stroke-width="2"/><path d="M -14 -34 V -43 Q -14 -49 -7 -49 H 7 Q 14 -49 14 -43 V -34" fill="none" stroke="${c}" stroke-width="3"/><path d="M -36 -14 H 36" stroke="#697783" stroke-width="2"/><rect x="-5" y="-18" width="10" height="8" rx="2" fill="#D8E0E5" stroke="${c}" stroke-width="1"/>`);
   case 'wallet':return g(`<rect x="-2" y="-12" width="22" height="15" rx="2" fill="#6b4a2b" stroke="${c}" stroke-width="1.6"/>`);
   case 'paper':return g(`<rect x="-2" y="-28" width="26" height="30" fill="#fbf6ea" stroke="${c}" stroke-width="1.8"/><line x1="3" y1="-19" x2="19" y2="-19" stroke="${c}"/><line x1="3" y1="-12" x2="16" y2="-12" stroke="${c}"/>`);
   case 'medal':return g(`<line x1="0" y1="0" x2="0" y2="-10" stroke="${RED}" stroke-width="3"/><circle cx="0" cy="4" r="7" fill="${GOLD}" stroke="${c}" stroke-width="1.5"/>`);
@@ -205,7 +206,7 @@ function actorState(ac,t){const V=prep(ac),s=baseAt(V.K,t),sc=(ac.s||1)*(s.s??1)
  if(curPose==='cheer'&&(ex==='laughing'||ex==='happy')&&amp===0)hop+=4.5*Math.abs(Math.sin(TAU*t*1.55));
  const p=fk(P);
  // line boil on twos
- const fr=Math.floor(t*12),J=(k)=>[(hsh(sd+k,fr)-.5)*1.1,(hsh(sd+k+50,fr)-.5)*1.1];
+ const fr=Math.floor(t*12),J=(k)=>[(hsh(sd+k,fr)-.5)*.16,(hsh(sd+k+50,fr)-.5)*.16];
  for(const [k,n] of [['la',1],['ra',2],['ll',3],['rl',4]]){p[k]=p[k].map((q,i)=>{const d=J(n*10+i);return [q[0]+d[0],q[1]+d[1]]})}
  const dn=J(77);p.neck=[p.neck[0]+dn[0]*.6,p.neck[1]+dn[1]*.6];p.head=[p.head[0]+dn[0]*.5,p.head[1]+dn[1]*.5];
  // follow-through lag (world dx over last 0.09 s, converted to local)
@@ -215,7 +216,7 @@ function actorState(ac,t){const V=prep(ac),s=baseAt(V.K,t),sc=(ac.s||1)*(s.s??1)
  return {s,V,P,p,sc,fc,sq,bobY,hop,amp,X,blink,lag,walkEnd,fr,sd}}
 function drawActor2(ac,t,c,spec,st,all){
  const {s,p,sc,fc,sq,bobY,hop,X,blink,lag,fr,sd}=st;if((s.op??1)<=.01)return '';const look=s.look||ac.look||[];
- const col=ac.shadow?'#3a2f24':c,wv=k=>f1(3.05+.4*hsh(sd+k,fr));
+ const col=ac.shadow?'#3a2f24':c,wv=k=>f1(.98+.08*hsh(sd+k,fr));
  const curvy=(pts,soft=1)=>{const [a0,j,b0]=pts,m=[(a0[0]+b0[0])/2,(a0[1]+b0[1])/2],cc=[j[0]+soft*(j[0]-m[0]),j[1]+soft*(j[1]-m[1])];return `M ${f1(a0[0])} ${f1(a0[1])} Q ${f1(cc[0])} ${f1(cc[1])} ${f1(b0[0])} ${f1(b0[1])}`};
  const limb=(pts,k,soft)=>`<path d="${curvy(pts,soft)}" stroke="${col}" stroke-width="${wv(k)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
  let g='';
@@ -223,13 +224,30 @@ function drawActor2(ac,t,c,spec,st,all){
  if(look.includes('dress'))g+=`<path d="M 0 -8 L -16 18 L 16 18 Z" fill="${col}" opacity=".9"/>`;
  if(look.includes('robe'))g+=`<path d="M ${f1(p.sh[0])} ${f1(p.sh[1])} L ${f1(-20-lag*.8)} 30 L ${f1(20-lag*.5)} 30 Z" fill="${RED}" opacity=".85" stroke="${col}" stroke-width="2"/>`;
  g+=limb([[0,0],p.ll[0],p.ll[1]],1,.15)+limb([[0,0],p.rl[0],p.rl[1]],2,.15);
+ if(look.indexOf("vetor-polo")>=0)g+=`<path d="M -10 -3 L 10 -3 L 14 20 L 4 25 L 0 14 L -4 25 L -14 20 Z" fill="#1F242B" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
  const mid=[p.neck[0]*.5+(p.neck[1]>-30?0:-.6*Math.sin(t)),p.neck[1]*.5];
- g+=`<path d="M 0 0 Q ${f1(mid[0])} ${f1(mid[1])} ${f1(p.neck[0])} ${f1(p.neck[1])}" stroke="${col}" stroke-width="${f1(3.4+.3*hsh(sd+9,fr))}" fill="none" stroke-linecap="round"/>`;
+ g+=`<path d="M 0 0 Q ${f1(mid[0])} ${f1(mid[1])} ${f1(p.neck[0])} ${f1(p.neck[1])}" stroke="${col}" stroke-width="${f1(1.05+.06*hsh(sd+9,fr))}" fill="none" stroke-linecap="round"/>`;
+ if(look.indexOf("vetor-polo")>=0){
+  const sx=p.sh[0],sy=p.sh[1];
+  g+=`<path d="M ${f1(sx-12)} ${f1(sy-2)} Q ${f1(sx)} ${f1(sy-8)} ${f1(sx+12)} ${f1(sy-2)} L 9 -2 Q 0 5 -9 -2 Z" fill="#3A86C8" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
+  g+=`<path d="M ${f1(sx+4)} ${f1(sy-1)} Q 14 ${f1(sy+10)} 6 0 L 2 0 Q 9 ${f1(sy-11)} ${f1(sx+4)} ${f1(sy-1)} Z" fill="#1E5C91" opacity=".42"/>`;
+  g+=`<path d="M ${f1(sx-5)} ${f1(sy-2)} L 0 ${f1(sy+9)} L ${f1(sx+5)} ${f1(sy-2)}" stroke="#DCEAF4" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+  g+=`<circle cx="0" cy="-14" r="1.15" fill="#DCEAF4"/><circle cx="0" cy="-4" r="1.15" fill="#DCEAF4"/>`;
+ }
  if(look.includes('tie'))g+=`<g transform="rotate(${f1(-lag*2.6)} ${f1(p.sh[0])} ${f1(p.sh[1])})"><path d="M ${f1(p.sh[0])} ${f1(p.sh[1])} l -3 4 l 3 14 l 3 -14 Z" fill="${RED}"/></g>`;
  if(look.includes('sword'))g+=`<line x1="-4" y1="-4" x2="${f1(-30-lag*.6)}" y2="34" stroke="${GREY}" stroke-width="3" stroke-linecap="round"/>`;
  g+=limb([p.sh,p.la[0],p.la[1]],3)+limb([p.sh,p.ra[0],p.ra[1]],4);
+ if(look.indexOf("vetor-polo")>=0){
+  const glove=(pt,mirror)=>`<g transform="translate(${f1(pt[0])} ${f1(pt[1])}) scale(${mirror} 1)"><path d="M -3 3 C -9 1 -10 -4 -7 -6 L -5 -2 L -4 -10 C -4 -14 0 -14 0 -10 L 1 -5 L 3 -12 C 4 -15 8 -13 7 -9 L 6 -3 L 9 -8 C 12 -11 15 -8 12 -4 L 8 4 C 5 8 0 8 -3 3 Z" fill="#F5F7F8" stroke="${col}" stroke-width=".95" stroke-linejoin="round"/><path d="M -3 1 Q 1 4 5 1" stroke="#D8E0E5" stroke-width=".7" fill="none"/></g>`;
+  g+=glove(p.la[1],1)+glove(p.ra[1],-1);
+ }
  const r=look.includes('dress')||look.includes('hair')?16:18;
- g+=`<circle cx="${f1(p.head[0])}" cy="${f1(p.head[1])}" r="${r}" fill="${ac.shadow?'#3a2f24':PAPER}" stroke="${col}" stroke-width="${wv(5)}"/>`;
+ g+=`<circle cx="${f1(p.head[0])}" cy="${f1(p.head[1])}" r="${r}" fill="${ac.shadow?'#26313B':PAPER}" stroke="${col}" stroke-width="${wv(5)}"/>`;
+ if(!ac.shadow){
+  const clipId=`vetor-head-${Math.abs(Math.round(sd*1000))}`;
+  g+=`<defs><clipPath id="${clipId}"><circle cx="${f1(p.head[0])}" cy="${f1(p.head[1])}" r="${r-1}"/></clipPath></defs>`;
+  g+=`<path d="M ${f1(p.head[0]+2)} ${f1(p.head[1]-r+1)} Q ${f1(p.head[0]+r+5)} ${f1(p.head[1]-r+9)} ${f1(p.head[0]+r-1)} ${f1(p.head[1]+2)} Q ${f1(p.head[0]+r-6)} ${f1(p.head[1]+r-2)} ${f1(p.head[0]+2)} ${f1(p.head[1]+r-1)} Z" fill="#D8E0E5" opacity=".72" clip-path="url(#${clipId})"/>`;
+ }
  // gaze: look toward the nearest other visible actor, else forward with small saccades
  let gx=1.1,gy=0;const others=all.filter(o=>o!==st&&(o.s.op??1)>.3);
  if(others.length){const o=others.reduce((m,q)=>Math.abs(q.s.x-s.x)<Math.abs(m.s.x-s.x)?q:m),dx=(o.s.x-s.x)*Math.sign(fc||1);gx=1.5*cl(dx/120,-1,1);gy=cl((o.s.y-s.y)/200,-1,1)}
@@ -316,11 +334,11 @@ function svg(spec,t){
  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block">`;
  s+=`<defs><radialGradient id="fg-paper" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#f5ead0"/><stop offset=".7" stop-color="#ead9b4"/><stop offset="1" stop-color="#cdb487"/></radialGradient>`+
     `<radialGradient id="glow"><stop offset="0" stop-color="#ffd877" stop-opacity=".95"/><stop offset="1" stop-color="#ffd877" stop-opacity="0"/></radialGradient></defs>`;
- s+=`<rect width="${W}" height="${H}" fill="url(#fg-paper)"/>`;
+ if(spec.background)s+=`<rect width="${W}" height="${H}" fill="${spec.background}"/>`;
  const acts=(spec.actors||[]),states=acts.map(a=>actorState(a,t));
  const vis=states.filter(q=>(q.s.op??1)>.3&&q.s.x>0&&q.s.x<W);
  const cxa=vis.length?vis.reduce((m,q)=>m+q.s.x,0)/vis.length:W/2;
- const z=1+.016*eio(cl(t/9)),cx=W/2+(cxa-W/2)*.12,cy=H/2;
+ const z=spec.cameraDrift===false?1:1+.016*eio(cl(t/9)),cx=W/2+(cxa-W/2)*.12,cy=H/2;
  s+=`<g transform="translate(${f1(W/2)} ${f1(cy)}) scale(${f1(z*1000)/1000}) translate(${f1(-cx)} ${f1(-cy)})">`;
  const back=(spec.fx||[]).filter(f=>!f.front&&f.type!=='tint'&&f.type!=='night'&&f.type!=='snow'),front=(spec.fx||[]).filter(f=>f.front);
  const over=(spec.fx||[]).filter(f=>!f.front&&(f.type==='tint'||f.type==='night'||f.type==='snow'));
@@ -331,7 +349,7 @@ function svg(spec,t){
  s+='</g>';
  over.forEach(f=>s+=drawFx(f,t,W,H));
  s+=`<g transform="translate(${f1(W/2)} ${f1(cy)}) scale(${f1(z*1000)/1000}) translate(${f1(-cx)} ${f1(-cy)})">`;front.forEach(f=>s+=drawFx(f,t,W,H));s+='</g>';
- s+=`<rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="${INK}" stroke-opacity=".55" stroke-width="2"/><rect x="13" y="13" width="${W-26}" height="${H-26}" fill="none" stroke="${INK}" stroke-opacity=".25" stroke-width="1"/>`;
+ if(spec.border!==false)s+=`<rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="${INK}" stroke-opacity=".55" stroke-width="2"/><rect x="13" y="13" width="${W-26}" height="${H-26}" fill="none" stroke="${INK}" stroke-opacity=".25" stroke-width="1"/>`;
  return s+'</svg>'}
 
 const API={svg,POSES,EXPRESSIONS:Object.keys(EX),version:'0.1.0'};
