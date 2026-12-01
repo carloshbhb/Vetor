@@ -99,8 +99,9 @@ jobs:
             endFrame: scene.endFrame,
           }));
           writeFileSync('artifacts/creative-direction-pilot-visual-scenes.json',
-            JSON.stringify({ fps, allowRepeatedScenes: true, scenes }, null, 2) + '\\n');
+            JSON.stringify({ fps, allowRepeatedScenes: true, scenes }, null, 2) + '\n');
           NODE
+          node --input-type=module -e "JSON.parse((await import('node:fs')).readFileSync('artifacts/creative-direction-pilot-visual-scenes.json', 'utf8'))"
           node scripts/visual-artifact-qa.mjs \
             --input artifacts/creative-direction-pilot.mp4 \
             --scenes-json artifacts/creative-direction-pilot-visual-scenes.json \
