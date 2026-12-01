@@ -28,7 +28,7 @@ on:
         type: boolean
         default: false
       run_character_engine_pilot:
-        description: "Render piloto narrado de 60s do Character Animation Engine (sem publicar)"
+        description: "Render piloto narrado de 75s do Character Animation Engine (sem publicar)"
         required: false
         type: boolean
         default: false
