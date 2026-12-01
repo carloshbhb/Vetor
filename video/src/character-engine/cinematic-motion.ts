@@ -20,16 +20,16 @@ export function solveTwoBoneIK(origin:{x:number;y:number},target:{x:number;y:num
 }
 /** Gait phase follows root travel; stance/swing are explicit for foot locking. */
 export function sampleLocomotionPose(action:'walk'|'run',traveledPixels:number,direction:1|-1=1):LocomotionPose{
- const run=action==='run',stride=run?150:112,phase=fract(Math.abs(traveledPixels)/stride),stanceRatio=run?0.34:0.62;
+ const run=action==='run',stride=run?100:60,phase=fract(Math.abs(traveledPixels)/stride),stanceRatio=run?0.34:0.6;
  const foot=(p:number)=>{const stance=p<stanceRatio,swing=stance?0:(p-stanceRatio)/(1-stanceRatio);return{
-  plant:stance?1:0,lift:stance?0:Math.sin(swing*Math.PI)*(run?15:8),
+  plant:stance?1:0,lift:stance?0:Math.sin(swing*Math.PI)*(run?15:0),
   knee:stance?Math.sin(p/stanceRatio*Math.PI)*(run?8:5):Math.sin(swing*Math.PI)*(run?58:34),
   hip:Math.sin(p*Math.PI*2)*(run?39:27)};};
  const l=foot(phase),r=foot(fract(phase+0.5)),sign=direction<0?-1:1;
  return {leftLeg:l.hip*sign,rightLeg:r.hip*sign,leftKnee:l.knee,rightKnee:r.knee,
   leftArm:34-l.hip*.72,rightArm:-34-r.hip*.72,leftElbow:12+Math.max(0,-l.hip)*.24,
   rightElbow:-12+Math.max(0,r.hip)*.24,torso:run?-7+Math.sin(phase*Math.PI*4)*1.8:Math.sin(phase*Math.PI*4)*1.2,
-  lift:run?Math.max(l.lift,r.lift):Math.min(1.5,Math.max(l.lift,r.lift)),leftFootPlant:l.plant,rightFootPlant:r.plant,
+  lift:l.plant||r.plant?0:Math.max(l.lift,r.lift),leftFootPlant:l.plant,rightFootPlant:r.plant,
   leftFootOffset:l.plant?-phase*stride:0,rightFootOffset:r.plant?-fract(phase+0.5)*stride:0};
 }
 export type CinematicShot='locked'|'dolly-in'|'tracking'|'orbit'|'crane'|'whip-pan';
