@@ -56,7 +56,7 @@ const STANDING: MotionPose3D = {
 };
 
 const LYING: MotionPose3D = {
-  ...REST, x: -0.18, y: 0.98, rootRotation: -Math.PI / 2,
+  ...REST, x: 0.35, y: 1.20, z: 0.55, rootRotation: -Math.PI / 2,
   leftShoulder: 0.1, rightShoulder: -0.12,
   leftHip: 0, rightHip: 0, leftKnee: 0.04, rightKnee: -0.04,
   breathing: 0.7, eyesOpen: 0,
@@ -113,6 +113,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
   const typing: MotionPose3D = {
     ...SITTING,
     x: -0.70,
+    z: 0.98,
     torsoLean: 0.11 + Math.sin(frame * 0.10) * 0.012,
     headTilt: 0.06 + Math.sin(frame * 0.08) * 0.018,
     leftShoulder: 0.95 + Math.sin(frame * 0.62) * 0.055,
@@ -124,6 +125,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
 
   const facepalm: MotionPose3D = {
     ...SITTING,
+    z: 0.98,
     torsoLean: 0.19,
     headTilt: 0.22,
     leftShoulder: -2.20,
@@ -170,7 +172,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
   }
   if (frame < 356) {
     const fall = blendMotionPose3D(slump, LYING, ramp(frame, 330, 356));
-    return { ...fall, x: mix(0.05, -0.18, ramp(frame, 330, 356)), briefcase: 0 };
+    return { ...fall, x: mix(0.05, 0.35, ramp(frame, 330, 356)), z: mix(0.05, 0.55, ramp(frame, 330, 356)), briefcase: 0 };
   }
   if (frame < 470) {
     return {
@@ -187,7 +189,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
   if (frame < 565) {
     const seated: MotionPose3D = {
       ...SITTING,
-      x: -0.18, y: 0.92, torsoLean: -0.08,
+      x: 0.35, y: 1.20, z: 0.55, torsoLean: -0.08,
       leftShoulder: -0.48, rightShoulder: 0.38,
       leftElbow: -0.55, rightElbow: -0.25,
       headTilt: -0.08, eyesOpen: 1,
@@ -197,8 +199,9 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
   if (frame < 600) {
     const seatedStart: MotionPose3D = {
       ...SITTING,
-      x: -0.18,
-      y: 0.92,
+      x: 0.35,
+      y: 1.20,
+      z: 0.55,
       torsoLean: -0.08,
       leftShoulder: -0.48,
       rightShoulder: 0.38,
@@ -461,11 +464,11 @@ const OfficeSet: React.FC = () => (
       <meshStandardMaterial color="#C5D6DF" roughness={0.88} />
     </mesh>
     <Window3D x={-1.65} y={2.75} width={2.35} height={2.15} />
-    <mesh position={[-0.85, 0.48, -0.35]} castShadow>
+    <mesh position={[-0.85, 0.60, 1.02]} castShadow>
       <boxGeometry args={[0.84, 0.18, 0.78]} />
       <meshStandardMaterial color="#25384D" roughness={0.76} />
     </mesh>
-    <mesh position={[-0.85, 1.04, -0.58]} castShadow>
+    <mesh position={[-0.85, 1.06, 0.62]} castShadow>
       <boxGeometry args={[0.9, 1.0, 0.18]} />
       <meshStandardMaterial color="#314B63" roughness={0.78} />
     </mesh>
@@ -479,12 +482,12 @@ const OfficeSet: React.FC = () => (
         <meshStandardMaterial color="#4C382D" roughness={0.78} />
       </mesh>
     ))}
-    <mesh position={[-0.37, 1.37, 0.40]} rotation={[0, -0.025, 0]} castShadow receiveShadow>
+    <mesh position={[-0.37, 1.37, 0.70]} rotation={[0, -0.025, 0]} castShadow receiveShadow>
       <boxGeometry args={[0.74, 0.038, 0.30]} />
       <meshStandardMaterial color="#202B3D" roughness={0.48} />
     </mesh>
     {Array.from({ length: 42 }, (_, index) => (
-      <mesh key={index} position={[-0.69 + (index % 7) * 0.106, 1.394, 0.285 + Math.floor(index / 7) * 0.039]} castShadow>
+      <mesh key={index} position={[-0.69 + (index % 7) * 0.106, 1.394, 0.585 + Math.floor(index / 7) * 0.039]} castShadow>
         <boxGeometry args={[0.082, 0.012, 0.026]} />
         <meshStandardMaterial color="#AFC2D4" roughness={0.42} />
       </mesh>
@@ -632,11 +635,11 @@ const BedroomSet: React.FC<{ dawn: number }> = ({ dawn }) => (
       <meshStandardMaterial color="#6A6570" roughness={0.88} />
     </mesh>
     <Window3D x={-1.9} y={2.75} width={2.1} height={1.95} night={dawn < 0.2} dawn={dawn} />
-    <mesh position={[0, 0.40, 0.0]} castShadow>
+    <mesh position={[0, 0.48, 0.0]} castShadow>
       <boxGeometry args={[3.8, 0.72, 1.75]} />
       <meshStandardMaterial color="#493B3B" roughness={0.83} />
     </mesh>
-    <mesh position={[0, 0.82, 0.0]} castShadow receiveShadow>
+    <mesh position={[0, 0.94, 0.0]} castShadow receiveShadow>
       <boxGeometry args={[3.55, 0.24, 1.65]} />
       <meshStandardMaterial color="#E7E5E0" roughness={0.92} />
     </mesh>
@@ -644,7 +647,7 @@ const BedroomSet: React.FC<{ dawn: number }> = ({ dawn }) => (
       <boxGeometry args={[0.90, 0.22, 0.72]} />
       <meshStandardMaterial color="#FCFBF7" roughness={0.98} />
     </mesh>
-    <mesh position={[-0.45, 0.82, 0.55]} castShadow>
+    <mesh position={[-0.45, 0.94, 0.55]} castShadow>
       <boxGeometry args={[2.15, 0.26, 1.34]} />
       <meshStandardMaterial color="#4B6E8C" roughness={0.95} />
     </mesh>
