@@ -3,13 +3,13 @@ import {
   AbsoluteFill,
   Sequence,
   interpolate,
+  Easing,
   spring,
   useCurrentFrame,
 } from "remotion";
 import {FiguresEngineSvg} from "./FiguresEngineSvg";
 import {KaraokeCaption} from "./KaraokeCaption";
 import {AudioTracks} from "./AudioTracks";
-import {SCENE_TIMELINE} from "./timeline";
 
 const ink = "#1A1A1A";
 
@@ -150,7 +150,6 @@ const EndCard: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = {fps:30};
   const rotation = frame * 0.48;
-  const entrance = spring({frame, fps, config:{damping:14,stiffness:100,mass:0.85}});
   const click = spring({frame:Math.max(0,frame-45),fps,config:{damping:7,stiffness:240,mass:0.55}});
   const cursorX = interpolate(frame,[0,36,45,54],[930,690,650,650],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   const cursorY = interpolate(frame,[0,36,45,54],[1360,1350,1315,1315],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
@@ -201,7 +200,6 @@ const EndCard: React.FC = () => {
           <path d="M10 4L10 96L34 74L53 116L71 108L51 67L86 65Z" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="8" strokeLinejoin="round"/>
         </svg>
       </div>
-      {Array.from({length:12},(_,i)=>{const p=interpolate(frame,[10+i*1.5,34+i*1.5],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <span key={"dust-"+i} style={{position:"absolute",left:430+(i%4)*55,top:1100-Math.sin(p*Math.PI)*75-(Math.floor(i/4)*16),width:10+(i%3)*5,height:10+(i%3)*5,borderRadius:99,background:"rgba(255,255,255,"+(0.65*(1-p)) + ")",transform:"scale("+(1+p*1.4)+")",opacity:1-p}}/>;})}
     </AbsoluteFill>
   );
 };
@@ -260,7 +258,7 @@ const SceneBackdrops: React.FC = () => (
 
 export const StickmanWorkSleepRepeat: React.FC = () => {
   const frame = useCurrentFrame();
-  const zoom = interpolate(frame,[450,599],[1,1.22],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const zoom = interpolate(frame,[450,599],[1,1.22],{extrapolateLeft:"clamp",extrapolateRight:"clamp",easing:Easing.inOut(Easing.cubic)});
   return (
     <AbsoluteFill style={{background:"#F6C844",overflow:"hidden"}}>
       <div style={{position:"absolute",inset:0,transform:frame>=450&&frame<=599?"scale("+zoom+")":"none",transformOrigin:"23% 61%"}}>
