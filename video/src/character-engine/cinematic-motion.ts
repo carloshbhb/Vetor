@@ -42,7 +42,7 @@ export function sampleCinematicCamera(shot:CinematicShot,progress:number,intensi
  case 'tracking':return{x:-72*t*p,y:0,scale:1.035,rotate:0,blur:0};
  case 'orbit':return{x:Math.sin(t*Math.PI*2)*22*p,y:4-8*t,scale:1.06,rotate:Math.sin(t*Math.PI*2)*1.4,blur:0};
  case 'crane':return{x:0,y:-82*t*p,scale:1+.04*t,rotate:0,blur:0};
- case 'whip-pan':{const impulse=Math.sin(t*Math.PI);return{x:(t-.5)*210*p,y:0,scale:1.02,rotate:impulse*2.5*p,blur:impulse*5*p};}
+ case 'whip-pan':{const decay=Math.exp(-t*6),sweep=Math.sin(t*11)*decay,impulse=Math.exp(-Math.pow((t-.12)/.07,2));return{x:sweep*110*p,y:0,scale:1.02,rotate:sweep*1.4*p,blur:impulse*1.8*p};}
  default:return{x:0,y:0,scale:1,rotate:0,blur:0};
  }
 }
