@@ -5,7 +5,7 @@ import { StickmanReviewLandscape } from './compositions/StickmanReviewLandscape'
 import { ComparisonVideo, calculateComparisonMetadata } from './compositions/ComparisonVideo';
 import { TemplateShowcase } from './compositions/TemplateShowcase';
 import { MixedCreativePilot } from './compositions/MixedCreativePilot';
-import { StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat';
+import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat3D';
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 
 // Brand fonts come from public/fonts (no network at render time).
