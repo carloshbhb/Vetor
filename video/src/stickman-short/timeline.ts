@@ -71,11 +71,13 @@ export const FIGURE_SPEC: FigureSpec = {
         {t: 12.0, x: 555, y: 1480, pose: "lying", expr: "sleep", item: null},
         {t: 13.0, x: 555, y: 1480, pose: "lying", expr: "sleep"},
         {t: 15.0, x: 555, y: 1480, pose: "lying", expr: "sleep"},
-        {t: 16.8, x: 555, y: 1480, pose: "lying", expr: "worried"},
-        {t: 17.45, x: 555, y: 1480, pose: "lying", expr: "sad"},
-        {t: 20.0, x: 540, y: 1380, pose: "cheer", expr: "happy", glow: 0.35},
-        {t: 21.1, x: 540, y: 1380, pose: "thumbs_up", expr: "happy", glow: 0.5},
-        {t: 23.0667, x: 540, y: 1380, pose: "thumbs_up", expr: "happy", glow: 0.5}
+        {t: 15.35, x: 555, y: 1480, pose: "lying", expr: "surprised"},
+        {t: 16.0, x: 555, y: 1380, pose: "sit_think", expr: "worried"},
+        {t: 16.8, x: 555, y: 1380, pose: "sit_think", expr: "worried"},
+        {t: 17.45, x: 555, y: 1380, pose: "slump", expr: "sad"},
+        {t: 20.0, x: 540, y: 840, pose: "cheer", expr: "happy", glow: 0.35},
+        {t: 21.1, x: 540, y: 840, pose: "thumbs_up", expr: "happy", glow: 0.5},
+        {t: 23.0667, x: 540, y: 840, pose: "thumbs_up", expr: "happy", glow: 0.5}
       ],
     },
   ],
