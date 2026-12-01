@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useLoader, useThree } from '@react-three/fiber';
+import { ContactShadows } from '@react-three/drei';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ThreeCanvas } from '@remotion/three';
 import { SHORTS_STAGE } from '../utils/shorts-safe-zone';
@@ -283,6 +284,7 @@ const ProductScene: React.FC<Props> = ({ profile, shot, cameraMove, accent, mode
         )}
       </group>
       <Pedestal accent={accent} />
+      <ContactShadows position={[0, -1.61, 0]} opacity={0.38} scale={4.6} blur={2.4} far={3.5} resolution={256} color="#05080D" />
       <mesh position={[0, -1.88, -0.5]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[3.2, 72]} />
         <meshBasicMaterial color="#142235" transparent opacity={0.3} />
