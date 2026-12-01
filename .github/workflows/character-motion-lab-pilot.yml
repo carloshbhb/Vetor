@@ -43,6 +43,9 @@ jobs:
       - name: Ensure Remotion browser
         working-directory: video
         run: npx remotion browser ensure --log info
+      - name: Validate sampled locomotion and foot contacts
+        working-directory: video
+        run: node --import tsx scripts/character-motion-sample-qa.mjs
       - name: Render narrated character motion pilot
         working-directory: video
         env:
@@ -57,5 +60,6 @@ jobs:
             video/artifacts/vetor-character-engine-pilot.mp4
             video/artifacts/character-engine-pilot-visual-qa.json
             video/artifacts/character-engine-pilot-scenes.json
+            video/artifacts/character-motion-qa.json
           if-no-files-found: warn
           retention-days: 7
