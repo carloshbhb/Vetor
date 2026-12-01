@@ -1,0 +1,36 @@
+name: Generate Video Lockfile
+
+on:
+  push:
+    branches: [feat/cinematic-character-motion-lab]
+    paths:
+      - "video/package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Regenerate npm lockfile
+        working-directory: video
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit generated lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add video/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already synchronized."
+          else
+            git commit -m "build(video): sync lockfile for Drei integration"
+            git push origin "$GITHUB_REF_NAME"
+          fi
