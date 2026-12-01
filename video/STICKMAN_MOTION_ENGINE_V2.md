@@ -7,15 +7,16 @@ Replace the flat SVG-only short composition with a deterministic 3D character an
 ## Architecture
 
 - `StickmanWorkSleepRepeat3D.tsx`: composition and caption/CTA overlay.
-- `CharacterRig3D.tsx`: frame-sampled acting curves, hierarchical articulated mesh rig, camera, lights, environment sets and contact shadows.
+- `CharacterRig3D.tsx`: frame-sampled acting curves, camera, lights, environment sets and contact shadows.
+- `OssatureCharacter3D.tsx`: Vetor costume and Remotion frame adapter for the vendored Ossature 54-joint hierarchy (including hands, fingers, jaw and toes).
 - `timeline-v2.test.ts`: frame-by-frame deterministic state, finiteness, acting beat and continuity tests.
 - Remotion `ThreeCanvas` is the only 3D render surface. Time is sourced from `useCurrentFrame()`, never wall-clock time or `useFrame()`, so frame rendering can be evaluated out of order.
 
 ## Character and acting
 
-The character is a group hierarchy with a pelvis/root, torso, head, shoulder pivots, elbow pivots, hip pivots and knee pivots. The arm and leg segments are independent mesh children. The animation track defines distinct work, fatigue, exit, night travel, collapse, sleep/breathing, waking, stretch and CTA actions. Pose channels are continuous values; transitions use easing and explicit blend functions.
+The articulated hierarchy is adapted from [VicenteBarrientos/ossature](https://github.com/VicenteBarrientos/ossature), an MIT-licensed procedural R3F human rig. The upstream definitions provide 54 transform groups covering a segmented spine, pelvis, jaw, clavicles, upper/lower arms, five three-segment finger chains per side, thighs, shins, feet and toes. Its diagnostic meshes are hidden and the character is dressed with Vetor-specific original geometry (blue polo, dark trousers, white gloves, shoes and briefcase). The original MIT license and source files are retained under `video/src/stickman-short/vendor/ossature/`. The animation track defines distinct work, fatigue, exit, night travel, collapse, sleep/breathing, waking, stretch and CTA actions. Pose channels are continuous values; transitions use easing and explicit blend functions.
 
-The model is generated from authored Three.js geometry. No external GLB, paid character model or non-redistributable motion capture is bundled. This makes the pilot self-contained and avoids a runtime asset download dependency.
+The model is generated from authored Three.js geometry. No external GLB, paid character model or non-redistributable motion capture is bundled. The Ossature files are vendored with attribution and the upstream MIT license. This makes the pilot self-contained and avoids a runtime asset download dependency.
 
 ## Sets and camera
 
@@ -36,4 +37,4 @@ The isolated GitHub Actions workflow runs the timeline and rig regression tests,
 
 ## Scope and known limitations
 
-This is a procedural, group-based cartoon rig—not a weighted production skinned mesh, motion-capture solve, or physics simulation. Hand/finger articulation, ground-contact IK, cloth/hair secondary motion and contact-aware interaction remain follow-on capabilities. The pilot is now a genuine 3D articulated scene, but it must still pass rendered visual review before being considered production-ready.
+This is a procedural, group-based cartoon rig—not a weighted production skinned mesh, motion-capture solve, or physics simulation. Finger and thumb articulation are now driven by the hierarchy. Ground-contact IK, contact-aware hand placement, weighted skin deformation, mocap retargeting and cloth/hair secondary motion remain follow-on capabilities. The pilot is now a genuine 3D articulated scene, but it must still pass rendered visual review before being considered production-ready.
