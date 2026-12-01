@@ -39,6 +39,10 @@ jobs:
         run: |
           mkdir -p out
           npx remotion render src/Root.tsx StickmanWorkSleepRepeat out/stickman-work-sleep-repeat.mp4 --codec=h264
+      - name: Install FFmpeg and ffprobe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Validate encoded MP4 metadata
         working-directory: video
         run: |
