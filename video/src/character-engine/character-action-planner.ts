@@ -33,7 +33,7 @@ export function inferCharacterActionSequence(brief: Pick<CharacterSceneBrief, 't
   if (/notificacao|celular|telefone|smartphone|mensagem|rolar a tela|scroll/.test(text)) {
     return ['sit', 'notice', 'turn-head', 'reach', 'pickup', 'scroll'];
   }
-  if (/corre|corrida|correndo|fug|persegu|sprint|obstaculo|salta|pulo/.test(text)) {
+  if (/\b(corre|corrida|correndo|fugir|fuga|fugindo|perseguicao|persegue|sprint|obstaculo|salta|salto|pulo)\b/.test(text)) {
     return ['run', 'jump', 'run'];
   }
   if (/porta|corredor|entrar|entra na sala|sair|atravessa/.test(text)) {
