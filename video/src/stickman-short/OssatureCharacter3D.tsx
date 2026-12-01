@@ -14,6 +14,9 @@ type FigureBundle = {
   setEyesOpen: (value: boolean) => void;
 };
 
+export const MASCOT_TORSO = Object.freeze({ radius: 0.16, totalLength: 0.36, centerY: 0.20, depthScale: 0.72 });
+export const MASCOT_FACE = Object.freeze({ plateCenterZ: 0.155, plateDepth: 0.018, featureZ: 0.178, highlightZ: 0.186 });
+
 const materials = {
   shirt: "#1E66C5",
   shirtLight: "#2E83E4",
@@ -98,12 +101,14 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   figure.setLayerVisible("flesh", false);
   figure.setLayerVisible("muscle", false);
 
-  // Pelvis and a single continuous polo shell spanning the lumbar and thoracic spine.
+  // The polo shell stops below the skull so it cannot swallow the face.
+  // Dimensions are tied to the Ossature bind-pose coordinates and regression-tested.
   addMesh(bones.hip, new THREE.SphereGeometry(1, 28, 20), pants, [0, -0.015, 0], [0.225, 0.13, 0.15]);
-  capsule(bones.hip, 0.205, 0.70, shirt, [0, 0.355, 0], [1, 1.0, 0.90]);
-  addMesh(bones.hip, new THREE.BoxGeometry(0.22, 0.035, 0.018), shirtDark, [0, 0.10, 0.19]);
-  addMesh(bones.hip, new THREE.BoxGeometry(0.12, 0.14, 0.016), shirtLight, [-0.105, 0.34, 0.184]);
-  addMesh(bones.hip, new THREE.BoxGeometry(0.052, 0.09, 0.025), shirtDark, [0, 0.58, 0.10]);
+  capsule(bones.hip, MASCOT_TORSO.radius, MASCOT_TORSO.totalLength, shirt,
+    [0, MASCOT_TORSO.centerY, 0], [1, 1.0, MASCOT_TORSO.depthScale]);
+  addMesh(bones.hip, new THREE.BoxGeometry(0.22, 0.035, 0.018), shirtDark, [0, 0.08, 0.14]);
+  addMesh(bones.hip, new THREE.BoxGeometry(0.12, 0.14, 0.016), shirtLight, [-0.105, 0.24, 0.135]);
+  addMesh(bones.hip, new THREE.BoxGeometry(0.052, 0.07, 0.025), shirtDark, [0, 0.35, 0.09]);
 
   // Clavicles, upper-arm fabric and forearms are attached to separate pivots.
   for (const side of ["l", "r"] as const) {
@@ -130,30 +135,32 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
 
   // White mascot head, dark hair cap, expressive eyes and clean facial marks.
   const head = bones.head;
-  addMesh(head, new THREE.SphereGeometry(1, 32, 24), glove, [0, 0.038, 0.012], [0.112, 0.128, 0.106]);
-  addMesh(head, new THREE.SphereGeometry(1, 24, 16), hair, [0, 0.142, -0.012], [0.104, 0.030, 0.100]);
-  // A shallow, high-contrast face plate makes expressions readable at portrait scale.
-  addMesh(head, new THREE.SphereGeometry(1, 28, 20), facePlate, [0, 0.018, 0.112], [0.091, 0.094, 0.018]);
-  for (const x of [-0.040, 0.040]) {
-    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 16, 12), eye, [x, 0.030, 0.130], [0.017, 0.022, 0.008]));
-    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 10, 8), glove, [x - 0.004, 0.037, 0.137], [0.0055, 0.0065, 0.003]));
-    closedEyeMeshes.push(addMesh(head, new THREE.BoxGeometry(0.040, 0.009, 0.006), eye, [x, 0.025, 0.132], [1, 1, 1], [0, 0, x < 0 ? -0.13 : 0.13]));
-    addMesh(head, new THREE.BoxGeometry(0.045, 0.009, 0.006), hair, [x, 0.066, 0.128], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
-  }
-  addMesh(head, new THREE.SphereGeometry(1, 12, 10), skin, [0, -0.005, 0.137], [0.012, 0.015, 0.010]);
-  addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.040, 0.129], [0.030, 0.008, 0.004]);
+  addMesh(head, new THREE.SphereGeometry(1, 32, 24), glove, [0, 0.038, 0.012], [0.125, 0.145, 0.120]);
+  addMesh(head, new THREE.SphereGeometry(1, 24, 16), hair, [0, 0.145, -0.012], [0.116, 0.042, 0.116]);
 
-  // The stylized mascot can be seen from either side during camera moves.
-  // Mirror the same face so the expression remains readable from both front and back.
-  addMesh(head, new THREE.SphereGeometry(1, 28, 20), facePlate, [0, 0.018, -0.112], [0.091, 0.094, 0.018]);
-  for (const x of [-0.040, 0.040]) {
-    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 16, 12), eye, [x, 0.030, -0.130], [0.017, 0.022, 0.008]));
-    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 10, 8), glove, [x - 0.004, 0.037, -0.137], [0.0055, 0.0065, 0.003]));
-    closedEyeMeshes.push(addMesh(head, new THREE.BoxGeometry(0.040, 0.009, 0.006), eye, [x, 0.025, -0.132], [1, 1, 1], [0, 0, x < 0 ? -0.13 : 0.13]));
-    addMesh(head, new THREE.BoxGeometry(0.045, 0.009, 0.006), hair, [x, 0.066, -0.128], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
-  }
-  addMesh(head, new THREE.SphereGeometry(1, 12, 10), skin, [0, -0.005, -0.137], [0.012, 0.015, 0.010]);
-  addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.040, -0.129], [0.030, 0.008, 0.004]);
+  const addFace = (side: 1 | -1) => {
+    const z = (value: number) => value * side;
+    addMesh(head, new THREE.SphereGeometry(1, 28, 20), facePlate,
+      [0, 0.018, z(MASCOT_FACE.plateCenterZ)], [0.10, 0.105, MASCOT_FACE.plateDepth]);
+    for (const x of [-0.040, 0.040]) {
+      openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 16, 12), eye,
+        [x, 0.030, z(MASCOT_FACE.featureZ)], [0.017, 0.022, 0.008]));
+      openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 10, 8), glove,
+        [x - 0.004, 0.037, z(MASCOT_FACE.highlightZ)], [0.0055, 0.0065, 0.003]));
+      closedEyeMeshes.push(addMesh(head, new THREE.BoxGeometry(0.040, 0.009, 0.006),
+        eye, [x, 0.025, z(MASCOT_FACE.featureZ + 0.002)], [1, 1, 1], [0, 0, x < 0 ? -0.13 : 0.13]));
+      addMesh(head, new THREE.BoxGeometry(0.045, 0.009, 0.006), hair,
+        [x, 0.066, z(MASCOT_FACE.featureZ - 0.002)], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
+    }
+    addMesh(head, new THREE.SphereGeometry(1, 12, 10), skin,
+      [0, -0.005, z(MASCOT_FACE.highlightZ)], [0.012, 0.015, 0.010]);
+    addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth,
+      [0, -0.040, z(MASCOT_FACE.featureZ)], [0.030, 0.008, 0.004]);
+  };
+
+  // Keep facial marks outside the skull and shirt silhouette on both camera-facing sides.
+  addFace(1);
+  addFace(-1);
 
   // The ossature source includes three joints per finger and a separate toe chain.
   // White segmented gloves keep those joints visible and make the final thumb pose readable.
