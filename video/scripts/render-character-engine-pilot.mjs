@@ -97,11 +97,11 @@ async function main() {
     fps: 30,
     allowRepeatedScenes: false,
     scenes: [
-      { id: 'office', startFrame: 0, endFrame: 360 },
-      { id: 'corridor', startFrame: 360, endFrame: 720 },
-      { id: 'street', startFrame: 720, endFrame: 1080 },
-      { id: 'lab', startFrame: 1080, endFrame: 1440 },
-      { id: 'studio', startFrame: 1440, endFrame: 1800 },
+      { id: 'office', startFrame: 0, endFrame: 450 },
+      { id: 'corridor', startFrame: 450, endFrame: 900 },
+      { id: 'street', startFrame: 900, endFrame: 1350 },
+      { id: 'lab', startFrame: 1350, endFrame: 1800 },
+      { id: 'studio', startFrame: 1800, endFrame: 2250 },
     ],
   };
   const sceneFile = path.join(ARTIFACT_DIR, 'character-engine-pilot-scenes.json');
