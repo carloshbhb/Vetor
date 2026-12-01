@@ -107,15 +107,6 @@ export const RemotionRoot = () => {
         defaultProps={{ audioUrl: '' }}
       />
       <Composition
-        id="CharacterEnginePilot"
-        component={CharacterEnginePilot as any}
-        durationInFrames={1800}
-        fps={30}
-        width={1920}
-        height={1080}
-        defaultProps={{ audioUrl: '' }}
-      />
-      <Composition
         id="StickmanReviewLandscape"
         component={StickmanReviewLandscapeAny}
         durationInFrames={1800}
