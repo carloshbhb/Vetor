@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo} from "react";
+import {useEffect, useMemo} from "react";
 import * as THREE from "three";
 import {useCurrentFrame} from "remotion";
 import type {MotionPose3D} from "./CharacterRig3D";
@@ -171,6 +171,56 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   return {disposeCostume, briefcase, setCasual};
 }
 
+
+function solveTwoBoneIK(
+  upper: THREE.Group,
+  targetWorld: THREE.Vector3,
+  poleWorld: THREE.Vector3,
+  upperLength: number,
+  lowerLength: number,
+) {
+  const parent = upper.parent;
+  if (!parent) throw new Error("IK upper-arm must have a parent pivot");
+  parent.updateWorldMatrix(true, false);
+  const shoulderInParent = upper.position.clone();
+  const targetInParent = parent.worldToLocal(targetWorld.clone());
+  const poleInParent = parent.worldToLocal(poleWorld.clone()).sub(shoulderInParent);
+  const targetVector = targetInParent.sub(shoulderInParent);
+  const rawDistance = targetVector.length();
+  const distance = THREE.MathUtils.clamp(
+    rawDistance,
+    Math.abs(upperLength - lowerLength) + 0.001,
+    upperLength + lowerLength - 0.001,
+  );
+  const direction = targetVector.normalize();
+  const poleDirection = poleInParent.lengthSq() > 1e-8 ? poleInParent.normalize() : new THREE.Vector3(0, 0, 1);
+  const planeNormal = direction.clone().cross(poleDirection);
+  if (planeNormal.lengthSq() < 1e-8) planeNormal.set(0, 0, 1);
+  planeNormal.normalize();
+  const bendDirection = planeNormal.clone().cross(direction).normalize();
+  const along = (upperLength * upperLength + distance * distance - lowerLength * lowerLength) / (2 * distance);
+  const bendHeight = Math.sqrt(Math.max(0, upperLength * upperLength - along * along));
+  const elbowPoint = shoulderInParent.clone()
+    .add(direction.clone().multiplyScalar(along))
+    .add(bendDirection.multiplyScalar(bendHeight));
+  const upperDirection = elbowPoint.sub(shoulderInParent).normalize();
+  const down = new THREE.Vector3(0, -1, 0);
+  const upperRotation = new THREE.Quaternion().setFromUnitVectors(down, upperDirection);
+
+  upper.quaternion.copy(upperRotation);
+  upper.updateWorldMatrix(true, false);
+  const targetInUpper = upper.worldToLocal(targetWorld.clone());
+  const elbowOrigin = new THREE.Vector3(0, -upperLength, 0);
+  const lowerDirection = targetInUpper.sub(elbowOrigin).normalize();
+  const lowerRotation = new THREE.Quaternion().setFromUnitVectors(down, lowerDirection);
+  return {upperRotation, lowerRotation};
+}
+
+function smooth01(value: number) {
+  const t = THREE.MathUtils.clamp(value, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 export const OssatureCharacter3D: React.FC<{pose: MotionPose3D; casual?: boolean}> = ({pose, casual = false}) => {
   const frame = useCurrentFrame();
   const bundle = useMemo<FigureBundle>(() => {
@@ -246,6 +296,34 @@ export const OssatureCharacter3D: React.FC<{pose: MotionPose3D; casual?: boolean
   for (const id of ["lIndex2", "lMiddle2", "lRing2", "lPinky2"]) {
     bones[id].rotation.x += 0.42 * thumb;
   }
+  // Office typing uses two-bone IK so both palms actually reach the keyboard.
+  if (frame < 56) {
+    figure.root.updateMatrixWorld(true);
+    const tap = Math.sin(frame * 0.72) * 0.009;
+    const armTargets = [
+      {upper: bones.lUpperArm, lower: bones.lForearm, side: -1 as const, target: new THREE.Vector3(-0.54 + tap, 1.325 + tap, 0.30)},
+      {upper: bones.rUpperArm, lower: bones.rForearm, side: 1 as const, target: new THREE.Vector3(-0.20 - tap, 1.325 - tap, 0.30)},
+    ];
+    for (const arm of armTargets) {
+      const shoulder = arm.upper.getWorldPosition(new THREE.Vector3());
+      const pole = shoulder.clone().add(new THREE.Vector3(arm.side * 0.34, -0.12, 0.30));
+      const ik = solveTwoBoneIK(arm.upper, arm.target, pole, 0.29, 0.26);
+      const release = smooth01((frame - 46) / 10);
+      const directUpper = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, arm.side < 0 ? pose.leftShoulder : pose.rightShoulder));
+      const directLower = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, arm.side < 0 ? pose.leftElbow : pose.rightElbow));
+      arm.upper.quaternion.slerpQuaternions(ik.upperRotation, directUpper, release);
+      arm.lower.quaternion.slerpQuaternions(ik.lowerRotation, directLower, release);
+    }
+    for (const side of ["l", "r"] as const) {
+      for (const [index, finger] of ["Index", "Middle", "Ring", "Pinky"].entries()) {
+        const phase = frame * 0.92 + index * 1.35 + (side === "l" ? 0 : Math.PI);
+        bones[side + finger + "1"].rotation.x += Math.sin(phase) * 0.16;
+        bones[side + finger + "2"].rotation.x += Math.max(0, Math.cos(phase)) * 0.12;
+      }
+    }
+    figure.root.updateMatrixWorld(true);
+  }
+
   briefcase.visible = pose.briefcase > 0.5;
 
   return <primitive object={figure.root} dispose={null} />;
