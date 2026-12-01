@@ -1,0 +1,246 @@
+import React, {useEffect, useMemo} from "react";
+import * as THREE from "three";
+import {useCurrentFrame} from "remotion";
+import type {MotionPose3D} from "./CharacterRig3D";
+import {createFigure} from "./vendor/ossature/factory";
+import {BONE_DEFS} from "./vendor/ossature/bones";
+import {animationDelta} from "./vendor/ossature/poses";
+
+type FigureBundle = {
+  figure: ReturnType<typeof createFigure>;
+  disposeCostume: () => void;
+  briefcase: THREE.Group;
+};
+
+const materials = {
+  shirt: "#1E66C5",
+  shirtLight: "#2E83E4",
+  shirtDark: "#124A98",
+  pants: "#15243A",
+  pantsLight: "#263B58",
+  shoe: "#0B1422",
+  sole: "#D6DFE8",
+  glove: "#F7FAFC",
+  skin: "#E9EDF2",
+  hair: "#1B2B43",
+  eye: "#17263C",
+  mouth: "#8C4247",
+  brass: "#D9B777",
+  case: "#765037",
+  caseLight: "#A8794E",
+};
+
+function material(color: string, roughness = 0.65, metalness = 0) {
+  return new THREE.MeshStandardMaterial({color, roughness, metalness});
+}
+
+function attachCostume(figure: ReturnType<typeof createFigure>) {
+  const geo = new Set<THREE.BufferGeometry>();
+  const mats = new Set<THREE.Material>();
+  const shirt = material(materials.shirt, 0.62);
+  const shirtLight = material(materials.shirtLight, 0.62);
+  const shirtDark = material(materials.shirtDark, 0.68);
+  const pants = material(materials.pants, 0.75);
+  const pantsLight = material(materials.pantsLight, 0.72);
+  const shoe = material(materials.shoe, 0.48);
+  const sole = material(materials.sole, 0.55);
+  const glove = material(materials.glove, 0.45);
+  const skin = material(materials.skin, 0.72);
+  const hair = material(materials.hair, 0.8);
+  const eye = material(materials.eye, 0.38);
+  const mouth = material(materials.mouth, 0.55);
+  const brass = material(materials.brass, 0.32, 0.62);
+  const caseMat = material(materials.case, 0.42, 0.08);
+  const caseLight = material(materials.caseLight, 0.38, 0.3);
+  [shirt, shirtLight, shirtDark, pants, pantsLight, shoe, sole, glove, skin, hair, eye, mouth, brass, caseMat, caseLight].forEach(m => mats.add(m));
+
+  const addMesh = (
+    parent: THREE.Object3D,
+    geometry: THREE.BufferGeometry,
+    mat: THREE.Material,
+    position: [number, number, number],
+    scale: [number, number, number] = [1, 1, 1],
+    rotation: [number, number, number] = [0, 0, 0],
+  ) => {
+    geo.add(geometry);
+    const mesh = new THREE.Mesh(geometry, mat);
+    mesh.position.set(...position);
+    mesh.scale.set(...scale);
+    mesh.rotation.set(...rotation);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  };
+
+  const capsule = (
+    parent: THREE.Object3D,
+    radius: number,
+    totalLength: number,
+    mat: THREE.Material,
+    position: [number, number, number],
+    scale: [number, number, number] = [1, 1, 1],
+    rotation: [number, number, number] = [0, 0, 0],
+  ) => {
+    const cylinderLength = Math.max(0.005, totalLength - 2 * radius);
+    return addMesh(parent, new THREE.CapsuleGeometry(radius, cylinderLength, 5, 12), mat, position, scale, rotation);
+  };
+
+  const bones = figure.bones;
+  // The upstream figure factory gives us the entire parent/child joint graph.
+  // Hide its diagnostic anatomy layers and dress the same live hierarchy.
+  figure.setLayerVisible("skeleton", false);
+  figure.setLayerVisible("flesh", false);
+  figure.setLayerVisible("muscle", false);
+
+  // Pelvis and a single continuous polo shell spanning the lumbar and thoracic spine.
+  addMesh(bones.hip, new THREE.SphereGeometry(1, 28, 20), pants, [0, -0.015, 0], [0.225, 0.13, 0.15]);
+  capsule(bones.hip, 0.205, 0.70, shirt, [0, 0.355, 0], [1, 1.0, 0.90]);
+  addMesh(bones.hip, new THREE.BoxGeometry(0.22, 0.035, 0.018), shirtDark, [0, 0.10, 0.19]);
+  addMesh(bones.hip, new THREE.BoxGeometry(0.12, 0.14, 0.016), shirtLight, [-0.105, 0.34, 0.184]);
+  addMesh(bones.hip, new THREE.BoxGeometry(0.052, 0.09, 0.025), shirtDark, [0, 0.58, 0.10]);
+
+  // Clavicles, upper-arm fabric and forearms are attached to separate pivots.
+  for (const side of ["l", "r"] as const) {
+    const upper = bones[side + "UpperArm"];
+    const forearm = bones[side + "Forearm"];
+    capsule(upper, 0.091, 0.315, shirtLight, [0, -0.145, 0], [1, 1, 0.92]);
+    capsule(forearm, 0.060, 0.265, skin, [0, -0.125, 0.004], [1, 1, 0.90]);
+    addMesh(upper, new THREE.SphereGeometry(1, 16, 12), shirt, [0, -0.015, 0], [0.105, 0.10, 0.10]);
+    // Cuff gives a readable transition into the gloves.
+    capsule(forearm, 0.064, 0.045, shirtDark, [0, -0.235, 0.005]);
+  }
+
+  // Trouser legs use independent femur and shin bones, preserving knee bends.
+  for (const side of ["l", "r"] as const) {
+    const thigh = bones[side + "Thigh"];
+    const shin = bones[side + "Shin"];
+    const foot = bones[side + "Foot"];
+    capsule(thigh, 0.105, 0.455, pants, [0, -0.215, 0], [1, 1, 0.92]);
+    capsule(shin, 0.076, 0.435, pantsLight, [0, -0.205, 0], [1, 1, 0.92]);
+    addMesh(foot, new THREE.BoxGeometry(0.19, 0.115, 0.32), shoe, [0, -0.045, 0.09]);
+    addMesh(foot, new THREE.BoxGeometry(0.195, 0.035, 0.33), sole, [0, -0.10, 0.095]);
+    addMesh(foot, new THREE.BoxGeometry(0.045, 0.018, 0.11), shirtLight, [0, -0.004, 0.13]);
+  }
+
+  // White mascot head, dark hair cap, expressive eyes and clean facial marks.
+  const head = bones.head;
+  addMesh(head, new THREE.SphereGeometry(1, 32, 24), glove, [0, 0.038, 0.012], [0.112, 0.128, 0.106]);
+  addMesh(head, new THREE.SphereGeometry(1, 24, 16), hair, [0, 0.115, -0.012], [0.112, 0.055, 0.108]);
+  for (const x of [-0.041, 0.041]) {
+    addMesh(head, new THREE.SphereGeometry(1, 12, 10), eye, [x, 0.027, 0.108], [0.010, 0.015, 0.006]);
+    addMesh(head, new THREE.SphereGeometry(1, 8, 8), glove, [x - 0.002, 0.032, 0.114], [0.0035, 0.004, 0.002]);
+    addMesh(head, new THREE.BoxGeometry(0.032, 0.006, 0.006), hair, [x, 0.055, 0.105], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
+  }
+  addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.035, 0.11], [0.024, 0.006, 0.004]);
+
+  // The ossature source includes three joints per finger and a separate toe chain.
+  // White segmented gloves keep those joints visible and make the final thumb pose readable.
+  for (const side of ["l", "r"] as const) {
+    const hand = bones[side + "Hand"];
+    addMesh(hand, new THREE.SphereGeometry(1, 20, 16), glove, [0, -0.045, 0.025], [0.052, 0.074, 0.036]);
+    for (const finger of ["Thumb", "Index", "Middle", "Ring", "Pinky"]) {
+      for (const segment of [1, 2, 3]) {
+        const id = side + finger + segment;
+        const def = BONE_DEFS.find(b => b.id === id);
+        if (!def) continue;
+        capsule(bones[id], Math.max(0.006, def.radius * 1.8), Math.max(0.025, def.length), glove, [0, -def.length / 2, 0.005]);
+      }
+    }
+  }
+
+  // A real 3D briefcase is parented to the right hand and disappears after clock-out.
+  const briefcase = new THREE.Group();
+  briefcase.position.set(0.02, -0.19, 0.10);
+  briefcase.rotation.x = 0.04;
+  bones.rHand.add(briefcase);
+  addMesh(briefcase, new THREE.BoxGeometry(0.30, 0.22, 0.085), caseMat, [0, -0.04, 0]);
+  addMesh(briefcase, new THREE.BoxGeometry(0.11, 0.018, 0.018), brass, [0, -0.04, 0.052]);
+  const handle = addMesh(briefcase, new THREE.TorusGeometry(0.055, 0.009, 8, 20, Math.PI), caseLight, [0, 0.075, 0]);
+  handle.rotation.z = Math.PI;
+
+  const disposeCostume = () => {
+    for (const geometry of geo) geometry.dispose();
+    for (const mat of mats) mat.dispose();
+  };
+  return {disposeCostume, briefcase};
+}
+
+export const OssatureCharacter3D: React.FC<{pose: MotionPose3D; casual?: boolean}> = ({pose, casual = false}) => {
+  const frame = useCurrentFrame();
+  const bundle = useMemo<FigureBundle>(() => {
+    const figure = createFigure();
+    const costume = attachCostume(figure);
+    return {figure, ...costume};
+  }, []);
+
+  useEffect(() => () => {
+    bundle.disposeCostume();
+    bundle.figure.dispose();
+  }, [bundle]);
+
+  const {figure, briefcase} = bundle;
+  const bones = figure.bones;
+  const defaults = useMemo(() => Object.fromEntries(BONE_DEFS.map(def => [def.id, def.rotation])), []);
+
+  // Reset from immutable bind rotations, then apply the sampled Remotion pose.
+  // This is intentionally render-time and frame deterministic: never delta-time driven.
+  for (const def of BONE_DEFS) {
+    const bone = bones[def.id];
+    const base = defaults[def.id] as [number, number, number];
+    bone.rotation.set(base[0], base[1], base[2]);
+  }
+
+  figure.root.position.set(pose.x, pose.y - 1.12 + pose.bob, pose.z);
+  figure.root.rotation.set(0, 0, 0);
+  bones.hip.rotation.z = pose.rootRotation;
+  bones.spine1.rotation.z += pose.torsoLean * 0.22;
+  bones.spine2.rotation.z += pose.torsoLean * 0.48;
+  bones.spine3.rotation.z += pose.torsoLean * 0.30;
+  bones.neck.rotation.z = pose.headTilt * 0.18;
+  bones.head.rotation.z = pose.headTilt * 0.72;
+  bones.head.rotation.y = pose.headYaw;
+
+  bones.lClavicle.rotation.z = -0.04 + pose.leftShoulder * 0.06;
+  bones.rClavicle.rotation.z = 0.04 + pose.rightShoulder * 0.06;
+  bones.lUpperArm.rotation.z = pose.leftShoulder;
+  bones.rUpperArm.rotation.z = pose.rightShoulder;
+  bones.lForearm.rotation.z = pose.leftElbow;
+  bones.rForearm.rotation.z = pose.rightElbow;
+
+  bones.lThigh.rotation.x = pose.leftHip;
+  bones.rThigh.rotation.x = pose.rightHip;
+  bones.lShin.rotation.x = pose.leftKnee;
+  bones.rShin.rotation.x = pose.rightKnee;
+  bones.lFoot.rotation.x = -pose.leftHip * 0.18 - pose.leftKnee * 0.22;
+  bones.rFoot.rotation.x = -pose.rightHip * 0.18 - pose.rightKnee * 0.22;
+  bones.lToes.rotation.x = Math.max(0, pose.leftKnee) * 0.10;
+  bones.rToes.rotation.x = Math.max(0, pose.rightKnee) * 0.10;
+
+  // Gentle secondary motion from the upstream procedural motion functions.
+  const walkTime = frame / 30;
+  if (frame >= 120 && frame < 330) {
+    for (const [id, target] of [["spine1", bones.spine1], ["spine2", bones.spine2], ["spine3", bones.spine3], ["head", bones.head]] as const) {
+      const delta = animationDelta("walk", id, walkTime);
+      target.rotation.y += delta.y * 0.20;
+      target.rotation.x += delta.x * 0.16;
+    }
+  } else {
+    const idle = animationDelta("neutral", "spine2", walkTime);
+    bones.spine2.rotation.x += idle.x * pose.breathing;
+  }
+
+  const thumb = pose.thumbsUp;
+  bones.lThumb1.rotation.x += -0.95 * thumb;
+  bones.lThumb2.rotation.x += -0.44 * thumb;
+  bones.lThumb3.rotation.x += -0.24 * thumb;
+  for (const id of ["lIndex1", "lMiddle1", "lRing1", "lPinky1"]) {
+    bones[id].rotation.x += 0.74 * thumb;
+  }
+  for (const id of ["lIndex2", "lMiddle2", "lRing2", "lPinky2"]) {
+    bones[id].rotation.x += 0.42 * thumb;
+  }
+  briefcase.visible = pose.briefcase > 0.5;
+
+  return <primitive object={figure.root} dispose={null} />;
+};
