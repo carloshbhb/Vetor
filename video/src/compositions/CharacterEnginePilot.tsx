@@ -14,7 +14,7 @@ const FPS = 30;
 const SCENE_FRAMES = 12 * FPS;
 
 function sceneActions(
-  items: Array<[string, CharacterActionSegment['action'], number, number, number?, number?, 1 | -1?]>,
+  items: Array<[id: string, action: CharacterActionSegment['action'], start: number, end: number, fromX?: number, toX?: number, facing?: 1 | -1]>,
 ): CharacterActionSegment[] {
   return items.map(([id, action, start, end, fromX, toX, facing]) =>
     buildActionSegment(id, action, start, end, fromX, toX, facing ?? 1),
