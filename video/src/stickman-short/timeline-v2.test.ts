@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import {blendMotionPose3D, sampleStickmanMotion3D, type MotionPose3D} from "./CharacterRig3D";
+import {STICKMAN_SHORT, SCENE_TIMELINE, assertStickmanTimeline} from "./timeline";
+
+assert.doesNotThrow(() => assertStickmanTimeline());
+assert.equal(STICKMAN_SHORT.durationInFrames, 692);
+assert.equal(STICKMAN_SHORT.width, 1080);
+assert.equal(STICKMAN_SHORT.height, 1920);
+assert.equal(STICKMAN_SHORT.fps, 30);
+assert.equal(SCENE_TIMELINE.length, 8);
+assert.equal(SCENE_TIMELINE.reduce((sum, scene) => sum + scene.durationInFrames, 0), 692);
+
+const fields: Array<keyof MotionPose3D> = [
+  "x", "y", "z", "rootRotation", "torsoLean", "headTilt", "headYaw",
+  "leftShoulder", "rightShoulder", "leftElbow", "rightElbow",
+  "leftHip", "rightHip", "leftKnee", "rightKnee", "bob", "thumbsUp",
+  "briefcase", "breathing", "eyesOpen",
+];
+const frames: MotionPose3D[] = [];
+
+for (let frame = 0; frame < 692; frame += 1) {
+  const pose = sampleStickmanMotion3D(frame);
+  for (const key of fields) {
+    assert.ok(Number.isFinite(pose[key]), "non-finite " + key + " at frame " + frame);
+  }
+  assert.ok(pose.thumbsUp >= 0 && pose.thumbsUp <= 1);
+  assert.ok(pose.eyesOpen >= 0 && pose.eyesOpen <= 1);
+  frames.push(pose);
+}
+
+assert.ok(frames[0].leftHip > 0.8 && frames[0].rightHip > 0.8, "opening must be seated");
+assert.ok(frames[56].leftShoulder < -1.5, "fatigue beat must reach facepalm");
+assert.ok(frames[120].briefcase > 0.8, "exit beat must include the briefcase");
+assert.ok(Math.abs(frames[356].rootRotation + Math.PI / 2) < 0.001, "sleep pose must be horizontal");
+assert.equal(frames[400].eyesOpen, 0, "sleeping character must have closed eyes");
+assert.ok(frames[500].eyesOpen > 0.5, "wake-up beat must open the eyes");
+assert.ok(frames[500].breathing < frames[400].breathing, "breathing settles after waking");
+assert.ok(frames[645].thumbsUp > 0.95, "CTA must finish with a thumbs-up");
+
+for (const [start, end] of [[56, 74], [74, 92], [92, 120], [300, 356], [470, 520], [520, 565], [565, 600], [600, 645]]) {
+  for (let frame = start + 1; frame <= end; frame += 1) {
+    const prev = frames[frame - 1];
+    const next = frames[frame];
+    assert.ok(Math.abs(next.rootRotation - prev.rootRotation) < 0.16, "root rotation pop at " + frame);
+    assert.ok(Math.abs(next.torsoLean - prev.torsoLean) < 0.14, "torso pop at " + frame);
+    assert.ok(Math.abs(next.x - prev.x) < 0.12, "position pop at " + frame);
+  }
+}
+
+const mid = blendMotionPose3D(frames[355], frames[356], 0.5);
+for (const key of fields) assert.ok(Number.isFinite(mid[key]), "blend failed for " + key);
+
+console.log("Stickman Motion Engine V2: 692 deterministic frames; finite rig state; acting beats and transitions passed.");
