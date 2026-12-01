@@ -30,7 +30,7 @@ export type FigureSpec = {
     hasWorkClothes?: boolean;
     s: number;
     look: string[];
-    keys: Array<Record<string, string | number | boolean | null | undefined>>;
+    keys: Array<Record<string, string | number | boolean | string[] | null | undefined>>;
   }>;
   fx?: Array<Record<string, string | number | boolean | undefined>>;
 };
