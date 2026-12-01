@@ -58,6 +58,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  sync-drei-lockfile:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feat/cinematic-character-motion-lab'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: true
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Generate exact npm lockfile
+        working-directory: video
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add video/package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json is already synchronized."
+          else
+            git commit -m "build(video): sync lockfile for Drei integration"
+            git push origin "HEAD:${{ github.head_ref }}"
+          fi
+
   validate-video:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -76,6 +106,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+
+      - name: Regenerate lockfile in PR validation workspace (experimental Drei branch only)
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/cinematic-character-motion-lab'
+        working-directory: video
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install video dependencies
         working-directory: video
