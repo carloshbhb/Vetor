@@ -1,19 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateMotionClip, type MotionClip } from '../src/character-engine/cinematic-motion';
+import { validateMotionClip } from '../src/character-engine/cinematic-motion';
 
 /**
  * Bridge the offline MoMask exporter into the Remotion motion contract.
  * Expected input is already converted from MoMask's native tensor/NPY output
  * by the offline inference runner; this script intentionally does not load weights.
  */
-export function normalizeMoMaskExport(input: {
-  fps:number;
-  frames:Array<{joints:Record<string,number>}>;
-  license:{code:string;weights:string;assets:string};
-}):MotionClip{
- const clip:MotionClip={
+export function normalizeMoMaskExport(input){
+ const clip={
   schemaVersion:1,source:'momask',fps:Number(input.fps),durationFrames:input.frames.length,
   joints:input.frames.map(frame=>({...frame.joints})),license:{...input.license},
  };
