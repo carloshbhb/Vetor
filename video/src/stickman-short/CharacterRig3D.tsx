@@ -643,16 +643,16 @@ const BedroomSet: React.FC<{ dawn: number }> = ({ dawn }) => (
       <meshStandardMaterial color="#6A6570" roughness={0.88} />
     </mesh>
     <Window3D x={-1.9} y={2.75} width={2.1} height={1.95} night={dawn < 0.2} dawn={dawn} />
-    <mesh position={[0, 0.48, 0.0]} castShadow>
+    <mesh position={[0, 0.48, -0.20]} castShadow>
       <boxGeometry args={[3.8, 0.72, 1.75]} />
       <meshStandardMaterial color="#493B3B" roughness={0.83} />
     </mesh>
-    <mesh position={[0, 0.94, 0.0]} castShadow receiveShadow>
+    <mesh position={[0, 0.94, -0.20]} castShadow receiveShadow>
       <boxGeometry args={[3.55, 0.24, 2.20]} />
       <meshStandardMaterial color="#E7E5E0" roughness={0.92} />
     </mesh>
-    <mesh position={[0.80, 1.08, 0.55]} rotation={[0, 0, -0.03]}>
-      <boxGeometry args={[0.90, 0.22, 1.00]} />
+    <mesh position={[0.80, 1.08, 0.45]} rotation={[0, 0, -0.03]}>
+      <boxGeometry args={[0.90, 0.22, 0.82]} />
       <meshStandardMaterial color="#FCFBF7" roughness={0.98} />
     </mesh>
     <mesh position={[-0.38, 0.94, -0.30]} castShadow>
