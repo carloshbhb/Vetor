@@ -187,6 +187,14 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
     return { ...wake, breathing: 0.4, x: -0.18 };
   }
   if (frame < 565) {
+    const wakeStart: MotionPose3D = {
+      ...LYING,
+      x: -0.18,
+      headTilt: -0.22,
+      leftShoulder: -0.55,
+      breathing: 0.4,
+      eyesOpen: 0.9,
+    };
     const seated: MotionPose3D = {
       ...SITTING,
       x: 0.35, y: 1.20, z: 0.55, torsoLean: -0.08,
@@ -194,7 +202,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
       leftElbow: -0.55, rightElbow: -0.25,
       headTilt: -0.08, eyesOpen: 1,
     };
-    return blendMotionPose3D(LYING, seated, ramp(frame, 520, 560));
+    return blendMotionPose3D(wakeStart, seated, ramp(frame, 520, 560));
   }
   if (frame < 600) {
     const seatedStart: MotionPose3D = {
