@@ -57,7 +57,7 @@ export const FIGURE_SPEC: FigureSpec = {
         {t: 1.4, x: 510, y: 1510, pose: "facepalm", expr: "sleep", item: null},
         {t: 2.25, x: 510, y: 1510, pose: "sit_write", expr: "neutral", item: "pen"},
         {t: 2.48, x: 510, y: 1510, op: 0},
-        {t: 3.0, x: 510, y: 1380, y: 1380, pose: "standing", expr: "surprised", op: 1, item: null},
+        {t: 3.0, x: 510, y: 1380, pose: "standing", expr: "surprised", op: 1, item: null},
         {t: 3.55, x: 510, y: 1380, pose: "standing", expr: "happy"},
         {t: 4.35, x: 510, y: 1380, pose: "grab", expr: "determined", item: "briefcase"},
         {t: 5.0, x: 1280, y: 1380, move: "walk", pose: "standing", expr: "neutral", item: "briefcase"},
