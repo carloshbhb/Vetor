@@ -5,6 +5,10 @@ import {
   sampleCharacterMotion,
   sampleCharacterTimeline,
 } from '../src/character-engine/CharacterAnimationEngine.ts';
+import {
+  inferCharacterActionSequence,
+  planCharacterActionsForScene,
+} from '../src/character-engine/character-action-planner.ts';
 
 assert.equal(CHARACTER_ACTIONS.length, 18, 'the action library must expose the full core vocabulary');
 assertValidActionTimeline([
@@ -47,4 +51,37 @@ const idle = sampleCharacterTimeline([], 0, 30, 430);
 assert.equal(idle.action, 'idle');
 assert.equal(idle.x, 430);
 
-console.log('[character-engine] rig actions, locomotion, timeline validation and frame sampling passed');
+const autoActions = inferCharacterActionSequence({
+  text: 'Sentado, recebe uma notificação, pega o telefone e começa a rolar a tela.',
+});
+assert.deepEqual(autoActions, ['sit', 'notice', 'turn-head', 'reach', 'pickup', 'scroll']);
+
+const corridorPlan = planCharacterActionsForScene({
+  id: 'corridor', durationFrames: 360, initialX: 470,
+  text: 'Ele se levanta, caminha pelo corredor, abre a porta e sai.',
+});
+assert.deepEqual(corridorPlan.map((segment) => segment.action), ['stand', 'walk', 'open-door', 'walk']);
+assert.equal(corridorPlan[0].startFrame, 0);
+assert.equal(corridorPlan[corridorPlan.length - 1].endFrame, 360);
+assert.ok(corridorPlan.every((segment) => segment.endFrame > segment.startFrame));
+assert.ok(corridorPlan[3].toX > corridorPlan[0].fromX);
+
+const streetPlan = planCharacterActionsForScene({
+  id: 'street', durationFrames: 360, initialX: 260,
+  text: 'Ele corre na rua, salta um obstáculo e continua correndo.',
+});
+assert.deepEqual(streetPlan.map((segment) => segment.action), ['run', 'jump', 'run']);
+assert.ok(streetPlan[0].toX > streetPlan[0].fromX);
+
+const explicitPlan = planCharacterActionsForScene({
+  id: 'explicit', durationFrames: 120, initialX: 500,
+  actionSequence: ['think', 'talk'],
+});
+assert.deepEqual(explicitPlan.map((segment) => segment.action), ['think', 'talk']);
+assert.equal(explicitPlan.at(-1).endFrame, 120);
+
+assert.throws(() => planCharacterActionsForScene({
+  id: 'invalid', durationFrames: 0, text: 'Fala com a câmera.',
+}), /duração positiva/);
+
+console.log('[character-engine] scene-to-action director and deterministic choreography passed');
