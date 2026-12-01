@@ -22,3 +22,28 @@ Tests assert gait alternation, bounded lift, IK solvability, camera paths and mo
 
 ## Safety
 No YouTube upload, queue mutation, Vercel deployment, production merge or OpenArt. Remotion remains primary.
+
+
+## 6. Vertical stickman short visual engine
+
+The independent Remotion composition \`StickmanWorkSleepRepeat\` is registered at 1080×1920, 30 fps and exactly 692 frames. It is a visual pilot only: it does not change the production queue, YouTube upload logic, quotas, Supabase or Vercel.
+
+### Visual engine
+
+- The MIT \`cherifya/figures\` deterministic SVG skeleton/animation engine is vendored under \`video/src/stickman-short/vendor/\`.
+- The Vetor adaptation uses the modern stickman palette, white cel-shaded head, blue polo, dark trousers, four-finger white gloves and a briefcase prop.
+- Its polar rig supports two-bone IK, distance-driven walk/run cycles with pinned feet, pose springs, anticipation, squash/stretch, breathing, blinks, gaze, expressions, props and dust effects.
+- The composition adds original vertical SVG environments, parallax street layers, night/day transition, camera zoom, karaoke captions and the final yellow sunburst Subscribe card.
+- Audio is prepared through \`@remotion/media\` and an optional frame-indexed cue layer. No audio is fabricated; licensed narration, music and SFX can be added under \`public/audio\`.
+
+### Run and validate
+
+From \`video/\`:
+
+\`\`\`bash
+npm ci
+npm run test:stickman-short
+npm run render:stickman-short
+\`\`\`
+
+The isolated GitHub Actions workflow \`.github/workflows/stickman-short-pilot.yml\` renders an MP4 and a contact sheet as artifacts only. It does not publish to YouTube, mutate the queue, or deploy to Vercel.
