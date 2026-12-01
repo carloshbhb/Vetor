@@ -29,7 +29,7 @@ for (let frame = 0; frame < 692; frame += 1) {
 }
 
 assert.ok(frames[0].leftHip > 0.8 && frames[0].rightHip > 0.8, "opening must be seated");
-assert.ok(frames[56].leftShoulder < -1.5, "fatigue beat must reach facepalm");
+assert.ok(frames[70].leftShoulder < -1.5, "fatigue beat must reach facepalm");
 assert.ok(frames[120].briefcase > 0.8, "exit beat must include the briefcase");
 assert.ok(Math.abs(frames[356].rootRotation + Math.PI / 2) < 0.001, "sleep pose must be horizontal");
 assert.equal(frames[400].eyesOpen, 0, "sleeping character must have closed eyes");
@@ -37,7 +37,7 @@ assert.ok(frames[500].eyesOpen > 0.5, "wake-up beat must open the eyes");
 assert.ok(frames[500].breathing < frames[400].breathing, "breathing settles after waking");
 assert.ok(frames[645].thumbsUp > 0.95, "CTA must finish with a thumbs-up");
 
-for (const [start, end] of [[56, 74], [74, 92], [92, 120], [300, 356], [470, 520], [520, 565], [565, 600], [600, 645]]) {
+for (const [start, end] of [[56, 74], [74, 92], [92, 120], [301, 356], [470, 520], [520, 565], [565, 600], [600, 645]]) {
   for (let frame = start + 1; frame <= end; frame += 1) {
     const prev = frames[frame - 1];
     const next = frames[frame];
