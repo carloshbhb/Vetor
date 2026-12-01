@@ -165,6 +165,8 @@ export function sampleCharacterMotion(
         lift: gait.lift,
         leftFootOffset: gait.leftFootOffset,
         rightFootOffset: gait.rightFootOffset,
+        leftFootPlant: gait.leftFootPlant,
+        rightFootPlant: gait.rightFootPlant,
       };
     }
     case 'reach': {
