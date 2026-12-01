@@ -112,7 +112,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
 
   const typing: MotionPose3D = {
     ...SITTING,
-    x: -0.82,
+    x: -0.70,
     torsoLean: 0.11 + Math.sin(frame * 0.10) * 0.012,
     headTilt: 0.06 + Math.sin(frame * 0.08) * 0.018,
     leftShoulder: 0.95 + Math.sin(frame * 0.62) * 0.055,
@@ -477,6 +477,16 @@ const OfficeSet: React.FC = () => (
       <mesh key={x} position={[x, 0.63, 0.42]} castShadow>
         <boxGeometry args={[0.12, 1.22, 0.78]} />
         <meshStandardMaterial color="#4C382D" roughness={0.78} />
+      </mesh>
+    ))}
+    <mesh position={[-0.37, 1.37, 0.40]} rotation={[0, -0.025, 0]} castShadow receiveShadow>
+      <boxGeometry args={[0.74, 0.038, 0.30]} />
+      <meshStandardMaterial color="#202B3D" roughness={0.48} />
+    </mesh>
+    {Array.from({ length: 42 }, (_, index) => (
+      <mesh key={index} position={[-0.69 + (index % 7) * 0.106, 1.394, 0.285 + Math.floor(index / 7) * 0.039]} castShadow>
+        <boxGeometry args={[0.082, 0.012, 0.026]} />
+        <meshStandardMaterial color="#AFC2D4" roughness={0.42} />
       </mesh>
     ))}
     <mesh position={[0.86, 1.75, 0.14]} castShadow>
