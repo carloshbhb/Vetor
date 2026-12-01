@@ -4,7 +4,7 @@ import {
   assertValidActionTimeline,
   sampleCharacterMotion,
   sampleCharacterTimeline,
-} from '../src/character-engine/CharacterAnimationEngine.ts';
+} from '../src/character-engine/CharacterAnimationEngine.tsx';
 import {
   inferCharacterActionSequence,
   planCharacterActionsForScene,
