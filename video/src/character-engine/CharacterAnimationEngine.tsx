@@ -593,13 +593,14 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
     ? interpolate(frame, [0, fps * 10], [1, 1.08], { extrapolateRight: 'clamp' })
     : 1;
   const cameraX = camera === 'track'
-    ? interpolate(frame, [0, fps * 12], [28, -38], { extrapolateRight: 'clamp' })
+    ? interpolate(frame, [0, fps * 15], [28, -38], { extrapolateRight: 'clamp' })
     : 0;
   const isOffice = environment === 'office';
   const isCorridor = environment === 'corridor';
   const isStreet = environment === 'street';
   const isLab = environment === 'lab';
   const doorOpeningFrame = actions.find((item) => item.action === 'open-door')?.startFrame;
+  const sceneDurationFrames = Math.max(1, ...actions.map((item) => item.endFrame));
   const background = isStreet
     ? 'linear-gradient(180deg,#203D61 0%,#52799B 65%,#26384B 100%)'
     : isLab
@@ -649,7 +650,7 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
         <div style={{ marginTop: 16, maxWidth: 950, fontSize: 35, lineHeight: 1.12, fontWeight: 850, textShadow: '0 5px 22px rgba(0,0,0,.4)' }}>{subtitle}</div>
       </div>
       <div style={{ position: 'absolute', left: 82, right: 82, bottom: 48, height: 5, borderRadius: 8, overflow: 'hidden', background: 'rgba(255,255,255,.2)', zIndex: 12 }}>
-        <div style={{ width: (frame / Math.max(1, fps * 12)) * 100 + '%', height: '100%', background: 'linear-gradient(90deg,#2563EB,#79D7FF)' }} />
+        <div style={{ width: (frame / sceneDurationFrames) * 100 + '%', height: '100%', background: 'linear-gradient(90deg,#2563EB,#79D7FF)' }} />
       </div>
       <div style={{
         position: 'absolute', right: 82, bottom: 78, padding: '10px 14px', borderRadius: 10,
