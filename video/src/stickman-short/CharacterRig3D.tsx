@@ -55,7 +55,7 @@ const STANDING: MotionPose3D = {
 };
 
 const LYING: MotionPose3D = {
-  ...REST, x: -0.18, y: 0.87, rootRotation: -Math.PI / 2,
+  ...REST, x: -0.18, y: 0.98, rootRotation: -Math.PI / 2,
   leftShoulder: 0.1, rightShoulder: -0.12,
   leftHip: 0, rightHip: 0, leftKnee: 0.04, rightKnee: -0.04,
   breathing: 0.7, eyesOpen: 0,
@@ -210,8 +210,8 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
   const cta: MotionPose3D = {
     ...STANDING,
     x: 0,
-    leftShoulder: mix(-0.35, 2.46, ramp(frame, 600, 635)),
-    rightShoulder: 0.35,
+    leftShoulder: mix(-2.20, -2.46, ramp(frame, 600, 635)),
+    rightShoulder: mix(2.20, 0.35, ramp(frame, 600, 635)),
     leftElbow: -0.24,
     rightElbow: -0.18,
     thumbsUp: ramp(frame, 620, 645),
@@ -617,11 +617,11 @@ const BedroomSet: React.FC<{ dawn: number }> = ({ dawn }) => (
       <boxGeometry args={[3.55, 0.24, 1.65]} />
       <meshStandardMaterial color="#E7E5E0" roughness={0.92} />
     </mesh>
-    <mesh position={[1.28, 1.00, 0.42]} rotation={[0, 0, -0.03]}>
+    <mesh position={[0.80, 1.08, 0.42]} rotation={[0, 0, -0.03]}>
       <boxGeometry args={[0.90, 0.22, 0.72]} />
       <meshStandardMaterial color="#FCFBF7" roughness={0.98} />
     </mesh>
-    <mesh position={[-0.45, 0.98, 0.55]} castShadow>
+    <mesh position={[-0.45, 0.82, 0.55]} castShadow>
       <boxGeometry args={[2.15, 0.26, 1.34]} />
       <meshStandardMaterial color="#4B6E8C" roughness={0.95} />
     </mesh>
@@ -728,10 +728,6 @@ const World: React.FC = () => {
       {!isStreet && !isBedroom && !isCta && !isClock ? <OfficeSet /> : null}
       {isClock ? <ClockCutaway /> : null}
       {!isStreet && !isBedroom && !isCta ? <Door3D open={ramp(frame, 112, 145)} /> : null}
-      {isBedroom && frame < 390 ? <mesh position={[0, 0.95, 0.57]}>
-        <boxGeometry args={[2.15, 0.27, 1.34]} />
-        <meshStandardMaterial color="#4B6E8C" roughness={0.95} />
-      </mesh> : null}
       <CharacterRig3D pose={pose} casual={isCta} />
       <ContactShadows position={[0, 0.01, 0]} opacity={0.32} scale={18} blur={2.5} far={9} resolution={256} />
       <CameraRig pose={pose} frame={frame} />
