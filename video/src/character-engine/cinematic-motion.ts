@@ -29,7 +29,8 @@ export function sampleLocomotionPose(action:'walk'|'run',traveledPixels:number,d
  return {leftLeg:l.hip*sign,rightLeg:r.hip*sign,leftKnee:l.knee,rightKnee:r.knee,
   leftArm:34-l.hip*.72,rightArm:-34-r.hip*.72,leftElbow:12+Math.max(0,-l.hip)*.24,
   rightElbow:-12+Math.max(0,r.hip)*.24,torso:run?-7+Math.sin(phase*Math.PI*4)*1.8:Math.sin(phase*Math.PI*4)*1.2,
-  lift:Math.max(l.lift,r.lift),leftFootPlant:l.plant,rightFootPlant:r.plant};
+  lift:run?Math.max(l.lift,r.lift):Math.min(1.5,Math.max(l.lift,r.lift)),leftFootPlant:l.plant,rightFootPlant:r.plant,
+  leftFootOffset:l.plant?-phase*stride:0,rightFootOffset:r.plant?-fract(phase+0.5)*stride:0};
 }
 export type CinematicShot='locked'|'dolly-in'|'tracking'|'orbit'|'crane'|'whip-pan';
 export type CameraFrame={x:number;y:number;scale:number;rotate:number;blur:number};
