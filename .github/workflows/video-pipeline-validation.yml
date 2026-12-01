@@ -92,6 +92,7 @@ jobs:
           node --import tsx scripts/cinematic-motion.test.mjs
           node --import tsx scripts/momask-motion-adapter.test.mjs
           node scripts/motion-artifact-qa.test.mjs
+          node --import tsx scripts/character-motion-sample-qa.mjs
           node --import tsx scripts/shorts-safe-zone-layout.test.mjs
           node --import tsx scripts/landscape-safe-zone-layout.test.mjs
           node --import tsx scripts/caption-window.test.mjs
