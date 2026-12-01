@@ -1,0 +1,118 @@
+name: Render Redmi Pad 2 Pro Creative Pilot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "video/scripts/creative-direction-pilot.mjs"
+      - "video/scripts/creative-direction-pilot.test.mjs"
+      - "video/scripts/visual-sequence-planner.mjs"
+      - "video/src/compositions/EditorialReview.tsx"
+      - "video/src/components/BeatStage.tsx"
+      - "video/src/motion-graphics/SceneProductStage3D.tsx"
+      - "video/src/motion-graphics/RedmiPad2ProModel.tsx"
+      - "video/test-data/creative-direction-pilot.json"
+      - "video/test-data/redmi-pad-2-pro-asset-manifest.json"
+      - "video/package.json"
+      - "video/package-lock.json"
+      - ".github/workflows/redmi-pad-2-pro-creative-pilot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redmi-pad-2-pro-creative-pilot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  render-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Remotion dependencies
+        working-directory: video
+        run: npm ci
+
+      - name: Install Edge TTS
+        working-directory: video
+        run: |
+          python -m venv .venv-pilot
+          .venv-pilot/bin/python -m pip install --disable-pip-version-check edge-tts
+
+      - name: Validate dedicated model and asset routing
+        working-directory: video
+        run: |
+          node --check scripts/creative-direction-pilot.mjs
+          node scripts/creative-direction-pilot.test.mjs
+          test -s public/assets/redmi-pad-2-pro-hero.png
+          test -s src/motion-graphics/RedmiPad2ProModel.tsx
+
+      - name: Prepare the storyboard, licensed B-roll and measured narration
+        working-directory: video
+        env:
+          EDGE_TTS_BIN: .venv-pilot/bin/edge-tts
+        run: npm run pilot:creative:prepare
+
+      - name: Render through Remotion without publishing
+        working-directory: video
+        timeout-minutes: 15
+        run: npm run pilot:creative:render
+
+      - name: Run final video and visual QA
+        working-directory: video
+        run: |
+          node scripts/render-artifact-qa.mjs \
+            --input artifacts/creative-direction-pilot.mp4 \
+            --profile shorts --require-audio true --max-black-seconds 1.2 \
+            --report artifacts/creative-direction-pilot-artifact-qa.json
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const storyboard = JSON.parse(readFileSync('artifacts/creative-direction-pilot-storyboard.json', 'utf8'));
+          const fps = storyboard.format.fps;
+          const scenes = storyboard.scenes.map((scene) => ({
+            id: String(scene.id),
+            startFrame: scene.startFrame,
+            endFrame: scene.endFrame,
+          }));
+          writeFileSync('artifacts/creative-direction-pilot-visual-scenes.json',
+            JSON.stringify({ fps, allowRepeatedScenes: true, scenes }, null, 2) + '\\n');
+          NODE
+          node scripts/visual-artifact-qa.mjs \
+            --input artifacts/creative-direction-pilot.mp4 \
+            --scenes-json artifacts/creative-direction-pilot-visual-scenes.json \
+            --report artifacts/creative-direction-pilot-visual-qa.json
+
+      - name: Upload the isolated pilot and QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vetor-redmi-pad-2-pro-creative-pilot
+          path: |
+            video/artifacts/creative-direction-pilot.mp4
+            video/artifacts/creative-direction-pilot-storyboard.json
+            video/artifacts/creative-direction-pilot-qa.json
+            video/artifacts/creative-direction-pilot-artifact-qa.json
+            video/artifacts/creative-direction-pilot-visual-qa.json
+            video/artifacts/creative-direction-pilot-visual-scenes.json
+          if-no-files-found: warn
+          retention-days: 7
