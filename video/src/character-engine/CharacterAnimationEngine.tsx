@@ -2,7 +2,6 @@ import React from 'react';
 import {
   AbsoluteFill,
   interpolate,
-  spring,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
@@ -507,8 +506,8 @@ const Desk: React.FC = () => (
   </>
 );
 
-const Door: React.FC<{ open: boolean }> = ({ open }) => {
-  const angle = open ? -58 : 0;
+const Door: React.FC<{ open: boolean; progress?: number }> = ({ open, progress = 1 }) => {
+  const angle = open ? -58 * clamp01(progress) : 0;
   return (
     <div style={{ position: 'absolute', right: 250, bottom: 110, width: 215, height: 590, border: '15px solid #273850', background: '#0C1728' }}>
       <div style={{ position: 'absolute', inset: 0, transformOrigin: 'left center', transform: 'perspective(800px) rotateY(' + angle + 'deg)', background: 'linear-gradient(90deg,#39516E,#17273D)', border: '4px solid #7187A1', boxShadow: 'inset 0 0 0 10px rgba(0,0,0,.12)' }}>
@@ -589,7 +588,7 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
   initialX = 470, camera = 'static', showPhone = false,
 }) => {
   const frame = useCurrentFrame();
-  const { width, height, fps } = useVideoConfig();
+  const { fps } = useVideoConfig();
   const cameraScale = camera === 'push-in'
     ? interpolate(frame, [0, fps * 10], [1, 1.08], { extrapolateRight: 'clamp' })
     : 1;
@@ -600,6 +599,7 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
   const isCorridor = environment === 'corridor';
   const isStreet = environment === 'street';
   const isLab = environment === 'lab';
+  const doorOpeningFrame = actions.find((item) => item.action === 'open-door')?.startFrame;
   const background = isStreet
     ? 'linear-gradient(180deg,#203D61 0%,#52799B 65%,#26384B 100%)'
     : isLab
@@ -619,13 +619,22 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
       }}>
         {environment === 'office' ? <Window /> : null}
         {isOffice ? <Desk /> : null}
-        {isCorridor ? <Door open={frame > fps * 8 && actions.some((item) => item.action === 'open-door')} /> : null}
         {isStreet ? <Street /> : null}
         {isLab ? <Lab /> : null}
         <Floor color={isStreet ? '#192635' : '#101C2D'} />
         {isOffice ? <div style={{ position: 'absolute', left: 360, bottom: 110, width: 170, height: 205, borderRadius: '18px 18px 8px 8px', background: '#1C2B42', border: '5px solid #60718A' }} /> : null}
         <ActionTimeline actions={actions} initialX={initialX} size={360}>
-          {(state) => <Phone state={state} visible={showPhone} />}
+          {(state) => (
+            <>
+              <Phone state={state} visible={showPhone} />
+              {isCorridor ? (
+                <Door
+                  open={doorOpeningFrame !== undefined && state.frame >= doorOpeningFrame}
+                  progress={state.action === 'open-door' ? state.progress : 1}
+                />
+              ) : null}
+            </>
+          )}
         </ActionTimeline>
       </div>
       <div style={{ position: 'absolute', left: 82, top: 52, right: 82, display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
