@@ -20,6 +20,15 @@ const OfficeBackdrop: React.FC<{door?: boolean}> = ({door = false}) => (
       <path d="M290 170V670 M70 420H510" stroke="#EAF4F8" strokeWidth="18"/>
       <path d="M90 635L230 400L390 635" fill="#F6F9FA" opacity=".18"/>
       <rect x="0" y="1290" width="1080" height="630" fill="#9C8978"/>
+      <g>
+        <path d="M435 1245 Q435 1205 475 1205 H545 Q585 1205 585 1245 V1468 H435 Z" fill="#354653" stroke={ink} strokeWidth="12"/>
+        <path d="M454 1270 Q510 1245 566 1270 V1435 H454 Z" fill="#526674" opacity=".8"/>
+        <rect x="418" y="1450" width="184" height="52" rx="22" fill="#354653" stroke={ink} strokeWidth="12"/>
+        <path d="M510 1500V1635 M510 1635L435 1685 M510 1635L585 1685 M510 1635V1700" stroke="#354653" strokeWidth="22" strokeLinecap="round"/>
+        <circle cx="430" cy="1690" r="18" fill="#273541" stroke={ink} strokeWidth="7"/>
+        <circle cx="590" cy="1690" r="18" fill="#273541" stroke={ink} strokeWidth="7"/>
+        <circle cx="510" cy="1705" r="18" fill="#273541" stroke={ink} strokeWidth="7"/>
+      </g>
       <path d="M0 1290H1080" stroke="#5B4E43" strokeWidth="14"/>
       <rect x="95" y="1165" width="790" height="45" rx="8" fill="#674E3E"/>
       <rect x="145" y="1210" width="32" height="320" fill="#49372D"/>
@@ -39,7 +48,6 @@ const OfficeBackdrop: React.FC<{door?: boolean}> = ({door = false}) => (
         </g>
       ) : null}
     </svg>
-    <div style={{position:"absolute",top:82,left:78,fontSize:32,fontWeight:900,letterSpacing:6,color:"#283640"}}>16:59 — OFFICE</div>
   </AbsoluteFill>
 );
 
@@ -61,7 +69,6 @@ const ClockInsert: React.FC = () => {
         <circle cx="540" cy="810" r="22" fill="#F6C844" stroke={ink} strokeWidth="8"/>
         <text x="540" y="1320" textAnchor="middle" fontSize="100" fontWeight="900" fill={ink}>17:00</text>
       </svg>
-      <div style={{position:"absolute",top:300,fontSize:50,fontWeight:950,color:ink,letterSpacing:6}}>CLOCK OUT</div>
     </AbsoluteFill>
   );
 };
@@ -92,7 +99,6 @@ const NightStreet: React.FC = () => {
         </g>
         <path d="M0 1515H1080" stroke="#85858A" strokeWidth="12" opacity=".4"/>
       </svg>
-      <div style={{position:"absolute",top:90,left:75,color:"#F5F7F8",fontSize:30,fontWeight:900,letterSpacing:5}}>AFTER HOURS</div>
     </AbsoluteFill>
   );
 };
@@ -125,7 +131,6 @@ const BedroomBackdrop: React.FC<{day?:boolean}> = ({day = false}) => (
       <circle cx="897" cy="1050" r="53" fill="#F5F7F8" stroke={ink} strokeWidth="8"/>
       <path d="M897 1050V1017 M897 1050L925 1065" stroke={ink} strokeWidth="7" strokeLinecap="round"/>
     </svg>
-    <div style={{position:"absolute",top:90,left:78,fontSize:30,fontWeight:900,letterSpacing:5,color:day?"#324A56":"#F5F7F8"}}>{day?"07:05 — MORNING":"02:14 — BEDROOM"}</div>
   </AbsoluteFill>
 );
 
@@ -146,10 +151,12 @@ const EndCard: React.FC = () => {
   const {fps} = {fps:30};
   const rotation = frame * 0.48;
   const entrance = spring({frame, fps, config:{damping:14,stiffness:100,mass:0.85}});
-  const click = spring({frame:Math.max(0,frame-51),fps,config:{damping:7,stiffness:240,mass:0.55}});
-  const cursorX = interpolate(frame,[0,42,51,60],[930,690,650,650],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-  const cursorY = interpolate(frame,[0,42,51,60],[1360,1350,1315,1315],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-  const buttonScale = frame>=51 && frame<58 ? 1-click*0.12 : 1;
+  const click = spring({frame:Math.max(0,frame-45),fps,config:{damping:7,stiffness:240,mass:0.55}});
+  const cursorX = interpolate(frame,[0,36,45,54],[930,690,650,650],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const cursorY = interpolate(frame,[0,36,45,54],[1360,1350,1315,1315],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const buttonScale = frame>=45 && frame<52 ? 1-click*0.12 : 1;
+  const landOpacity = interpolate(frame,[0,5,24,34],[0,0.9,0,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const landScale = interpolate(frame,[0,16,32],[0.65,1.15,1.55],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   return (
     <AbsoluteFill style={{background:"radial-gradient(circle at 50% 48%,#FBE07D 0%,#F6C844 62%,#E8AE2F 100%)",overflow:"hidden"}}>
       <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0}}>
@@ -166,17 +173,27 @@ const EndCard: React.FC = () => {
           const opacity=0.35+0.35*Math.sin(frame*0.15+i);
           return <circle key={i} cx={x} cy={y} r={3+(i%4)} fill={i%2?"#FFFFFF":"#E84A5A"} opacity={opacity}/>;
         })}
-        {frame>62 ? Array.from({length:24},(_,i)=>{
-          const a=i*2.399;
-          const p=interpolate(frame,[62,82],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-          const r=40+p*(180+(i%6)*20);
-          const x=540+Math.cos(a)*r;
-          const y=880+Math.sin(a)*r;
-          return <path key={"star-"+i} d={"M"+x+" "+(y-13)+" L"+(x+4)+" "+(y-4)+" L"+(x+13)+" "+y+" L"+(x+4)+" "+(y+4)+" L"+x+" "+(y+13)+" L"+(x-4)+" "+(y+4)+" L"+(x-13)+" "+y+" L"+(x-4)+" "+(y-4)+"Z"} fill={i%3===0?"#E84A5A":i%3===1?"#2A9D8F":"#FFFFFF"} opacity={1-p}/>
-        }) : null}
+
+        <g opacity={landOpacity} transform={"translate(445 1126) scale("+landScale+")"}>
+          <ellipse cx="0" cy="0" rx="43" ry="17" fill="#FFFFFF" opacity=".72"/>
+          <circle cx="-25" cy="-10" r="16" fill="#FFFFFF" opacity=".78"/>
+          <circle cx="3" cy="-17" r="21" fill="#FFFFFF" opacity=".82"/>
+          <circle cx="28" cy="-7" r="15" fill="#FFFFFF" opacity=".76"/>
+        </g>
+        <g opacity={landOpacity} transform={"translate(635 1126) scale("+landScale+")"}>
+          <ellipse cx="0" cy="0" rx="43" ry="17" fill="#FFFFFF" opacity=".72"/>
+          <circle cx="-25" cy="-10" r="16" fill="#FFFFFF" opacity=".78"/>
+          <circle cx="3" cy="-17" r="21" fill="#FFFFFF" opacity=".82"/>
+          <circle cx="28" cy="-7" r="15" fill="#FFFFFF" opacity=".76"/>
+        </g>
       </svg>
       <div style={{position:"absolute",left:250,right:250,top:1300,height:150,borderRadius:28,background:"#9D1C25",transform:"translateY(18px) scale("+buttonScale+")",boxShadow:"0 22px 0 #74131A, 0 32px 42px rgba(0,0,0,.28)"}}/>
-      <div style={{position:"absolute",left:250,right:250,top:1280,height:150,borderRadius:28,background:"linear-gradient(180deg,#FF5555 0%,#E82D35 52%,#C91F2B 100%)",border:"8px solid #1A1A1A",display:"flex",alignItems:"center",justifyContent:"center",transform:"scale("+buttonScale+")",boxShadow:"inset 0 7px 0 rgba(255,255,255,.24)"}}>
+      <div style={{position:"absolute",left:250,right:250,top:1280,height:150,borderRadius:28,background:"linear-gradient(180deg,#FF5555 0%,#E82D35 52%,#C91F2B 100%)",border:"8px solid #1A1A1A",display:"flex",alignItems:"center",justifyContent:"center",gap:24,transform:"scale("+buttonScale+")",boxShadow:"inset 0 7px 0 rgba(255,255,255,.24)"}}>
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 45H50L45 39V27C45 18 40 12 32 12C24 12 19 18 19 27V39L14 45Z" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round"/>
+          <path d="M27 51C28 57 36 57 37 51" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round"/>
+          <path d="M32 5V9" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round"/>
+        </svg>
         <span style={{fontSize:78,fontWeight:950,letterSpacing:2,color:"#FFFFFF",textShadow:"0 5px 0 #8C1721"}}>SUBSCRIBE</span>
       </div>
       <div style={{position:"absolute",left:cursorX,top:cursorY,width:0,height:0,transform:"rotate(-25deg)",zIndex:10}}>
@@ -185,9 +202,46 @@ const EndCard: React.FC = () => {
         </svg>
       </div>
       {Array.from({length:12},(_,i)=>{const p=interpolate(frame,[10+i*1.5,34+i*1.5],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <span key={"dust-"+i} style={{position:"absolute",left:430+(i%4)*55,top:1100-Math.sin(p*Math.PI)*75-(Math.floor(i/4)*16),width:10+(i%3)*5,height:10+(i%3)*5,borderRadius:99,background:"rgba(255,255,255,"+(0.65*(1-p)) + ")",transform:"scale("+(1+p*1.4)+")",opacity:1-p}}/>;})}
-      <div style={{position:"absolute",top:410,left:0,right:0,textAlign:"center",fontSize:56,fontWeight:950,letterSpacing:7,color:"#1A1A1A",opacity:entrance}}>FOLLOW FOR MORE</div>
-      <div style={{position:"absolute",bottom:290,left:0,right:0,textAlign:"center",fontSize:34,fontWeight:900,letterSpacing:4,color:"#1A1A1A",opacity:entrance}}>AND TURN ON NOTIFICATIONS</div>
     </AbsoluteFill>
+  );
+};
+
+const BedWakeSigh: React.FC = () => {
+  const frame = useCurrentFrame();
+  const opacity = interpolate(frame,[8,14,26,42],[0,0.82,0.72,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const drift = interpolate(frame,[8,42],[0,-30],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const scale = interpolate(frame,[8,18,42],[0.45,1,1.18],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  return (
+    <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0,zIndex:30,pointerEvents:"none"}}>
+      <g transform={"translate(278 "+(1080+drift)+") scale("+scale+")"} opacity={opacity}>
+        <ellipse cx="0" cy="0" rx="38" ry="17" fill="#FFFFFF" opacity=".82"/>
+        <circle cx="-23" cy="-9" r="17" fill="#FFFFFF" opacity=".86"/>
+        <circle cx="2" cy="-19" r="22" fill="#FFFFFF" opacity=".9"/>
+        <circle cx="28" cy="-8" r="16" fill="#FFFFFF" opacity=".84"/>
+      </g>
+    </svg>
+  );
+};
+
+const CtaFrontFx: React.FC = () => {
+  const frame = useCurrentFrame();
+  const progress = interpolate(frame,[45,69],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const opacity = interpolate(frame,[45,49,74,91],[0,1,0.92,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const scale = interpolate(frame,[45,53,70],[0.12,1,0.78],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const colors = ["#FFFFFF","#E84A5A","#2A9D8F","#3A86C8","#F59E0B","#F4F1DE"];
+  return (
+    <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0,zIndex:40,pointerEvents:"none"}}>
+      {Array.from({length:6},(_,i)=>{
+        const angle = (-90+i*60)*Math.PI/180;
+        const radius = 28+progress*(148+(i%2)*32);
+        const x = 540+Math.cos(angle)*radius;
+        const y = 760+Math.sin(angle)*(radius*0.82);
+        const size = 14+(i%3)*3;
+        return (
+          <path key={"cta-star-"+i} d={"M 0 "+(-size)+" L "+(size*.28)+" "+(-size*.28)+" L "+size+" 0 L "+(size*.28)+" "+(size*.28)+" L 0 "+size+" L "+(-size*.28)+" "+(size*.28)+" L "+(-size)+" 0 L "+(-size*.28)+" "+(-size*.28)+" Z"} fill={colors[i]} stroke="#1A1A1A" strokeWidth="2" transform={"translate("+x+" "+y+") rotate("+(i*18+frame*2)+") scale("+scale+")"} opacity={opacity}/>
+        );
+      })}
+    </svg>
   );
 };
 
@@ -206,12 +260,18 @@ const SceneBackdrops: React.FC = () => (
 
 export const StickmanWorkSleepRepeat: React.FC = () => {
   const frame = useCurrentFrame();
-  const zoom = interpolate(frame,[450,599],[1,1.16],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const zoom = interpolate(frame,[450,599],[1,1.22],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   return (
     <AbsoluteFill style={{background:"#F6C844",overflow:"hidden"}}>
-      <div style={{position:"absolute",inset:0,transform:"scale("+zoom+")",transformOrigin:"50% 50%"}}>
+      <div style={{position:"absolute",inset:0,transform:frame>=450&&frame<=599?"scale("+zoom+")":"none",transformOrigin:"23% 61%"}}>
         <SceneBackdrops/>
-        <FiguresEngineSvg/>
+        <FiguresEngineSvg hasWorkClothes={frame < 600}/>
+        <Sequence from={450} durationInFrames={150}>
+          <BedWakeSigh/>
+        </Sequence>
+        <Sequence from={600} durationInFrames={92}>
+          <CtaFrontFx/>
+        </Sequence>
       </div>
       <Sequence from={90} durationInFrames={105}>
         <KaraokeCaption words={[
@@ -228,12 +288,14 @@ export const StickmanWorkSleepRepeat: React.FC = () => {
         ]}/>
       </Sequence>
       <Sequence from={450} durationInFrames={150}>
-        <KaraokeCaption words={[
-          {text:"HERE",startFrame:8,endFrame:30},
-          {text:"WE",startFrame:31,endFrame:48},
-          {text:"GO",startFrame:49,endFrame:69},
-          {text:"AGAIN!",startFrame:70,endFrame:120}
-        ]}/>
+        <div style={{opacity:frame>585?0:1}}>
+          <KaraokeCaption words={[
+            {text:"HERE",startFrame:8,endFrame:30},
+            {text:"WE",startFrame:31,endFrame:48},
+            {text:"GO",startFrame:49,endFrame:69},
+            {text:"AGAIN!",startFrame:70,endFrame:135}
+          ]}/>
+        </div>
       </Sequence>
       {/* Optional sound cues can be supplied after licensed audio files are added under public/audio. */}
       <AudioTracks cues={[]} />
