@@ -1,0 +1,61 @@
+name: Character Motion Lab Pilot
+
+on:
+  push:
+    branches: [feat/cinematic-character-motion-lab]
+    paths:
+      - "video/src/character-engine/**"
+      - "video/src/compositions/CharacterEnginePilot.tsx"
+      - "video/scripts/render-character-engine-pilot.mjs"
+      - ".github/workflows/character-motion-lab-pilot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: character-motion-lab-pilot
+  cancel-in-progress: true
+
+jobs:
+  render-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and Edge TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install edge-tts
+      - name: Install deterministic Remotion dependencies
+        working-directory: video
+        run: npm ci
+      - name: Ensure Remotion browser
+        working-directory: video
+        run: npx remotion browser ensure --log info
+      - name: Render narrated character motion pilot
+        working-directory: video
+        env:
+          PYTHON: python
+        run: node scripts/render-character-engine-pilot.mjs
+      - name: Upload MP4 and QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vetor-character-motion-lab-pilot
+          path: |
+            video/artifacts/vetor-character-engine-pilot.mp4
+            video/artifacts/character-engine-pilot-visual-qa.json
+            video/artifacts/character-engine-pilot-scenes.json
+          if-no-files-found: warn
+          retention-days: 7
