@@ -21,7 +21,7 @@ Produce videos with a scene-specific creative direction, an honest asset-fidelit
 | Component | Responsibility | Status |
 |---|---|---|
 | Remotion | Main composition, captions, timing, transitions, delivery | Primary / production path |
-| Three.js + React Three Fiber | Product stages, camera moves and 3D motion graphics inside Remotion | Integrated |
+| Three.js + React Three Fiber + Drei | Product stages, camera moves, contact shadows and 3D motion graphics inside Remotion | Integrated; Drei 10.7.9 pinned |
 | Shotcraft | Scene recipes and camera/visual treatment ideas | 7 selected recipes adapted as native Remotion components; not the full upstream agent/recipe catalogue |
 | Blender / GLB | Author/import real product meshes and export reviewed GLB assets for the Remotion stage | Export workflow present; local Blender MCP activation and model creation remain local steps |
 | Lemo-Opuscar | Alternative style-driven full-video renderer | Integrated as an optional on-demand engine; 99 style IDs are catalogued, but that does not mean all 99 have passed individual visual QA |
@@ -36,7 +36,7 @@ Produce videos with a scene-specific creative direction, an honest asset-fidelit
 
 - Vincentwei1021/video-shotcraft — selected ideas from the upstream shot/recipe library have been independently implemented as Vetor components. The seven current adaptations are spotlight-hero-card, product-card-progressive-assemble, scanline-annotate-focus, chart-live-moves, beat-cut-moves, flying-words and light-play-moves. This is a curated subset, not a claim that every source shot was ported.
 - ahujasid/mcp-for-blender — documented for local asset authoring. Its local Blender socket must stay on localhost and safe mode should remain enabled. The GitHub integration does not install Blender or activate the MCP on the user's computer.
-- three.js — installed in the Remotion project and used by SceneProductStage3D / motion-graphics components.
+- three.js — installed in the Remotion project and used by SceneProductStage3D / motion-graphics components. React Three Fiber 9.8.2 hosts the scene; Drei 10.7.9 adds offline-safe ContactShadows to the product stage. The stage retains its frame-driven camera rather than using real-time OrbitControls, preserving deterministic Remotion renders.
 - librosa/librosa — not part of the production Node worker. Do not make every render depend on Python audio analysis when voice boundaries already provide exact speech timing and no licensed music bed is present.
 - patch-gg/pixelfx — not part of the main renderer. Its effect catalogue is a specialty visual option; importing all effects would add dependencies and noise without improving every genre.
 - lemomo-ai/lemo-opuscar — optional renderer plus catalog metadata. The external style guides and bundled assets retain their separate licensing restrictions; the code must not silently vendor non-commercial style-guide text into the commercial pipeline.
