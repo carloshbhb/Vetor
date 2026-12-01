@@ -51,6 +51,13 @@ jobs:
         working-directory: video
         run: npx remotion browser ensure --log info
 
+      - name: Render focused acting and face stills
+        working-directory: video
+        run: |
+          mkdir -p out
+          npx remotion still src/Root.tsx StickmanWorkSleepRepeat out/office-face-frame-000.png --frame=0 --log=error
+          npx remotion still src/Root.tsx StickmanWorkSleepRepeat out/bed-face-frame-400.png --frame=400 --log=error
+
       - name: Render 692-frame vertical pilot
         working-directory: video
         run: |
@@ -94,5 +101,7 @@ jobs:
             video/out/stickman-work-sleep-repeat-v2.mp4
             video/out/stickman-work-sleep-repeat-v2-contact-sheet.jpg
             video/out/ffprobe.json
+            video/out/office-face-frame-000.png
+            video/out/bed-face-frame-400.png
           if-no-files-found: error
           retention-days: 7
