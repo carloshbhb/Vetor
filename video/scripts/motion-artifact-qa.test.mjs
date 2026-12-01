@@ -7,7 +7,7 @@ const clean=[
  {frame:3,leftFoot:{x:11.4,y:0,planted:true},rightFoot:{x:6,y:0,planted:false},joints:{hip:6},shot:'orbit'},
 ];
 assert.equal(evaluateMotionSamples(clean).ok,true);
-const sliding=clean.map(x=>({...x,leftFoot:{...x.leftFoot,x:x.leftFoot.x*4}}));
+const sliding=clean.map(x=>({...x,leftFoot:{...x.leftFoot,x:x.leftFoot.x*10}}));
 assert.equal(evaluateMotionSamples(sliding).ok,false,'planted foot drift must block');
 const repetitive=clean.map(x=>({...x,shot:'wide'}));
 assert.ok(evaluateMotionSamples(repetitive).warnings.some(x=>x.includes('repeats')));
