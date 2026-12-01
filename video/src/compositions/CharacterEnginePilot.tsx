@@ -5,6 +5,7 @@ import {
   type CharacterActionSegment,
 } from '../character-engine/CharacterAnimationEngine';
 import { planCharacterActionsForScene } from '../character-engine/character-action-planner';
+import { resolveMediaSource } from '../utils/media-source';
 
 export type CharacterEnginePilotProps = {
   audioUrl?: string;
@@ -75,7 +76,7 @@ const PilotScene: React.FC<{
 
 export const CharacterEnginePilot: React.FC<CharacterEnginePilotProps> = ({ audioUrl }) => (
   <AbsoluteFill style={{ background: '#080D17' }}>
-    {audioUrl ? <Audio src={audioUrl} volume={0.96} /> : null}
+    {audioUrl ? <Audio src={resolveMediaSource(audioUrl)} volume={0.96} /> : null}
     <PilotScene
       from={0}
       actions={OFFICE_ACTIONS}
