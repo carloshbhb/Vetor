@@ -6,7 +6,7 @@ const run=sampleLocomotionPose('run',45);assert.ok(run.lift>=0&&run.lift<=15);as
 const ik=solveTwoBoneIK({x:0,y:0},{x:50,y:50},60,55);assert.ok(Number.isFinite(ik.hip)&&Number.isFinite(ik.knee));
 assert.throws(()=>solveTwoBoneIK({x:0,y:0},{x:1,y:1},0,10),/positive/);
 assert.equal(sampleCinematicCamera('dolly-in',0).scale,1);assert.ok(sampleCinematicCamera('dolly-in',1).scale>1);
-assert.notEqual(sampleCinematicCamera('tracking',1).x,0);assert.ok(sampleCinematicCamera('whip-pan',.5).blur>0);
+assert.notEqual(sampleCinematicCamera('tracking',1).x,0);assert.ok(sampleCinematicCamera('whip-pan',.12).blur>0);assert.ok(sampleCinematicCamera('whip-pan',.5).blur<0.1,'whip blur should settle quickly');
 const clip={schemaVersion:1,source:'momask',fps:30,durationFrames:2,joints:[{hip:0,knee:2},{hip:3,knee:4}],license:{code:'MIT',weights:'verified-model-license',assets:'original'}};
 validateMotionClip(clip);assert.throws(()=>validateMotionClip({...clip,license:{code:'MIT',weights:'',assets:'original'}}),/license/);
 console.log('[cinematic-motion] IK, travel-synced gait, camera paths and MoMask clip contract passed');
