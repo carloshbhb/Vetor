@@ -1,5 +1,5 @@
 import React from 'react';
-import { sampleLocomotionPose, sampleCinematicCamera, solveTwoBoneIK } from './cinematic-motion';
+import { sampleLocomotionPose, sampleCinematicCamera } from './cinematic-motion';
 import {
   AbsoluteFill,
   interpolate,
@@ -600,6 +600,7 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const sceneDurationFrames = Math.max(1, ...actions.map((item) => item.endFrame));
   const cameraShot = camera === 'push-in' ? 'dolly-in' : camera === 'track' ? 'tracking' : camera || 'locked';
   const cameraFrame = sampleCinematicCamera(cameraShot, frame / Math.max(1, sceneDurationFrames - 1));
   const cameraScale = cameraFrame.scale;
@@ -612,7 +613,6 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
   const isStreet = environment === 'street';
   const isLab = environment === 'lab';
   const doorOpeningFrame = actions.find((item) => item.action === 'open-door')?.startFrame;
-  const sceneDurationFrames = Math.max(1, ...actions.map((item) => item.endFrame));
   const background = isStreet
     ? 'linear-gradient(180deg,#203D61 0%,#52799B 65%,#26384B 100%)'
     : isLab
