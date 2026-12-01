@@ -5,6 +5,7 @@ import { StickmanReviewLandscape } from './compositions/StickmanReviewLandscape'
 import { ComparisonVideo, calculateComparisonMetadata } from './compositions/ComparisonVideo';
 import { TemplateShowcase } from './compositions/TemplateShowcase';
 import { MixedCreativePilot } from './compositions/MixedCreativePilot';
+import { CharacterEnginePilot } from './compositions/CharacterEnginePilot';
 
 // Brand fonts come from public/fonts (no network at render time).
 import './styles/loadFonts';
@@ -95,6 +96,15 @@ export const RemotionRoot = () => {
           totalDuration: 250,
           fps: 30,
         }}
+      />
+      <Composition
+        id="CharacterEnginePilot"
+        component={CharacterEnginePilot as any}
+        durationInFrames={1800}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ audioUrl: '' }}
       />
       <Composition
         id="StickmanReviewLandscape"
