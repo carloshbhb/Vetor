@@ -46,6 +46,7 @@ const POSES={
  think:mk({ra:[[16,-26],[6,-46]]}),
  shrug:mk({la:[[-22,-30],[-32,-42]],ra:[[22,-30],[32,-42]]}),
  thumbs_up:mk({ra:[[22,-30],[24,-50]]}),
+ thumbs_up_left:mk({la:[[-22,-30],[-24,-50]]}),
  pat:mk({ra:[[24,-42],[44,-44]]}),
  pat_low:mk({ra:[[24,-38],[44,-40]]}),
  sneak:mk({ra:[[22,-14],[42,-4]],la:[[-18,-17],[-20,0]]}),
@@ -58,7 +59,7 @@ const POSES={
  telescope:mk({la:[[16,-34],[30,-46]],ra:[[18,-30],[30,-40]]}),
  handshake:mk({ra:[[24,-26],[40,-24]]}),
  sign:mk({la:[[-10,-18],[8,-8]],ra:[[22,-22],[38,-12]],ll:[[-22,2],[-24,30]],rl:[[24,2],[24,30]]}),
- lying:{neck:[-42,0],head:[-60,0],la:[[-40,14],[-34,24]],ra:[[-6,14],[0,24]],ll:[[30,2],[53,0]],rl:[[30,-2],[53,-1]]},
+ lying:mk({}),
  crouch:mk({neck:[0,-30],head:[0,-48],la:[[-18,-10],[-22,5]],ra:[[18,-10],[22,5]],ll:[[-20,10],[-25,30]],rl:[[20,10],[25,30]]}),
  pat_sneak:mk({ra:[[24,-42],[44,-44]],la:[[16,-14],[40,-2]]}),
  sit_think:mk({ra:[[16,-26],[6,-46]],ll:[[-22,2],[-24,30]],rl:[[24,2],[24,30]]}),
@@ -115,8 +116,8 @@ function held(item,hand,rot,c){if(!item)return '';const [x,y]=hand;const g=b=>`<
   default:return '';
  }}
 
-const CARRY=['x','y','s','face','pose','expr','item','irot','glow','op','look','rot','wiggle'];
-function norm(keys){if(keys._n)return keys;let prev={s:1,op:1,glow:0,face:1,pose:'standing',expr:'neutral',irot:0,rot:0};
+const CARRY=['x','y','s','face','pose','expr','item','irot','glow','op','look','rot','wiggle','typing','hasWorkClothes','leftHand'];
+function norm(keys){if(keys._n)return keys;let prev={s:1,op:1,glow:0,face:1,pose:'standing',expr:'neutral',irot:0,rot:0,typing:false,hasWorkClothes:true,leftHand:'fist'};
  keys.forEach(k=>{for(const c of CARRY){if(k[c]===undefined&&prev[c]!==undefined)k[c]=prev[c]}prev=k});keys._n=1;return keys}
 // ---------- actors: polar rig, springs, anticipation, IK walk cycles, idle life, blinks, gaze, blendable faces, boil ----------
 const TAU=Math.PI*2;
@@ -177,7 +178,9 @@ function faceAt(V,t){let f=V.K[0].face??1;for(const x of V.FT){if(t>=x.tc+.1){f=
 function baseAt(K,t){if(t<=K[0].t)return {...K[0]};const last=K[K.length-1];if(t>=last.t)return {...last};
  let i=0;while(i<K.length-1&&K[i+1].t<=t)i++;const a=K[i],b=K[i+1],u=(t-a.t)/(b.t-a.t),ue=b.move?u:eio(u),s={...a};
  for(const k of ['x','y','s','op','rot','irot','glow']){const va=a[k]??(k==='s'||k==='op'?1:0),vb=b[k]??va;s[k]=lerp(va,vb,ue)}
- s.item=u>.5?b.item:a.item;s.look=a.look;s._a=a;s._b=b;s._u=u;return s}
+ s.item=u>.5?b.item:a.item;s.look=a.look;
+ for(const key of ['typing','hasWorkClothes','leftHand'])if(a[key]!==undefined||b[key]!==undefined)s[key]=u>.5?(b[key]??a[key]):(a[key]??b[key]);
+ s._a=a;s._b=b;s._u=u;return s}
 function walkPts(kind,ph,dir){const run=kind==='run',L=run?40:26,H=run?14:6.5,Ab=run?3:1.6,lean=run?.16:.07,bob=Ab*Math.cos(2*TAU*ph);
  const neck=[42*Math.sin(lean),-42*Math.cos(lean)],head=[neck[0]+18*Math.sin(lean*1.4),neck[1]-18*Math.cos(lean*1.4)];
  const leg=p=>{p=((p%1)+1)%1;let fx,lift;if(p<.5){fx=L/2-p/.5*L;lift=0}else{const q=(p-.5)/.5;fx=-L/2+L*eio(q);lift=H*Math.sin(Math.PI*q)}const T=[fx,53-bob-lift];return [ik(T,38.1,18.7),T]};
@@ -191,6 +194,7 @@ function actorState(ac,t){const V=prep(ac),s=baseAt(V.K,t),sc=(ac.s||1)*(s.s??1)
  let j=-1;while(j+1<V.TR.length&&V.TR[j+1].ts<=t)j++;
  let P=cpP(poseTr(V,j,t)),sq=j>=0?squash(t-V.TR[j].ts,V.TR[j]):0,bobY=0,amp=0,walkEnd=null;
  const a=s._a,b=s._b;
+ if(s.typing){const beat=Math.sin(TAU*t*5);P.la[0][1]+=.11*beat;P.la[1][1]+=.2*beat;P.la[1][0]+=.8*Math.max(0,beat);P.ra[0][1]-=.11*beat;P.ra[1][1]-=.2*beat;P.ra[1][0]+=.8*Math.max(0,-beat)}
  if(b&&(b.move==='walk'||b.move==='run')){const dist=Math.abs(s.x-a.x)/sc,run=b.move==='run',ph=dist/(2*(run?40:26));
   amp=Math.max(0,Math.min(1,(t-a.t)/.18,(b.t-t)/.18));const dir=Math.sign(b.x-a.x||1)*Math.sign(fc||1);
   const W=walkPts(b.move,ph,dir);P=blP(P,toPolar(W.P),amp);bobY=W.bob*amp*sc}
@@ -216,7 +220,9 @@ function actorState(ac,t){const V=prep(ac),s=baseAt(V.K,t),sc=(ac.s||1)*(s.s??1)
  return {s,V,P,p,sc,fc,sq,bobY,hop,amp,X,blink,lag,walkEnd,fr,sd}}
 function drawActor2(ac,t,c,spec,st,all){
  const {s,p,sc,fc,sq,bobY,hop,X,blink,lag,fr,sd}=st;if((s.op??1)<=.01)return '';const look=s.look||ac.look||[];
- const col=ac.shadow?'#3a2f24':c,wv=k=>f1(.98+.08*hsh(sd+k,fr));
+ const col=ac.shadow?'#3a2f24':c;
+ const hasWorkClothes=s.hasWorkClothes!==false&&ac.hasWorkClothes!==false;
+ const wv=k=>hasWorkClothes?f1(.98+.08*hsh(sd+k,fr)):'1.2';
  const curvy=(pts,soft=1)=>{const [a0,j,b0]=pts,m=[(a0[0]+b0[0])/2,(a0[1]+b0[1])/2],cc=[j[0]+soft*(j[0]-m[0]),j[1]+soft*(j[1]-m[1])];return `M ${f1(a0[0])} ${f1(a0[1])} Q ${f1(cc[0])} ${f1(cc[1])} ${f1(b0[0])} ${f1(b0[1])}`};
  const limb=(pts,k,soft)=>`<path d="${curvy(pts,soft)}" stroke="${col}" stroke-width="${wv(k)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
  let g='';
@@ -224,10 +230,10 @@ function drawActor2(ac,t,c,spec,st,all){
  if(look.includes('dress'))g+=`<path d="M 0 -8 L -16 18 L 16 18 Z" fill="${col}" opacity=".9"/>`;
  if(look.includes('robe'))g+=`<path d="M ${f1(p.sh[0])} ${f1(p.sh[1])} L ${f1(-20-lag*.8)} 30 L ${f1(20-lag*.5)} 30 Z" fill="${RED}" opacity=".85" stroke="${col}" stroke-width="2"/>`;
  g+=limb([[0,0],p.ll[0],p.ll[1]],1,.15)+limb([[0,0],p.rl[0],p.rl[1]],2,.15);
- if(look.indexOf("vetor-polo")>=0)g+=`<path d="M -10 -3 L 10 -3 L 14 20 L 4 25 L 0 14 L -4 25 L -14 20 Z" fill="#1F242B" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
+ if(hasWorkClothes&&look.indexOf("vetor-polo")>=0)g+=`<path d="M -10 -3 L 10 -3 L 14 20 L 4 25 L 0 14 L -4 25 L -14 20 Z" fill="#1F242B" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
  const mid=[p.neck[0]*.5+(p.neck[1]>-30?0:-.6*Math.sin(t)),p.neck[1]*.5];
  g+=`<path d="M 0 0 Q ${f1(mid[0])} ${f1(mid[1])} ${f1(p.neck[0])} ${f1(p.neck[1])}" stroke="${col}" stroke-width="${f1(1.05+.06*hsh(sd+9,fr))}" fill="none" stroke-linecap="round"/>`;
- if(look.indexOf("vetor-polo")>=0){
+ if(hasWorkClothes&&look.indexOf("vetor-polo")>=0){
   const sx=p.sh[0],sy=p.sh[1];
   g+=`<path d="M -15 -40 Q 0 -49 15 -40 L 13 15 Q 0 24 -13 15 Z" fill="#3A86C8" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
   g+=`<path d="M 5 -37 Q 16 -20 12 12 Q 7 20 4 17 Q 10 -2 5 -37 Z" fill="#1E5C91" opacity=".38"/>`;
@@ -237,10 +243,13 @@ function drawActor2(ac,t,c,spec,st,all){
  if(look.includes('tie'))g+=`<g transform="rotate(${f1(-lag*2.6)} ${f1(p.sh[0])} ${f1(p.sh[1])})"><path d="M ${f1(p.sh[0])} ${f1(p.sh[1])} l -3 4 l 3 14 l 3 -14 Z" fill="${RED}"/></g>`;
  if(look.includes('sword'))g+=`<line x1="-4" y1="-4" x2="${f1(-30-lag*.6)}" y2="34" stroke="${GREY}" stroke-width="3" stroke-linecap="round"/>`;
  g+=limb([p.sh,p.la[0],p.la[1]],3)+limb([p.sh,p.ra[0],p.ra[1]],4);
- if(look.indexOf("vetor-polo")>=0){
-  const glove=(pt,mirror)=>`<g transform="translate(${f1(pt[0])} ${f1(pt[1])}) scale(${mirror} 1)"><path d="M -3 3 C -9 1 -10 -4 -7 -6 L -5 -2 L -4 -10 C -4 -14 0 -14 0 -10 L 1 -5 L 3 -12 C 4 -15 8 -13 7 -9 L 6 -3 L 9 -8 C 12 -11 15 -8 12 -4 L 8 4 C 5 8 0 8 -3 3 Z" fill="#F5F7F8" stroke="${col}" stroke-width=".95" stroke-linejoin="round"/><path d="M -3 1 Q 1 4 5 1" stroke="#D8E0E5" stroke-width=".7" fill="none"/></g>`;
-  g+=glove(p.la[1],1)+glove(p.ra[1],-1);
- }
+ const hand=(pt,pose,mirror)=> {
+  const shape=pose==='thumbs_up'
+   ? `<path d="M -7 4 C -10 1 -9 -5 -5 -6 L -1 -4 L 0 -17 C 0 -21 5 -22 7 -18 L 9 -8 L 12 -12 C 15 -14 18 -11 16 -7 L 12 4 C 9 10 -2 10 -7 4 Z" fill="#F5F7F8" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/><path d="M -3 -2 Q 1 0 5 -2 M 4 4 Q 8 5 10 2" stroke="#D8E0E5" stroke-width="1" fill="none" stroke-linecap="round"/>`
+   : `<path d="M -7 4 C -10 1 -9 -5 -6 -7 L -4 -4 L -4 -9 C -4 -12 -1 -12 0 -9 L 1 -4 L 2 -9 C 3 -12 6 -11 6 -8 L 6 -3 L 8 -7 C 10 -10 13 -8 12 -5 L 10 1 L 8 5 C 4 10 -3 9 -7 4 Z" fill="#F5F7F8" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/><path d="M -3 -3 Q -1 -1 1 -3 M 2 -3 Q 4 -1 6 -3 M -1 2 Q 3 4 7 2" stroke="#D8E0E5" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+  return `<g transform="translate(${f1(pt[0])} ${f1(pt[1])}) scale(${mirror*.6} .6)">${shape}</g>`;
+ };
+ g+=hand(p.la[1],s.leftHand||'fist',1)+hand(p.ra[1],s.rightHand||'fist',-1);
  const r=look.includes('dress')||look.includes('hair')?16:18;
  g+=`<circle cx="${f1(p.head[0])}" cy="${f1(p.head[1])}" r="${r}" fill="${ac.shadow?'#26313B':PAPER}" stroke="${col}" stroke-width="${wv(5)}"/>`;
  if(!ac.shadow){
@@ -262,9 +271,10 @@ function drawActor2(ac,t,c,spec,st,all){
  if(X.name==='laughing'&&se>0){const o=f1(.5+.5*Math.sin(TAU*t*4));g+=[-1,1].map(d=>`<g opacity="${o}">`+[-20,0,20].map(a=>{const A=(a+(d>0?0:180))*Math.PI/180;return `<line x1="${f1(hx+d*24+6*Math.cos(A))}" y1="${f1(hy-4+6*Math.sin(A))}" x2="${f1(hx+d*24+14*Math.cos(A))}" y2="${f1(hy-4+14*Math.sin(A))}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`}).join('')+'</g>').join('')}
  g+=`<g transform="translate(${f1(-lag*.45)} ${f1(Math.abs(lag)*.08)}) rotate(${f1(-lag*1.1)} ${f1(hx)} ${f1(hy)})">${hat(look,p.head,col)}</g>`;
  g+=held(s.item,p.ra[1],(s.irot||0)-lag*1.5,col);
- const sy=1+.05*sq,sx=1-.035*sq,rot=s.rot?` rotate(${f1(s.rot)} 0 53)`:'';
+ const sy=1+.05*sq,sx=1-.035*sq,rotation=Number(s.rot??0);
  const Y=s.y+bobY-hop*sc;
- let out=`<g transform="translate(${f1(s.x)} ${f1(Y)}) scale(${f1(fc*sc*sx*1000)/1000} ${f1(sc*sy*1000)/1000})${rot} translate(0 ${f1(53*(1-1/sy))})" opacity="${f1(s.op??1)}">${g}</g>`;
+ // One connected SVG rig: all body parts rotate together around the hip joint.
+ let out=`<g transform="translate(${f1(s.x)} ${f1(Y)}) scale(${f1(fc*sc*sx*1000)/1000} ${f1(sc*sy*1000)/1000})" opacity="${f1(s.op??1)}"><g data-rig="hip-pivot" transform="rotate(${f1(rotation)} 0 0)">${g}</g></g>`;
  if(ac.label&&(s.op??1)>.3&&s.x>-20&&s.x<(spec.w||900)+20){const ly=s.y+(p.head[1]-(look.some(l=>['crown','tophat','musket'].includes(l))?62:34))*sc+(ac.labelDy||0);
   const fs=spec.labelFs||15,tw=ac.label.length*fs*.78+14,W0=spec.w||900,lx=cl(s.x+p.head[0]*fc*sc,tw/2+16,W0-tw/2-16);
   out+=`<rect x="${f1(lx-tw/2)}" y="${f1(ly-fs*.95)}" width="${f1(tw)}" height="${f1(fs*1.3)}" rx="${f1(fs*.4)}" fill="#f6ecd4" opacity="${f1((s.op??1)*.88)}"/>`;
