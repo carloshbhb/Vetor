@@ -209,7 +209,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
 
   const cta: MotionPose3D = {
     ...STANDING,
-    x: 0,
+    x: 0.10,
     leftShoulder: mix(-2.20, -2.46, ramp(frame, 600, 635)),
     rightShoulder: mix(2.20, 0.35, ramp(frame, 600, 635)),
     leftElbow: -0.24,
@@ -511,12 +511,12 @@ const ClockCutaway: React.FC = () => (
       <boxGeometry args={[15, 7, 0.2]} />
       <meshStandardMaterial color="#BBCDD7" />
     </mesh>
-    <mesh position={[1.55, 2.55, -1.9]}>
-      <cylinderGeometry args={[0.82, 0.82, 0.14, 64]} rotation={[Math.PI / 2, 0, 0]} />
+    <mesh position={[1.55, 2.55, -1.9]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.82, 0.82, 0.14, 64]} />
       <meshStandardMaterial color="#1B2C40" metalness={0.28} roughness={0.4} />
     </mesh>
-    <mesh position={[1.55, 2.55, -1.79]}>
-      <cylinderGeometry args={[0.70, 0.70, 0.035, 64]} rotation={[Math.PI / 2, 0, 0]} />
+    <mesh position={[1.55, 2.55, -1.79]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.70, 0.70, 0.035, 64]} />
       <meshStandardMaterial color="#F2F0E8" roughness={0.5} />
     </mesh>
     {Array.from({ length: 12 }, (_, index) => {
