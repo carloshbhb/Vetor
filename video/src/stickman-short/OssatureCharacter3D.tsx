@@ -11,6 +11,7 @@ type FigureBundle = {
   disposeCostume: () => void;
   briefcase: THREE.Group;
   setCasual: (value: boolean) => void;
+  setEyesOpen: (value: boolean) => void;
 };
 
 const materials = {
@@ -49,6 +50,8 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   const skin = material(materials.skin, 0.72);
   const hair = material(materials.hair, 0.8);
   const eye = material(materials.eye, 0.38);
+  const openEyeMeshes: THREE.Object3D[] = [];
+  const closedEyeMeshes: THREE.Object3D[] = [];
   const mouth = material(materials.mouth, 0.55);
   const brass = material(materials.brass, 0.32, 0.62);
   const caseMat = material(materials.case, 0.42, 0.08);
@@ -129,8 +132,9 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   addMesh(head, new THREE.SphereGeometry(1, 32, 24), glove, [0, 0.038, 0.012], [0.112, 0.128, 0.106]);
   addMesh(head, new THREE.SphereGeometry(1, 24, 16), hair, [0, 0.115, -0.012], [0.112, 0.055, 0.108]);
   for (const x of [-0.041, 0.041]) {
-    addMesh(head, new THREE.SphereGeometry(1, 12, 10), eye, [x, 0.027, 0.108], [0.010, 0.015, 0.006]);
-    addMesh(head, new THREE.SphereGeometry(1, 8, 8), glove, [x - 0.002, 0.032, 0.114], [0.0035, 0.004, 0.002]);
+    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 12, 10), eye, [x, 0.027, 0.108], [0.010, 0.015, 0.006]));
+    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 8, 8), glove, [x - 0.002, 0.032, 0.114], [0.0035, 0.004, 0.002]));
+    closedEyeMeshes.push(addMesh(head, new THREE.BoxGeometry(0.032, 0.006, 0.006), eye, [x, 0.022, 0.112], [1, 1, 1], [0, 0, x < 0 ? -0.13 : 0.13]));
     addMesh(head, new THREE.BoxGeometry(0.032, 0.006, 0.006), hair, [x, 0.055, 0.105], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
   }
   addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.035, 0.11], [0.024, 0.006, 0.004]);
@@ -164,11 +168,15 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
     shirt.color.set(value ? "#D7E8F8" : materials.shirt);
     shirtLight.color.set(value ? "#EEF5FC" : materials.shirtLight);
   };
+  const setEyesOpen = (value: boolean) => {
+    openEyeMeshes.forEach(mesh => { mesh.visible = value; });
+    closedEyeMeshes.forEach(mesh => { mesh.visible = !value; });
+  };
   const disposeCostume = () => {
     for (const geometry of geo) geometry.dispose();
     for (const mat of mats) mat.dispose();
   };
-  return {disposeCostume, briefcase, setCasual};
+  return {disposeCostume, briefcase, setCasual, setEyesOpen};
 }
 
 
@@ -236,6 +244,7 @@ export const OssatureCharacter3D: FC<{pose: MotionPose3D; casual?: boolean}> = (
 
   const {figure, briefcase} = bundle;
   bundle.setCasual(casual);
+  bundle.setEyesOpen(pose.eyesOpen > 0.4);
   const bones = figure.bones;
   const defaults = useMemo(() => Object.fromEntries(BONE_DEFS.map(def => [def.id, def.rotation])), []);
 
