@@ -11,6 +11,7 @@ import {
 } from "remotion";
 import type { EditorialReviewProps, EditorialScene } from "./EditorialReview";
 import { resolveMediaSource } from "../utils/media-source";
+import { CharacterRig, sampleCharacterMotion, type CharacterAction, type CharacterExpression } from "../character-engine/CharacterAnimationEngine";
 
 const C = {
   bg: "#070B12",
@@ -40,57 +41,43 @@ const SceneBackdrop: React.FC<{ tone?: "blue" | "warm" | "red" }> = ({ tone = "b
   );
 };
 
+const MASCOT_ACTION: Record<Pose, CharacterAction> = {
+  present: "talk",
+  point: "point",
+  think: "think",
+  warning: "warning",
+  celebrate: "celebrate",
+};
+
+const MASCOT_EXPRESSION: Record<Pose, CharacterExpression> = {
+  present: "happy",
+  point: "focused",
+  think: "curious",
+  warning: "worried",
+  celebrate: "happy",
+};
+
+/** Backward-compatible adapter: the review composition now uses the full articulated rig. */
 const Mascot: React.FC<{ pose?: Pose; size?: number }> = ({ pose = "present", size = 300 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const bob = Math.sin((frame / fps) * Math.PI * 2 * .9) * 4;
-  const wave = Math.sin((frame / fps) * Math.PI * 2 * 1.35);
-  const blink = Math.floor(frame / 68) % 4 === 0 && frame % 68 < 4;
-  const leftAngle = pose === "celebrate" ? -48 + wave * 5 : pose === "warning" ? -25 : pose === "think" ? -18 : pose === "point" ? -16 : -35 + wave * 4;
-  const rightAngle = pose === "celebrate" ? -132 - wave * 5 : pose === "warning" ? 25 : pose === "think" ? -140 : pose === "point" ? -154 : -145 - wave * 4;
-  const arm = (angle: number, side: number) => {
-    const r = angle * Math.PI / 180;
-    const x = 130 + Math.cos(r) * 72;
-    const y = 158 + Math.sin(r) * 72;
-    const x2 = x + Math.cos(r + (side ? -.32 : .32)) * 55;
-    const y2 = y + Math.sin(r + (side ? -.32 : .32)) * 55;
-    return "M130 158 L" + x.toFixed(1) + " " + y.toFixed(1) + " L" + x2.toFixed(1) + " " + y2.toFixed(1);
-  };
-  const line = "#07101D";
+  const action = MASCOT_ACTION[pose];
+  const motion = sampleCharacterMotion(action, 0.5, frame, fps);
   return (
-    <div style={{ width: size, height: size * 1.22, transform: "translateY(" + bob + "px)" }}>
-      <svg viewBox="0 0 260 318" width="100%" height="100%" aria-label="Mascote Vetor">
-        <ellipse cx="130" cy="300" rx="75" ry="12" fill="rgba(0,0,0,.28)" />
-        <g stroke={line} strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <path d={arm(leftAngle, 0)} />
-          <path d={arm(rightAngle, 1)} />
-          <path d="M130 205 L91 262 L79 287" />
-          <path d="M130 205 L169 262 L181 287" />
-        </g>
-        <path d="M98 116 Q130 102 162 116 L171 204 Q130 227 89 204 Z" fill="#1C4FE0" stroke={line} strokeWidth="11" />
-        <path d="M117 126 L130 154 L143 126" fill="none" stroke="#8AD8FF" strokeWidth="6" strokeLinecap="round" />
-        <rect x="112" y="166" width="36" height="24" rx="7" fill="#8AD8FF" stroke={line} strokeWidth="5" />
-        <circle cx="130" cy="67" r="53" fill="#F8FBFF" stroke={line} strokeWidth="11" />
-        <path d="M91 47 Q100 13 130 14 Q161 14 170 47" fill="#4285F4" stroke={line} strokeWidth="10" />
-        <g fill={line}>
-          {blink ? (
-            <>
-              <path d="M108 65 Q116 70 123 65" stroke={line} strokeWidth="5" fill="none" strokeLinecap="round" />
-              <path d="M138 65 Q146 70 153 65" stroke={line} strokeWidth="5" fill="none" strokeLinecap="round" />
-            </>
-          ) : (
-            <>
-              <circle cx="116" cy="64" r="5" />
-              <circle cx="146" cy="64" r="5" />
-            </>
-          )}
-        </g>
-        <path d={pose === "warning" ? "M112 91 Q130 78 148 91" : "M111 84 Q130 103 149 84"} stroke={line} strokeWidth="5.5" fill="none" strokeLinecap="round" />
-        <path d="M73 292 Q91 280 105 292" stroke={line} strokeWidth="13" strokeLinecap="round" />
-        <path d="M155 292 Q169 280 187 292" stroke={line} strokeWidth="13" strokeLinecap="round" />
-        <circle cx="185" cy="135" r="8" fill="#8AD8FF" />
-      </svg>
-    </div>
+    <CharacterRig
+      state={{
+        action,
+        progress: 0.5,
+        frame,
+        x: 0,
+        y: 0,
+        facing: 1,
+        expression: MASCOT_EXPRESSION[pose],
+        pose: motion,
+      }}
+      size={size}
+      absolute={false}
+    />
   );
 };
 
