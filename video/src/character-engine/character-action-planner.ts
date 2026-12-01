@@ -99,6 +99,9 @@ export function planCharacterActionsForScene(brief: CharacterSceneBrief): Charac
     ? [...brief.actionSequence]
     : inferCharacterActionSequence(brief);
   if (!actions.length) throw new Error('O planejador não encontrou ações para a cena.');
+  if (totalFrames < actions.length) {
+    throw new Error('A duração da cena é curta demais para a quantidade de ações planejadas.');
+  }
 
   const lengths = allocateFrames(actions, totalFrames);
   const initialX = Number.isFinite(brief.initialX) ? Number(brief.initialX) : 470;
