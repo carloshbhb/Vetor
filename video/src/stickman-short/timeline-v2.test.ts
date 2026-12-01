@@ -66,6 +66,13 @@ for (let frame = 0; frame < 692; frame += 1) {
 }
 
 assert.ok(frames[0].leftHip > 0.8 && frames[0].rightHip > 0.8, "opening must be seated");
+
+assert.ok(Math.abs(frames[0].x - (-0.37)) < 0.001, "typing actor must align with the desk keyboard");
+assert.ok(Math.abs(frames[0].z - 0.98) < 0.001, "office actor must be on the camera side of the desk");
+assert.ok(Math.abs(frames[356].x - 0.35) < 0.001, "sleeping actor must align the head over the pillow");
+assert.ok(Math.abs(frames[356].y - 1.28) < 0.001, "sleeping actor must be raised to mattress-top height");
+assert.ok(Math.abs(frames[356].z - 1.05) < 0.001, "sleeping actor must be in front of the duvet");
+
 assert.ok(frames[70].leftShoulder < -1.5, "fatigue beat must reach facepalm");
 assert.ok(frames[120].briefcase > 0.8, "exit beat must include the briefcase");
 assert.ok(Math.abs(frames[356].rootRotation + Math.PI / 2) < 0.001, "sleep pose must be horizontal");
