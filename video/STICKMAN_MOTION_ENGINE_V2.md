@@ -8,8 +8,8 @@ Replace the flat SVG-only short composition with a deterministic 3D character an
 
 - `StickmanWorkSleepRepeat3D.tsx`: composition and caption/CTA overlay.
 - `CharacterRig3D.tsx`: frame-sampled acting curves, camera, lights, environment sets and contact shadows.
-- `OssatureCharacter3D.tsx`: Vetor costume and Remotion frame adapter for the vendored Ossature 54-joint hierarchy (including hands, fingers, jaw and toes), plus deterministic two-bone IK for desk/keyboard contact.
-- `timeline-v2.test.ts`: frame-by-frame deterministic state, finiteness, acting beat and continuity tests.
+- `OssatureCharacter3D.tsx`: Vetor costume and Remotion frame adapter for the vendored Ossature 54-joint hierarchy (including hands, fingers, jaw and toes), plus deterministic two-bone IK for desk/keyboard contact. The polo shell is dimensioned below the skull bind-pose range; high-contrast face plates are positioned outside the skull and torso silhouette on both camera-facing sides.
+- `timeline-v2.test.ts`: frame-by-frame deterministic state, finiteness, acting beat and continuity tests, plus geometric clearance assertions that prevent the shirt from occluding the head and the face plate from sinking behind the chest.
 - Remotion `ThreeCanvas` is the only 3D render surface. Time is sourced from `useCurrentFrame()`, never wall-clock time or `useFrame()`, so frame rendering can be evaluated out of order.
 
 ## Character and acting
