@@ -53,6 +53,10 @@ jobs:
         working-directory: video
         run: npm ci
 
+      - name: Install Remotion browser
+        working-directory: video
+        run: npx remotion browser ensure --log info
+
       - name: Install Edge TTS
         working-directory: video
         run: |
