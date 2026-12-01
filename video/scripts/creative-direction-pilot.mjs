@@ -169,7 +169,7 @@ async function prepare() {
     run(edgeTts, [
       '--file', textPath,
       '--voice', config.voice || 'pt-BR-FranciscaNeural',
-      '--rate', config.rate || '-5%',
+      `--rate=${config.rate || '-5%'}`,
       '--write-media', audioPath,
       '--write-subtitles', subtitlePath,
       '--no-progress',
