@@ -38,14 +38,14 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
 const ramp = (frame: number, start: number, end: number) => smooth((frame - start) / Math.max(1, end - start));
 
 const REST: MotionPose3D = {
-  x: -0.82, y: 1.12, z: 0.05, rootRotation: 0, torsoLean: 0, headTilt: 0,
+  x: -0.82, y: 1.12, z: 0.98, rootRotation: 0, torsoLean: 0, headTilt: 0,
   headYaw: 0, leftShoulder: 0, rightShoulder: 0, leftElbow: 0, rightElbow: 0,
   leftHip: 0, rightHip: 0, leftKnee: 0, rightKnee: 0, bob: 0,
   thumbsUp: 0, briefcase: 0, breathing: 0, eyesOpen: 1,
 };
 
 const SITTING: MotionPose3D = {
-  ...REST, y: 0.94, torsoLean: 0.08,
+  ...REST, y: 1.14, torsoLean: 0.08,
   leftShoulder: 0.95, rightShoulder: 0.82, leftElbow: -0.30, rightElbow: -0.22,
   leftHip: 1.12, rightHip: 1.06, leftKnee: -1.10, rightKnee: -1.02,
 };
@@ -56,7 +56,7 @@ const STANDING: MotionPose3D = {
 };
 
 const LYING: MotionPose3D = {
-  ...REST, x: 0.35, y: 1.20, z: 0.55, rootRotation: -Math.PI / 2,
+  ...REST, x: 0.35, y: 1.28, z: 1.05, rootRotation: -Math.PI / 2,
   leftShoulder: 0.1, rightShoulder: -0.12,
   leftHip: 0, rightHip: 0, leftKnee: 0.04, rightKnee: -0.04,
   breathing: 0.7, eyesOpen: 0,
@@ -112,7 +112,7 @@ export function sampleStickmanMotion3D(frameInput: number): MotionPose3D {
 
   const typing: MotionPose3D = {
     ...SITTING,
-    x: -0.70,
+    x: -0.37,
     z: 0.98,
     torsoLean: 0.11 + Math.sin(frame * 0.10) * 0.012,
     headTilt: 0.06 + Math.sin(frame * 0.08) * 0.018,
@@ -464,19 +464,19 @@ const OfficeSet: React.FC = () => (
       <meshStandardMaterial color="#C5D6DF" roughness={0.88} />
     </mesh>
     <Window3D x={-1.65} y={2.75} width={2.35} height={2.15} />
-    <mesh position={[-0.85, 0.60, 1.02]} castShadow>
+    <mesh position={[-0.37, 0.83, 1.02]} castShadow>
       <boxGeometry args={[0.84, 0.18, 0.78]} />
       <meshStandardMaterial color="#25384D" roughness={0.76} />
     </mesh>
-    <mesh position={[-0.85, 1.06, 0.62]} castShadow>
-      <boxGeometry args={[0.9, 1.0, 0.18]} />
+    <mesh position={[-0.37, 1.34, 0.62]} castShadow>
+      <boxGeometry args={[0.9, 0.92, 0.18]} />
       <meshStandardMaterial color="#314B63" roughness={0.78} />
     </mesh>
     <mesh position={[0.25, 1.28, 0.42]} castShadow receiveShadow>
-      <boxGeometry args={[2.8, 0.14, 0.92]} />
+      <boxGeometry args={[2.4, 0.14, 0.92]} />
       <meshStandardMaterial color="#79553D" roughness={0.58} />
     </mesh>
-    {[-1.0, 1.5].map((x) => (
+    {[-0.75, 1.25].map((x) => (
       <mesh key={x} position={[x, 0.63, 0.42]} castShadow>
         <boxGeometry args={[0.12, 1.22, 0.78]} />
         <meshStandardMaterial color="#4C382D" roughness={0.78} />
@@ -640,15 +640,15 @@ const BedroomSet: React.FC<{ dawn: number }> = ({ dawn }) => (
       <meshStandardMaterial color="#493B3B" roughness={0.83} />
     </mesh>
     <mesh position={[0, 0.94, 0.0]} castShadow receiveShadow>
-      <boxGeometry args={[3.55, 0.24, 1.65]} />
+      <boxGeometry args={[3.55, 0.24, 2.20]} />
       <meshStandardMaterial color="#E7E5E0" roughness={0.92} />
     </mesh>
-    <mesh position={[0.80, 1.08, 0.42]} rotation={[0, 0, -0.03]}>
-      <boxGeometry args={[0.90, 0.22, 0.72]} />
+    <mesh position={[0.80, 1.08, 0.55]} rotation={[0, 0, -0.03]}>
+      <boxGeometry args={[0.90, 0.22, 1.00]} />
       <meshStandardMaterial color="#FCFBF7" roughness={0.98} />
     </mesh>
-    <mesh position={[-0.45, 0.94, 0.55]} castShadow>
-      <boxGeometry args={[2.15, 0.26, 1.34]} />
+    <mesh position={[-0.38, 0.94, -0.30]} castShadow>
+      <boxGeometry args={[2.15, 0.26, 1.20]} />
       <meshStandardMaterial color="#4B6E8C" roughness={0.95} />
     </mesh>
     <mesh position={[0, 0.18, -0.88]}>
@@ -704,11 +704,11 @@ const CameraRig: React.FC<{ pose: MotionPose3D; frame: number }> = ({ pose, fram
   const isStreet = frame >= 195 && frame < 300;
   const isBed = frame >= 300 && frame < 600;
   const isCta = frame >= 600;
-  let x = 0;
-  let y = 2.15;
-  let z = 8.0;
-  let targetX = 0;
-  let targetY = 1.05;
+  let x = -0.25;
+  let y = 2.0;
+  let z = 7.0;
+  let targetX = -0.25;
+  let targetY = 1.15;
   let targetZ = 0;
 
   if (isClock) {
@@ -716,14 +716,14 @@ const CameraRig: React.FC<{ pose: MotionPose3D; frame: number }> = ({ pose, fram
     targetX = 1.55; targetY = 2.55; targetZ = -1.8;
   } else if (frame >= 90 && frame < 195) {
     x = mix(-0.25, 1.0, ramp(frame, 90, 190));
-    y = 2.05; z = 8.0;
+    y = 2.0; z = 7.0;
     targetX = x; targetY = 1.10;
   } else if (isStreet) {
     x = pose.x * 0.84; y = 2.25; z = 8.5;
     targetX = x; targetY = 1.04;
   } else if (isBed) {
-    x = 0; y = 2.60; z = 7.9;
-    targetX = 0; targetY = 0.92;
+    x = 0.25; y = 2.55; z = 7.5;
+    targetX = 0.25; targetY = 1.10;
   } else if (isCta) {
     x = 0; y = 2.25; z = 7.7;
     targetX = 0; targetY = 1.20;
