@@ -24,7 +24,7 @@ const OFFICE_ACTIONS = planCharacterActionsForScene({
 const CORRIDOR_ACTIONS = planCharacterActionsForScene({
   id: 'corridor',
   durationFrames: SCENE_FRAMES,
-  initialX: 470,
+  initialX: 860,
   text: 'Ele se levanta, caminha pelo corredor, abre a porta e sai.',
 });
 
@@ -96,6 +96,7 @@ export const CharacterEnginePilot: React.FC<CharacterEnginePilotProps> = ({ audi
       subtitle="Ele se levanta, atravessa o corredor e abre a porta. O movimento continua sem saltos entre as ações."
       chapter="MOVIMENTO"
       camera="track"
+      initialX={860}
     />
     <PilotScene
       from={SCENE_FRAMES * 2}
