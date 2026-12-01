@@ -1,10 +1,10 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence } from 'remotion';
 import {
-  buildActionSegment,
   CharacterSceneStage,
   type CharacterActionSegment,
 } from '../character-engine/CharacterAnimationEngine';
+import { planCharacterActionsForScene } from '../character-engine/character-action-planner';
 
 export type CharacterEnginePilotProps = {
   audioUrl?: string;
@@ -13,50 +13,40 @@ export type CharacterEnginePilotProps = {
 const FPS = 30;
 const SCENE_FRAMES = 12 * FPS;
 
-function sceneActions(
-  items: Array<[id: string, action: CharacterActionSegment['action'], start: number, end: number, fromX?: number, toX?: number, facing?: 1 | -1]>,
-): CharacterActionSegment[] {
-  return items.map(([id, action, start, end, fromX, toX, facing]) =>
-    buildActionSegment(id, action, start, end, fromX, toX, facing ?? 1),
-  );
-}
+const OFFICE_ACTIONS = planCharacterActionsForScene({
+  id: 'office',
+  durationFrames: SCENE_FRAMES,
+  initialX: 470,
+  text: 'Sentado na mesa, o personagem recebe uma notificação no telefone, vira a cabeça, alcança o celular, pega o aparelho e rola a tela.',
+});
 
-const OFFICE_ACTIONS = sceneActions([
-  ['sit-at-desk', 'sit', 0, 72, 470, 470],
-  ['notification', 'notice', 72, 108, 470, 470],
-  ['turn-to-phone', 'turn-head', 108, 145, 470, 470],
-  ['reach-phone', 'reach', 145, 202, 470, 470],
-  ['pick-up-phone', 'pickup', 202, 255, 470, 470],
-  ['scroll', 'scroll', 255, 360, 470, 470],
-]);
+const CORRIDOR_ACTIONS = planCharacterActionsForScene({
+  id: 'corridor',
+  durationFrames: SCENE_FRAMES,
+  initialX: 470,
+  text: 'Ele se levanta, caminha pelo corredor, abre a porta e sai.',
+});
 
-const CORRIDOR_ACTIONS = sceneActions([
-  ['stand-up', 'stand', 0, 48, 470, 470],
-  ['walk-to-door', 'walk', 48, 236, 470, 1320],
-  ['open-door', 'open-door', 236, 292, 1320, 1320],
-  ['leave-room', 'walk', 292, 360, 1320, 1590],
-]);
+const STREET_ACTIONS = planCharacterActionsForScene({
+  id: 'street',
+  durationFrames: SCENE_FRAMES,
+  initialX: 260,
+  text: 'Ele corre na rua, salta um obstáculo e continua correndo.',
+});
 
-const STREET_ACTIONS = sceneActions([
-  ['run-into-street', 'run', 0, 150, 260, 1050],
-  ['jump-obstacle', 'jump', 150, 216, 1050, 1210],
-  ['keep-running', 'run', 216, 360, 1210, 1650],
-]);
+const LAB_ACTIONS = planCharacterActionsForScene({
+  id: 'lab',
+  durationFrames: SCENE_FRAMES,
+  initialX: 240,
+  text: 'Caminha até um painel, alcança o controle, aciona o botão e aponta para explicar o resultado.',
+});
 
-const LAB_ACTIONS = sceneActions([
-  ['enter-lab', 'walk', 0, 100, 240, 720],
-  ['reach-control', 'reach', 100, 158, 720, 720],
-  ['activate-control', 'pickup', 158, 216, 720, 720],
-  ['explain-board', 'point', 216, 294, 720, 720],
-  ['talk-through', 'talk', 294, 360, 720, 720],
-]);
-
-const OUTRO_ACTIONS = sceneActions([
-  ['walk-to-center', 'walk', 0, 92, 270, 890],
-  ['address-viewer', 'talk', 92, 250, 890, 890],
-  ['point-to-message', 'point', 250, 304, 890, 890],
-  ['wave-goodbye', 'wave', 304, 360, 890, 890],
-]);
+const OUTRO_ACTIONS = planCharacterActionsForScene({
+  id: 'outro',
+  durationFrames: SCENE_FRAMES,
+  initialX: 270,
+  text: 'Ele caminha até a câmera, fala com o público, aponta e acena.',
+});
 
 const PilotScene: React.FC<{
   from: number;
