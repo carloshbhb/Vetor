@@ -229,8 +229,8 @@ function drawActor2(ac,t,c,spec,st,all){
  g+=`<path d="M 0 0 Q ${f1(mid[0])} ${f1(mid[1])} ${f1(p.neck[0])} ${f1(p.neck[1])}" stroke="${col}" stroke-width="${f1(1.05+.06*hsh(sd+9,fr))}" fill="none" stroke-linecap="round"/>`;
  if(look.indexOf("vetor-polo")>=0){
   const sx=p.sh[0],sy=p.sh[1];
-  g+=`<path d="M ${f1(sx-12)} ${f1(sy-2)} Q ${f1(sx)} ${f1(sy-8)} ${f1(sx+12)} ${f1(sy-2)} L 9 -2 Q 0 5 -9 -2 Z" fill="#3A86C8" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
-  g+=`<path d="M ${f1(sx+4)} ${f1(sy-1)} Q 14 ${f1(sy+10)} 6 0 L 2 0 Q 9 ${f1(sy-11)} ${f1(sx+4)} ${f1(sy-1)} Z" fill="#1E5C91" opacity=".42"/>`;
+  g+=`<path d="M -15 -40 Q 0 -49 15 -40 L 13 15 Q 0 24 -13 15 Z" fill="#3A86C8" stroke="${col}" stroke-width="1.05" stroke-linejoin="round"/>`;
+  g+=`<path d="M 5 -37 Q 16 -20 12 12 Q 7 20 4 17 Q 10 -2 5 -37 Z" fill="#1E5C91" opacity=".38"/>`;
   g+=`<path d="M ${f1(sx-5)} ${f1(sy-2)} L 0 ${f1(sy+9)} L ${f1(sx+5)} ${f1(sy-2)}" stroke="#DCEAF4" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
   g+=`<circle cx="0" cy="-14" r="1.15" fill="#DCEAF4"/><circle cx="0" cy="-4" r="1.15" fill="#DCEAF4"/>`;
  }
