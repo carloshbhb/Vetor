@@ -3,7 +3,7 @@ import {blendMotionPose3D, sampleStickmanMotion3D, type MotionPose3D} from "./Ch
 import {STICKMAN_SHORT, SCENE_TIMELINE, assertStickmanTimeline} from "./timeline";
 import {BONE_DEFS} from "./vendor/ossature/bones";
 import * as THREE from "three";
-import {solveTwoBoneIK} from "./OssatureCharacter3D";
+import {solveTwoBoneIK, MASCOT_TORSO, MASCOT_FACE} from "./OssatureCharacter3D";
 
 assert.ok(BONE_DEFS.length >= 50, "Ossature humanoid graph must include fine joints");
 for (const requiredBone of ["hip", "spine1", "spine2", "spine3", "jaw", "lThumb1", "lThumb3", "rPinky1", "rPinky3", "lToes", "rToes"]) {
@@ -29,6 +29,19 @@ forearm.quaternion.copy(ikSolution.lowerRotation);
 ikRoot.updateMatrixWorld(true);
 const solvedHand = handPivot.getWorldPosition(new THREE.Vector3());
 assert.ok(solvedHand.distanceTo(handTarget) < 0.002, "two-bone IK must place the wrist on its target");
+
+
+const hipBind = BONE_DEFS.find(bone => bone.id === "hip");
+const headBindY = BONE_DEFS
+  .filter(bone => ["hip", "spine1", "spine2", "spine3", "neck", "head"].includes(bone.id))
+  .reduce((sum, bone) => sum + bone.position[1], 0) + 0.038;
+const headBottom = headBindY - 0.145;
+const shirtTop = (hipBind?.position[1] ?? 0) + MASCOT_TORSO.centerY + MASCOT_TORSO.totalLength / 2;
+assert.ok(shirtTop < headBottom, "shirt silhouette must stop below the skull, not occlude the face");
+assert.ok(MASCOT_FACE.plateCenterZ - MASCOT_FACE.plateDepth > MASCOT_TORSO.radius * MASCOT_TORSO.depthScale,
+  "front face plate must sit outside the polo shell");
+assert.ok(MASCOT_FACE.plateCenterZ - MASCOT_FACE.plateDepth > 0.12,
+  "face plate must project beyond the skull surface");
 
 const boneIds = new Set(BONE_DEFS.map(bone => bone.id));
 for (const bone of BONE_DEFS) {
