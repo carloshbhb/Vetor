@@ -13,8 +13,8 @@ Upstream: https://github.com/EricGuo5513/momask-codes
 Original deterministic camera paths cover locked, dolly-in, tracking, orbit, crane and whip-pan. Shotcraft remains the source of shot ideas; this is not a blind copy of its entire catalogue.
 Upstream: https://github.com/Vincentwei1021/video-shotcraft
 
-## 4. Drei integration gate
-The project already uses Three.js and React Three Fiber. Drei is intentionally not added as an unresolved package: npm ci requires a generated lockfile. Add Drei only with a generated lockfile and an actual smoke render.
+## 4. Drei integration
+Drei 10.7.9 is pinned in package.json and package-lock.json. The product 3D stage now uses its ContactShadows helper with fixed, offline-safe settings; it does not fetch an HDRI or remote environment. The normal Remotion smoke render must pass before merge.
 Upstream: https://github.com/pmndrs/drei
 
 ## 5. Motion QA
