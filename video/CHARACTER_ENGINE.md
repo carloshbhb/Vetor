@@ -34,7 +34,7 @@ The existing `StickmanReviewLandscape` template now uses the articulated rig for
 
 ## Pilot
 
-`CharacterEnginePilot` is a at-least-75-second, narration-synchronized 1920×1080 Remotion composition:
+`CharacterEnginePilot` is an at-least-75-second, narration-synchronized 1920×1080 Remotion composition:
 1. Office — sit, notice, turn, reach, pick up and scroll.
 2. Corridor — stand, walk, open a door and leave.
 3. Street — run, jump an obstacle and continue running.
@@ -45,6 +45,7 @@ Render locally from the repository root:
 
 ```bash
 python -m pip install edge-tts
+# Install FFmpeg/ffprobe on the machine if they are not already available.
 cd video
 node scripts/render-character-engine-pilot.mjs
 ```
