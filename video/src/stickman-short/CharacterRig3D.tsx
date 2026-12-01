@@ -3,6 +3,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { ContactShadows } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { OssatureCharacter3D } from "./OssatureCharacter3D";
 
 export type MotionPose3D = {
   x: number;
@@ -740,7 +741,7 @@ const World: React.FC = () => {
       {!isStreet && !isBedroom && !isCta && !isClock ? <OfficeSet /> : null}
       {isClock ? <ClockCutaway /> : null}
       {!isStreet && !isBedroom && !isCta ? <Door3D open={ramp(frame, 112, 145)} /> : null}
-      <CharacterRig3D pose={pose} casual={isCta} />
+      <OssatureCharacter3D pose={pose} casual={isCta} />
       <ContactShadows position={[0, 0.01, 0]} opacity={0.32} scale={18} blur={2.5} far={9} resolution={256} />
       <CameraRig pose={pose} frame={frame} />
     </>
