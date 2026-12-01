@@ -12,7 +12,7 @@ export type CharacterEnginePilotProps = {
 };
 
 const FPS = 30;
-const SCENE_FRAMES = 12 * FPS;
+const SCENE_FRAMES = 15 * FPS;
 
 const OFFICE_ACTIONS = planCharacterActionsForScene({
   id: 'office',
