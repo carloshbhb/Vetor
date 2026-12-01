@@ -31,3 +31,13 @@ The two prompt collections must be checked file-by-file for licensing and adapte
 - **ClaudeAnimationBase concepts** — independently implemented as frame-driven SVG stroke animation in `HandDrawnMotionLayer.tsx`; no upstream code/assets are copied. Upstream: https://github.com/JohnHeibel/ClaudeAnimationBase (MIT).
 - **Librosa** — optional isolated Python analysis worker pinned in `audio-analysis/requirements.txt`; ISC. It emits advisory beat/energy metadata only; Edge TTS word-boundary timing remains authoritative. Upstream: https://github.com/librosa/librosa.
 - **Opus prompt references** — adapted into original Vetor-authored recipes; no upstream prompt text or demo assets redistributed.
+
+
+## Stickman short visual engine
+
+- **figures** — MIT: https://github.com/cherifya/figures. Its deterministic SVG skeleton, pose transitions, two-bone IK, planted-foot locomotion, facial expression system, seeded secondary motion and vector props are vendored in \`video/src/stickman-short/vendor/figures-engine.js\`, with the full upstream license at \`video/src/stickman-short/vendor/LICENSE.figures\`.
+- The upstream project credits portions of its pose library, props and effects to **stix** by Bassime Ledath, also MIT: https://github.com/bassimeledath/stix. That attribution is retained in the vendored source.
+- Vetor's adaptation changes the palette, character clothing, gloves, head shading, line weight and background handling. It adds no third-party character artwork.
+- **StickFigure-Animation-Engine** — MIT: https://github.com/GmasterPo/StickFigure-Animation-Engine. Reviewed for the 18-bone skeleton, pose blending and procedural gait architecture; its source is not bundled in this implementation.
+- **Stickman MCP** — MIT source with separate data provenance: https://github.com/vallahrich/stickman-mcp. Reviewed as a source of motion/prop catalogue ideas. CMU-derived motion clips are not copied or bundled; any future clip requires its individual rights record to be reviewed first.
+- No CMU motion-capture data, non-MIT animation clips, paid artwork, OpenArt assets or remote character assets are bundled by the stickman short pilot.
