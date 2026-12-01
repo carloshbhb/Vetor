@@ -76,8 +76,11 @@ async function main() {
   const duration = mediaDuration(AUDIO_FILE);
   console.log('[CHARACTER_ENGINE_TTS] voice=pt-BR-FranciscaNeural duration=' + duration.toFixed(2) + 's');
 
+  const sceneFrames = Math.ceil((Math.max(75, duration) * 30) / 5);
+  const totalFrames = sceneFrames * 5;
   fs.writeFileSync(PROPS_FILE, JSON.stringify({
     audioUrl: '/audio/character-engine-pilot.mp3',
+    audioDurationSeconds: duration,
   }, null, 2), 'utf8');
 
   run('npx', [
@@ -97,11 +100,11 @@ async function main() {
     fps: 30,
     allowRepeatedScenes: false,
     scenes: [
-      { id: 'office', startFrame: 0, endFrame: 450 },
-      { id: 'corridor', startFrame: 450, endFrame: 900 },
-      { id: 'street', startFrame: 900, endFrame: 1350 },
-      { id: 'lab', startFrame: 1350, endFrame: 1800 },
-      { id: 'studio', startFrame: 1800, endFrame: 2250 },
+      { id: 'office', startFrame: 0, endFrame: sceneFrames },
+      { id: 'corridor', startFrame: sceneFrames, endFrame: sceneFrames * 2 },
+      { id: 'street', startFrame: sceneFrames * 2, endFrame: sceneFrames * 3 },
+      { id: 'lab', startFrame: sceneFrames * 3, endFrame: sceneFrames * 4 },
+      { id: 'studio', startFrame: sceneFrames * 4, endFrame: totalFrames },
     ],
   };
   const sceneFile = path.join(ARTIFACT_DIR, 'character-engine-pilot-scenes.json');
