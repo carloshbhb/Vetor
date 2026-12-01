@@ -211,7 +211,7 @@ const BedWakeSigh: React.FC = () => {
   const scale = interpolate(frame,[8,18,42],[0.45,1,1.18],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   return (
     <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0,zIndex:30,pointerEvents:"none"}}>
-      <g transform={"translate(278 "+(1080+drift)+") scale("+scale+")"} opacity={opacity}>
+      <g transform={"translate(278 "+(1270+drift)+") scale("+scale+")"} opacity={opacity}>
         <ellipse cx="0" cy="0" rx="38" ry="17" fill="#FFFFFF" opacity=".82"/>
         <circle cx="-23" cy="-9" r="17" fill="#FFFFFF" opacity=".86"/>
         <circle cx="2" cy="-19" r="22" fill="#FFFFFF" opacity=".9"/>
@@ -261,7 +261,7 @@ export const StickmanWorkSleepRepeat: React.FC = () => {
   const zoom = interpolate(frame,[450,599],[1,1.22],{extrapolateLeft:"clamp",extrapolateRight:"clamp",easing:Easing.inOut(Easing.cubic)});
   return (
     <AbsoluteFill style={{background:"#F6C844",overflow:"hidden"}}>
-      <div style={{position:"absolute",inset:0,transform:frame>=450&&frame<=599?"scale("+zoom+")":"none",transformOrigin:"23% 61%"}}>
+      <div style={{position:"absolute",inset:0,transform:frame>=450&&frame<=599?"scale("+zoom+")":"none",transformOrigin:"23% 68%"}}>
         <SceneBackdrops/>
         <FiguresEngineSvg hasWorkClothes={frame < 600}/>
         <Sequence from={450} durationInFrames={150}>
