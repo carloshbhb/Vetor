@@ -49,14 +49,15 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   const glove = material(materials.glove, 0.45);
   const skin = material(materials.skin, 0.72);
   const hair = material(materials.hair, 0.8);
-  const eye = material(materials.eye, 0.38);
+  const eye = new THREE.MeshBasicMaterial({color: materials.eye});
+  const facePlate = new THREE.MeshBasicMaterial({color: "#F7FAFC"});
   const openEyeMeshes: THREE.Object3D[] = [];
   const closedEyeMeshes: THREE.Object3D[] = [];
-  const mouth = material(materials.mouth, 0.55);
+  const mouth = new THREE.MeshBasicMaterial({color: materials.mouth});
   const brass = material(materials.brass, 0.32, 0.62);
   const caseMat = material(materials.case, 0.42, 0.08);
   const caseLight = material(materials.caseLight, 0.38, 0.3);
-  [shirt, shirtLight, shirtDark, pants, pantsLight, shoe, sole, glove, skin, hair, eye, mouth, brass, caseMat, caseLight].forEach(m => mats.add(m));
+  [shirt, shirtLight, shirtDark, pants, pantsLight, shoe, sole, glove, skin, hair, eye, facePlate, mouth, brass, caseMat, caseLight].forEach(m => mats.add(m));
 
   const addMesh = (
     parent: THREE.Object3D,
@@ -131,13 +132,16 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   const head = bones.head;
   addMesh(head, new THREE.SphereGeometry(1, 32, 24), glove, [0, 0.038, 0.012], [0.112, 0.128, 0.106]);
   addMesh(head, new THREE.SphereGeometry(1, 24, 16), hair, [0, 0.142, -0.012], [0.104, 0.030, 0.100]);
-  for (const x of [-0.041, 0.041]) {
-    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 12, 10), eye, [x, 0.027, 0.108], [0.010, 0.015, 0.006]));
-    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 8, 8), glove, [x - 0.002, 0.032, 0.114], [0.0035, 0.004, 0.002]));
-    closedEyeMeshes.push(addMesh(head, new THREE.BoxGeometry(0.032, 0.006, 0.006), eye, [x, 0.022, 0.112], [1, 1, 1], [0, 0, x < 0 ? -0.13 : 0.13]));
-    addMesh(head, new THREE.BoxGeometry(0.032, 0.006, 0.006), hair, [x, 0.055, 0.105], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
+  // A shallow, high-contrast face plate makes expressions readable at portrait scale.
+  addMesh(head, new THREE.SphereGeometry(1, 28, 20), facePlate, [0, 0.018, 0.112], [0.091, 0.094, 0.018]);
+  for (const x of [-0.040, 0.040]) {
+    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 16, 12), eye, [x, 0.030, 0.130], [0.017, 0.022, 0.008]));
+    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 10, 8), glove, [x - 0.004, 0.037, 0.137], [0.0055, 0.0065, 0.003]));
+    closedEyeMeshes.push(addMesh(head, new THREE.BoxGeometry(0.040, 0.009, 0.006), eye, [x, 0.025, 0.132], [1, 1, 1], [0, 0, x < 0 ? -0.13 : 0.13]));
+    addMesh(head, new THREE.BoxGeometry(0.045, 0.009, 0.006), hair, [x, 0.066, 0.128], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
   }
-  addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.035, 0.11], [0.024, 0.006, 0.004]);
+  addMesh(head, new THREE.SphereGeometry(1, 12, 10), skin, [0, -0.005, 0.137], [0.012, 0.015, 0.010]);
+  addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.040, 0.129], [0.030, 0.008, 0.004]);
 
   // The ossature source includes three joints per finger and a separate toe chain.
   // White segmented gloves keep those joints visible and make the final thumb pose readable.
