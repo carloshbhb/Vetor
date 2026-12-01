@@ -3,6 +3,7 @@ export type LocomotionPose = {
   leftLeg:number; rightLeg:number; leftKnee:number; rightKnee:number;
   leftArm:number; rightArm:number; leftElbow:number; rightElbow:number;
   torso:number; lift:number; leftFootPlant:number; rightFootPlant:number;
+  leftFootOffset:number; rightFootOffset:number;
 };
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const fract=(v:number)=>v-Math.floor(v);
