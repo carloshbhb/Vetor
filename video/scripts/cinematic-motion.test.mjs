@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {sampleLocomotionPose,sampleCinematicCamera,solveTwoBoneIK,validateMotionClip} from '../src/character-engine/cinematic-motion.ts';
-const a=sampleLocomotionPose('walk',0),b=sampleLocomotionPose('walk',56);
-assert.notEqual(a.leftLeg,b.leftLeg);assert.equal(a.leftFootPlant,1);assert.equal(a.rightFootPlant,0);assert.equal(a.leftFootOffset,0);assert.ok(b.leftFootOffset<0,'stance foot must counter root travel');
+const a=sampleLocomotionPose('walk',0),b=sampleLocomotionPose('walk',30);
+assert.notEqual(a.leftLeg,b.leftLeg);assert.equal(a.leftFootPlant,1);assert.equal(a.rightFootPlant,1,'the first walk phase includes double support');assert.equal(a.leftFootOffset,0);assert.ok(b.leftFootOffset<0,'stance foot must counter root travel');
 const run=sampleLocomotionPose('run',45);assert.ok(run.lift>=0&&run.lift<=15);assert.notEqual(run.leftLeg,run.rightLeg);
 const ik=solveTwoBoneIK({x:0,y:0},{x:50,y:50},60,55);assert.ok(Number.isFinite(ik.hip)&&Number.isFinite(ik.knee));
 assert.throws(()=>solveTwoBoneIK({x:0,y:0},{x:1,y:1},0,10),/positive/);
