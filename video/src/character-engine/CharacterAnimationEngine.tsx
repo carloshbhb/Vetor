@@ -532,7 +532,7 @@ const Street: React.FC = () => (
     <div style={{ position: 'absolute', left: 0, right: 0, bottom: 110, height: 160, background: '#111A27' }}>
       <div style={{ position: 'absolute', left: '8%', right: '8%', top: 76, height: 6, background: 'repeating-linear-gradient(90deg,#D6DCE6 0 70px,transparent 70px 135px)' }} />
     </div>
-    <div style={{ position: 'absolute', right: 900, bottom: 205, width: 92, height: 90, borderRadius: '14px 18px 6px 6px', background: '#D85A56', border: '6px solid #552F35' }}>
+    <div style={{ position: 'absolute', right: 900, bottom: 122, width: 92, height: 90, borderRadius: '14px 18px 6px 6px', background: '#D85A56', border: '6px solid #552F35' }}>
       <div style={{ position: 'absolute', left: 12, top: 12, width: 24, height: 20, background: '#A8D8F5' }} />
       <div style={{ position: 'absolute', right: 12, top: 12, width: 24, height: 20, background: '#A8D8F5' }} />
       <div style={{ position: 'absolute', left: 10, right: 10, bottom: -13, height: 15, borderRadius: 8, background: '#101827' }} />
