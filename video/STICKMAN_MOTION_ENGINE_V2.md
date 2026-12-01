@@ -8,7 +8,7 @@ Replace the flat SVG-only short composition with a deterministic 3D character an
 
 - `StickmanWorkSleepRepeat3D.tsx`: composition and caption/CTA overlay.
 - `CharacterRig3D.tsx`: frame-sampled acting curves, camera, lights, environment sets and contact shadows.
-- `OssatureCharacter3D.tsx`: Vetor costume and Remotion frame adapter for the vendored Ossature 54-joint hierarchy (including hands, fingers, jaw and toes).
+- `OssatureCharacter3D.tsx`: Vetor costume and Remotion frame adapter for the vendored Ossature 54-joint hierarchy (including hands, fingers, jaw and toes), plus deterministic two-bone IK for desk/keyboard contact.
 - `timeline-v2.test.ts`: frame-by-frame deterministic state, finiteness, acting beat and continuity tests.
 - Remotion `ThreeCanvas` is the only 3D render surface. Time is sourced from `useCurrentFrame()`, never wall-clock time or `useFrame()`, so frame rendering can be evaluated out of order.
 
@@ -37,4 +37,4 @@ The isolated GitHub Actions workflow runs the timeline and rig regression tests,
 
 ## Scope and known limitations
 
-This is a procedural, group-based cartoon rig—not a weighted production skinned mesh, motion-capture solve, or physics simulation. Finger and thumb articulation are now driven by the hierarchy. Ground-contact IK, contact-aware hand placement, weighted skin deformation, mocap retargeting and cloth/hair secondary motion remain follow-on capabilities. The pilot is now a genuine 3D articulated scene, but it must still pass rendered visual review before being considered production-ready.
+This is a procedural, group-based cartoon rig—not a weighted production skinned mesh, motion-capture solve, or physics simulation. Finger and thumb articulation plus arm IK for the typing contact are now driven by the hierarchy. Foot-ground IK, physical contact solving outside the keyboard beat, weighted skin deformation, mocap retargeting and cloth/hair secondary motion remain follow-on capabilities. The pilot is now a genuine 3D articulated scene, but it must still pass rendered visual review before being considered production-ready.
