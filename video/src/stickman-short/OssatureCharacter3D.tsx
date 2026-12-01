@@ -130,7 +130,7 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   // White mascot head, dark hair cap, expressive eyes and clean facial marks.
   const head = bones.head;
   addMesh(head, new THREE.SphereGeometry(1, 32, 24), glove, [0, 0.038, 0.012], [0.112, 0.128, 0.106]);
-  addMesh(head, new THREE.SphereGeometry(1, 24, 16), hair, [0, 0.115, -0.012], [0.112, 0.055, 0.108]);
+  addMesh(head, new THREE.SphereGeometry(1, 24, 16), hair, [0, 0.142, -0.012], [0.104, 0.030, 0.100]);
   for (const x of [-0.041, 0.041]) {
     openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 12, 10), eye, [x, 0.027, 0.108], [0.010, 0.015, 0.006]));
     openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 8, 8), glove, [x - 0.002, 0.032, 0.114], [0.0035, 0.004, 0.002]));
@@ -310,8 +310,8 @@ export const OssatureCharacter3D: FC<{pose: MotionPose3D; casual?: boolean}> = (
     figure.root.updateMatrixWorld(true);
     const tap = Math.sin(frame * 0.72) * 0.009;
     const armTargets = [
-      {upper: bones.lUpperArm, lower: bones.lForearm, side: -1 as const, target: new THREE.Vector3(-0.54 + tap, 1.325 + tap, 0.30)},
-      {upper: bones.rUpperArm, lower: bones.rForearm, side: 1 as const, target: new THREE.Vector3(-0.20 - tap, 1.325 - tap, 0.30)},
+      {upper: bones.lUpperArm, lower: bones.lForearm, side: -1 as const, target: new THREE.Vector3(-0.54 + tap, 1.325 + tap, 0.70)},
+      {upper: bones.rUpperArm, lower: bones.rForearm, side: 1 as const, target: new THREE.Vector3(-0.20 - tap, 1.325 - tap, 0.70)},
     ];
     for (const arm of armTargets) {
       const shoulder = arm.upper.getWorldPosition(new THREE.Vector3());
