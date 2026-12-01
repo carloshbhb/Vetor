@@ -27,6 +27,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_character_engine_pilot:
+        description: "Render piloto narrado de 60s do Character Animation Engine (sem publicar)"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -83,6 +88,7 @@ jobs:
         working-directory: video
         run: |
           node --import tsx scripts/visual-storyboard.test.mjs
+          node --import tsx scripts/character-engine.test.mjs
           node --import tsx scripts/shorts-safe-zone-layout.test.mjs
           node --import tsx scripts/landscape-safe-zone-layout.test.mjs
           node --import tsx scripts/caption-window.test.mjs
@@ -140,7 +146,7 @@ jobs:
           set -euo pipefail
           ids="$(npx remotion compositions src/Root.tsx --quiet)"
           echo "Detected Remotion compositions: $ids"
-          for expected in ReviewVideo LongReviewVideo ComparisonVideo TemplateShowcase; do
+          for expected in ReviewVideo LongReviewVideo ComparisonVideo TemplateShowcase StickmanReviewLandscape CharacterEnginePilot; do
             if ! grep -qw "$expected" <<< "$ids"; then
               echo "::error::Missing Remotion composition: $expected"
               exit 1
@@ -163,6 +169,11 @@ jobs:
           ffmpeg -y -f lavfi -i "sine=frequency=440:sample_rate=48000:duration=12" \
             -af "volume=0.12" -ac 2 -c:a libmp3lame -b:a 128k public/smoke-narration.mp3
           test -s public/smoke-narration.mp3
+          cat > /tmp/vetor-character-engine-smoke-props.json <<'JSON'
+          {
+            "audioUrl": "/smoke-narration.mp3"
+          }
+          JSON
           cat > /tmp/vetor-review-smoke-props.json <<'JSON'
           {
             "title": "Produto de demonstração",
@@ -294,6 +305,11 @@ jobs:
         timeout-minutes: 10
         run: npx remotion render src/Root.tsx LongReviewVideo /tmp/vetor-landscape-smoke.mp4 --props=/tmp/vetor-landscape-smoke-props.json --frames=0-359 --log=error
 
+      - name: Render articulated character-engine sample without publishing
+        working-directory: video
+        timeout-minutes: 10
+        run: npx remotion render src/Root.tsx CharacterEnginePilot /tmp/vetor-character-engine-smoke.mp4 --props=/tmp/vetor-character-engine-smoke-props.json --frames=0-239 --log=error
+
       - name: Run Remotion visual QA on rendered samples
         run: |
           npm install --global remotion-qa@0.1.3
@@ -310,6 +326,7 @@ jobs:
         run: |
           node video/scripts/render-artifact-qa.mjs --input /tmp/vetor-review-smoke.mp4 --profile shorts --require-audio true --max-black-seconds 1.2 --report /tmp/vetor-review-artifact-qa.json
           node video/scripts/render-artifact-qa.mjs --input /tmp/vetor-landscape-smoke.mp4 --profile landscape --require-audio true --max-black-seconds 1.2 --report /tmp/vetor-landscape-artifact-qa.json
+          node video/scripts/render-artifact-qa.mjs --input /tmp/vetor-character-engine-smoke.mp4 --profile landscape --require-audio true --max-black-seconds 1.2 --report /tmp/vetor-character-engine-artifact-qa.json
 
       - name: Validate visual diversity and exposure in rendered samples
         run: |
@@ -330,6 +347,7 @@ jobs:
           path: |
             /tmp/vetor-review-artifact-qa.json
             /tmp/vetor-landscape-artifact-qa.json
+            /tmp/vetor-character-engine-artifact-qa.json
             /tmp/vetor-review-visual-qa.json
             /tmp/vetor-landscape-visual-qa.json
           if-no-files-found: ignore
@@ -341,8 +359,8 @@ jobs:
           LEMO_OPUSCAR_HOME: ${{ runner.temp }}/vetor-lemo-opuscar-smoke
         run: node video/scripts/lemo-opuscar-smoke.mjs
 
-      - name: Install Edge TTS for Lemo quality pilot
-        if: github.event_name == 'workflow_dispatch' && inputs.run_visual_pilots
+      - name: Install Edge TTS for optional visual pilots
+        if: github.event_name == 'workflow_dispatch' && (inputs.run_visual_pilots || inputs.run_character_engine_pilot)
         run: python -m pip install --disable-pip-version-check edge-tts
 
       - name: Render mixed creative direction pilot (no publishing)
@@ -375,6 +393,23 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Render narrated articulated character-engine pilot (no publishing)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_character_engine_pilot
+        working-directory: video
+        timeout-minutes: 25
+        env:
+          EDGE_TTS_RATE: "+8%"
+        run: node scripts/render-character-engine-pilot.mjs
+
+      - name: Upload articulated character-engine pilot
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.run_character_engine_pilot
+        uses: actions/upload-artifact@v4
+        with:
+          name: vetor-character-engine-pilot
+          path: video/artifacts/vetor-character-engine-pilot.mp4
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Render Galaxy Fit3 motion-graphics pilot with Lemo-Opuscar
         if: github.event_name == 'workflow_dispatch' && inputs.run_visual_pilots
         timeout-minutes: 20
@@ -400,6 +435,7 @@ jobs:
           path: |
             /tmp/vetor-review-smoke.mp4
             /tmp/vetor-landscape-smoke.mp4
+            /tmp/vetor-character-engine-smoke.mp4
             /tmp/vetor-review-qa-frames/**
             /tmp/vetor-landscape-qa-frames/**
           if-no-files-found: ignore
