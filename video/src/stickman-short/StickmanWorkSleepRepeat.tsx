@@ -8,6 +8,7 @@ import {
 } from "remotion";
 import {FiguresEngineSvg} from "./FiguresEngineSvg";
 import {KaraokeCaption} from "./KaraokeCaption";
+import {AudioTracks} from "./AudioTracks";
 import {SCENE_TIMELINE} from "./timeline";
 
 const ink = "#1A1A1A";
@@ -147,7 +148,7 @@ const EndCard: React.FC = () => {
   const entrance = spring({frame, fps, config:{damping:14,stiffness:100,mass:0.85}});
   const click = spring({frame:Math.max(0,frame-51),fps,config:{damping:7,stiffness:240,mass:0.55}});
   const cursorX = interpolate(frame,[0,42,51,60],[930,690,650,650],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-  const cursorY = interpolate(frame,[0,42,51,60],[1180,1170,1135,1135],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+  const cursorY = interpolate(frame,[0,42,51,60],[1360,1350,1315,1315],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   const buttonScale = frame>=51 && frame<58 ? 1-click*0.12 : 1;
   return (
     <AbsoluteFill style={{background:"radial-gradient(circle at 50% 48%,#FBE07D 0%,#F6C844 62%,#E8AE2F 100%)",overflow:"hidden"}}>
@@ -174,8 +175,8 @@ const EndCard: React.FC = () => {
           return <path key={"star-"+i} d={"M"+x+" "+(y-13)+" L"+(x+4)+" "+(y-4)+" L"+(x+13)+" "+y+" L"+(x+4)+" "+(y+4)+" L"+x+" "+(y+13)+" L"+(x-4)+" "+(y+4)+" L"+(x-13)+" "+y+" L"+(x-4)+" "+(y-4)+"Z"} fill={i%3===0?"#E84A5A":i%3===1?"#2A9D8F":"#FFFFFF"} opacity={1-p}/>
         }) : null}
       </svg>
-      <div style={{position:"absolute",left:250,right:250,top:1120,height:150,borderRadius:28,background:"#9D1C25",transform:"translateY(18px) scale("+buttonScale+")",boxShadow:"0 22px 0 #74131A, 0 32px 42px rgba(0,0,0,.28)"}}/>
-      <div style={{position:"absolute",left:250,right:250,top:1100,height:150,borderRadius:28,background:"linear-gradient(180deg,#FF5555 0%,#E82D35 52%,#C91F2B 100%)",border:"8px solid #1A1A1A",display:"flex",alignItems:"center",justifyContent:"center",transform:"scale("+buttonScale+")",boxShadow:"inset 0 7px 0 rgba(255,255,255,.24)"}}>
+      <div style={{position:"absolute",left:250,right:250,top:1300,height:150,borderRadius:28,background:"#9D1C25",transform:"translateY(18px) scale("+buttonScale+")",boxShadow:"0 22px 0 #74131A, 0 32px 42px rgba(0,0,0,.28)"}}/>
+      <div style={{position:"absolute",left:250,right:250,top:1280,height:150,borderRadius:28,background:"linear-gradient(180deg,#FF5555 0%,#E82D35 52%,#C91F2B 100%)",border:"8px solid #1A1A1A",display:"flex",alignItems:"center",justifyContent:"center",transform:"scale("+buttonScale+")",boxShadow:"inset 0 7px 0 rgba(255,255,255,.24)"}}>
         <span style={{fontSize:78,fontWeight:950,letterSpacing:2,color:"#FFFFFF",textShadow:"0 5px 0 #8C1721"}}>SUBSCRIBE</span>
       </div>
       <div style={{position:"absolute",left:cursorX,top:cursorY,width:0,height:0,transform:"rotate(-25deg)",zIndex:10}}>
@@ -183,6 +184,7 @@ const EndCard: React.FC = () => {
           <path d="M10 4L10 96L34 74L53 116L71 108L51 67L86 65Z" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="8" strokeLinejoin="round"/>
         </svg>
       </div>
+      {Array.from({length:12},(_,i)=>{const p=interpolate(frame,[10+i*1.5,34+i*1.5],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <span key={"dust-"+i} style={{position:"absolute",left:430+(i%4)*55,top:1100-Math.sin(p*Math.PI)*75-(Math.floor(i/4)*16),width:10+(i%3)*5,height:10+(i%3)*5,borderRadius:99,background:"rgba(255,255,255,"+(0.65*(1-p)) + ")",transform:"scale("+(1+p*1.4)+")",opacity:1-p}}/>;})}
       <div style={{position:"absolute",top:410,left:0,right:0,textAlign:"center",fontSize:56,fontWeight:950,letterSpacing:7,color:"#1A1A1A",opacity:entrance}}>FOLLOW FOR MORE</div>
       <div style={{position:"absolute",bottom:290,left:0,right:0,textAlign:"center",fontSize:34,fontWeight:900,letterSpacing:4,color:"#1A1A1A",opacity:entrance}}>AND TURN ON NOTIFICATIONS</div>
     </AbsoluteFill>
@@ -233,6 +235,8 @@ export const StickmanWorkSleepRepeat: React.FC = () => {
           {text:"AGAIN!",startFrame:70,endFrame:120}
         ]}/>
       </Sequence>
+      {/* Optional sound cues can be supplied after licensed audio files are added under public/audio. */}
+      <AudioTracks cues={[]} />
     </AbsoluteFill>
   );
 };
