@@ -2,11 +2,34 @@ import assert from "node:assert/strict";
 import {blendMotionPose3D, sampleStickmanMotion3D, type MotionPose3D} from "./CharacterRig3D";
 import {STICKMAN_SHORT, SCENE_TIMELINE, assertStickmanTimeline} from "./timeline";
 import {BONE_DEFS} from "./vendor/ossature/bones";
+import * as THREE from "three";
+import {solveTwoBoneIK} from "./OssatureCharacter3D";
 
 assert.ok(BONE_DEFS.length >= 50, "Ossature humanoid graph must include fine joints");
 for (const requiredBone of ["hip", "spine1", "spine2", "spine3", "jaw", "lThumb1", "lThumb3", "rPinky1", "rPinky3", "lToes", "rToes"]) {
   assert.ok(BONE_DEFS.some(bone => bone.id === requiredBone), "missing articulated bone " + requiredBone);
 }
+
+const ikRoot = new THREE.Group();
+const shoulderPivot = new THREE.Group();
+const upperArm = new THREE.Group();
+const forearm = new THREE.Group();
+const handPivot = new THREE.Group();
+ikRoot.add(shoulderPivot);
+shoulderPivot.add(upperArm);
+upperArm.add(forearm);
+forearm.position.y = -0.29;
+forearm.add(handPivot);
+handPivot.position.y = -0.26;
+const handTarget = new THREE.Vector3(0.18, -0.35, 0.13);
+const handPole = new THREE.Vector3(-0.14, -0.18, 0.22);
+const ikSolution = solveTwoBoneIK(upperArm, handTarget, handPole, 0.29, 0.26);
+upperArm.quaternion.copy(ikSolution.upperRotation);
+forearm.quaternion.copy(ikSolution.lowerRotation);
+ikRoot.updateMatrixWorld(true);
+const solvedHand = handPivot.getWorldPosition(new THREE.Vector3());
+assert.ok(solvedHand.distanceTo(handTarget) < 0.002, "two-bone IK must place the wrist on its target");
+
 const boneIds = new Set(BONE_DEFS.map(bone => bone.id));
 for (const bone of BONE_DEFS) {
   assert.ok(bone.parent === null || boneIds.has(bone.parent), "missing parent for " + bone.id);
