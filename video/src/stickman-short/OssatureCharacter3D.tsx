@@ -1,4 +1,4 @@
-import {useEffect, useMemo} from "react";
+import {useEffect, useMemo, type FC} from "react";
 import * as THREE from "three";
 import {useCurrentFrame} from "remotion";
 import type {MotionPose3D} from "./CharacterRig3D";
@@ -221,7 +221,7 @@ function smooth01(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-export const OssatureCharacter3D: React.FC<{pose: MotionPose3D; casual?: boolean}> = ({pose, casual = false}) => {
+export const OssatureCharacter3D: FC<{pose: MotionPose3D; casual?: boolean}> = ({pose, casual = false}) => {
   const frame = useCurrentFrame();
   const bundle = useMemo<FigureBundle>(() => {
     const figure = createFigure();
