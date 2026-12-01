@@ -397,6 +397,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const ink = '#101827';
   const blink = state.frame % 173 < 4;
   const transform = 'translateY(' + (-pose.lift * scale) + 'px) scaleX(' + state.facing + ')';
+  const leftAnkleX = Math.max(-36, Math.min(36, pose.leftFootOffset));
+  const rightAnkleX = Math.max(-36, Math.min(36, pose.rightFootOffset));
+  const leftAnkleY = Math.sqrt(58 * 58 - leftAnkleX * leftAnkleX);
+  const rightAnkleY = Math.sqrt(58 * 58 - rightAnkleX * rightAnkleX);
   return (
     <div style={{
       position: absolute ? 'absolute' : 'relative',
@@ -412,18 +416,18 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       <svg viewBox="0 0 230 350" width="100%" height="100%" role="img" aria-label="Personagem Vetor articulado">
         <ellipse cx="115" cy="342" rx="43" ry="6" fill="rgba(0,0,0,.28)" />
         <g fill="none" stroke={ink} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
-          <g transform={'translate(' + (106 + pose.leftFootOffset) + ' 218) rotate(' + pose.leftLeg + ')'}>
+          <g transform={'translate(106 218) rotate(' + pose.leftLeg + ')'}>
             <path d="M0 0 L0 63" />
             <g transform={'translate(0 63) rotate(' + pose.leftKnee + ')'}>
-              <path d="M0 0 L0 58" />
-              <path d="M0 57 L-18 65" strokeWidth="12" />
+              <path d={'M0 0 L' + leftAnkleX + ' ' + leftAnkleY} />
+              <path d={'M' + leftAnkleX + ' ' + leftAnkleY + ' L' + (leftAnkleX - 18) + ' ' + (leftAnkleY + 8)} strokeWidth="12" />
             </g>
           </g>
-          <g transform={'translate(' + (124 + pose.rightFootOffset) + ' 218) rotate(' + pose.rightLeg + ')'}>
+          <g transform={'translate(124 218) rotate(' + pose.rightLeg + ')'}>
             <path d="M0 0 L0 63" />
             <g transform={'translate(0 63) rotate(' + pose.rightKnee + ')'}>
-              <path d="M0 0 L0 58" />
-              <path d="M0 57 L18 65" strokeWidth="12" />
+              <path d={'M0 0 L' + rightAnkleX + ' ' + rightAnkleY} />
+              <path d={'M' + rightAnkleX + ' ' + rightAnkleY + ' L' + (rightAnkleX + 18) + ' ' + (rightAnkleY + 8)} strokeWidth="12" />
             </g>
           </g>
         </g>
