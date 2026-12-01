@@ -14,7 +14,7 @@ type FigureBundle = {
   setEyesOpen: (value: boolean) => void;
 };
 
-export const MASCOT_TORSO = Object.freeze({ radius: 0.16, totalLength: 0.36, centerY: 0.20, depthScale: 0.72 });
+export const MASCOT_TORSO = Object.freeze({ radius: 0.15, totalLength: 0.34, centerY: 0.19, depthScale: 0.66 });
 export const MASCOT_FACE = Object.freeze({ plateCenterZ: 0.155, plateDepth: 0.018, featureZ: 0.178, highlightZ: 0.186 });
 
 const materials = {
