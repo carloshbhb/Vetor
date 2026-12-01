@@ -12,7 +12,11 @@ declare global {
   var FIGURES: FiguresApi | undefined;
 }
 
-export const FiguresEngineSvg: React.FC = () => {
+type FiguresEngineSvgProps = {
+  hasWorkClothes?: boolean;
+};
+
+export const FiguresEngineSvg: React.FC<FiguresEngineSvgProps> = ({hasWorkClothes = true}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const api = globalThis.FIGURES;
@@ -20,7 +24,14 @@ export const FiguresEngineSvg: React.FC = () => {
     throw new Error("The vendored figures SVG engine did not initialize.");
   }
   const time = frame / fps;
-  const svg = api.svg(FIGURE_SPEC, time);
+  const renderSpec = {
+    ...FIGURE_SPEC,
+    actors: FIGURE_SPEC.actors.map((actor) => ({
+      ...actor,
+      hasWorkClothes: hasWorkClothes && actor.hasWorkClothes !== false,
+    })),
+  };
+  const svg = api.svg(renderSpec, time);
   return (
     <div
       aria-hidden="true"
