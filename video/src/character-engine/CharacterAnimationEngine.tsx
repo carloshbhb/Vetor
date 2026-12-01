@@ -496,10 +496,10 @@ const Window: React.FC = () => (
 
 const Desk: React.FC = () => (
   <>
-    <div style={{ position: 'absolute', right: 145, bottom: 244, width: 680, height: 28, borderRadius: 8, background: '#8D6549', border: '3px solid #302A28', boxShadow: '0 12px 28px rgba(0,0,0,.28)' }} />
-    <div style={{ position: 'absolute', right: 190, bottom: 110, width: 24, height: 135, background: '#574333' }} />
-    <div style={{ position: 'absolute', right: 760, bottom: 110, width: 24, height: 135, background: '#574333' }} />
-    <div style={{ position: 'absolute', right: 335, bottom: 274, width: 180, height: 145, borderRadius: '12px 12px 4px 4px', background: '#09111F', border: '8px solid #34445C', boxShadow: '0 0 45px rgba(66,133,244,.24)' }}>
+    <div style={{ position: 'absolute', left: 555, bottom: 244, width: 700, height: 28, borderRadius: 8, background: '#8D6549', border: '3px solid #302A28', boxShadow: '0 12px 28px rgba(0,0,0,.28)' }} />
+    <div style={{ position: 'absolute', left: 600, bottom: 110, width: 24, height: 135, background: '#574333' }} />
+    <div style={{ position: 'absolute', left: 1185, bottom: 110, width: 24, height: 135, background: '#574333' }} />
+    <div style={{ position: 'absolute', left: 950, bottom: 272, width: 180, height: 145, borderRadius: '12px 12px 4px 4px', background: '#09111F', border: '8px solid #34445C', boxShadow: '0 0 45px rgba(66,133,244,.24)' }}>
       <div style={{ position: 'absolute', inset: 12, background: 'linear-gradient(135deg,#1D4C86,#0B1728 60%,#4DA3EE)' }} />
       <div style={{ position: 'absolute', left: 20, bottom: 17, width: 70, height: 5, borderRadius: 8, background: '#9CCEFF' }} />
     </div>
@@ -509,7 +509,7 @@ const Desk: React.FC = () => (
 const Door: React.FC<{ open: boolean; progress?: number }> = ({ open, progress = 1 }) => {
   const angle = open ? -58 * clamp01(progress) : 0;
   return (
-    <div style={{ position: 'absolute', right: 250, bottom: 110, width: 215, height: 590, border: '15px solid #273850', background: '#0C1728' }}>
+    <div style={{ position: 'absolute', right: 455, bottom: 110, width: 215, height: 590, border: '15px solid #273850', background: '#0C1728' }}>
       <div style={{ position: 'absolute', inset: 0, transformOrigin: 'left center', transform: 'perspective(800px) rotateY(' + angle + 'deg)', background: 'linear-gradient(90deg,#39516E,#17273D)', border: '4px solid #7187A1', boxShadow: 'inset 0 0 0 10px rgba(0,0,0,.12)' }}>
         <div style={{ position: 'absolute', right: 28, top: '52%', width: 14, height: 14, borderRadius: '50%', background: '#FFCE79' }} />
       </div>
@@ -532,7 +532,7 @@ const Street: React.FC = () => (
     <div style={{ position: 'absolute', left: 0, right: 0, bottom: 110, height: 160, background: '#111A27' }}>
       <div style={{ position: 'absolute', left: '8%', right: '8%', top: 76, height: 6, background: 'repeating-linear-gradient(90deg,#D6DCE6 0 70px,transparent 70px 135px)' }} />
     </div>
-    <div style={{ position: 'absolute', right: 690, bottom: 205, width: 92, height: 90, borderRadius: '14px 18px 6px 6px', background: '#D85A56', border: '6px solid #552F35' }}>
+    <div style={{ position: 'absolute', right: 900, bottom: 205, width: 92, height: 90, borderRadius: '14px 18px 6px 6px', background: '#D85A56', border: '6px solid #552F35' }}>
       <div style={{ position: 'absolute', left: 12, top: 12, width: 24, height: 20, background: '#A8D8F5' }} />
       <div style={{ position: 'absolute', right: 12, top: 12, width: 24, height: 20, background: '#A8D8F5' }} />
       <div style={{ position: 'absolute', left: 10, right: 10, bottom: -13, height: 15, borderRadius: 8, background: '#101827' }} />
@@ -556,18 +556,25 @@ const Lab: React.FC = () => (
 
 const Phone: React.FC<{ state: CharacterActionState; visible: boolean }> = ({ state, visible }) => {
   if (!visible) return null;
-  const held = state.action === 'pickup' || state.action === 'scroll';
-  const left = held ? state.x + 115 : 1020;
-  const bottom = held ? 390 + state.pose.lift : 282;
+  const isReach = state.action === 'reach';
+  const isPickup = state.action === 'pickup';
+  const isScroll = state.action === 'scroll';
+  const pickupProgress = isPickup ? smooth(state.progress) : isScroll ? 1 : 0;
+  // The phone starts on the desk, moves into the hand during pickup, then stays there.
+  const left = state.x + 120 - pickupProgress * 60;
+  const bottom = 278 - pickupProgress * 38 + (isReach ? 0 : state.pose.lift * 0.35);
   return (
     <div style={{
       position: 'absolute', left, bottom, width: 66, height: 124,
       borderRadius: 13, border: '5px solid #A8B6C8', background: '#09111D',
-      boxShadow: '0 0 28px rgba(66,133,244,.45)', transform: 'rotate(-7deg)', zIndex: 4,
+      boxShadow: '0 0 28px rgba(66,133,244,.45)',
+      transform: 'rotate(' + (isReach || isPickup ? -7 + pickupProgress * 3 : -4) + 'deg)',
+      zIndex: 6,
     }}>
       <div style={{ position: 'absolute', inset: 8, borderRadius: 6, background: 'linear-gradient(145deg,#245AA0,#0C1728)' }} />
       <div style={{ position: 'absolute', left: 15, right: 15, top: 22, height: 5, borderRadius: 8, background: '#90D9FF' }} />
       <div style={{ position: 'absolute', left: 15, right: 22, top: 38, height: 4, borderRadius: 8, background: '#FFFFFF88' }} />
+      {isScroll ? <div style={{ position: 'absolute', left: 15, right: 15, top: 55, height: 3, borderRadius: 8, background: '#FFFFFF66', transform: 'translateY(' + ((state.frame % 18) - 9) + 'px)' }} /> : null}
     </div>
   );
 };
@@ -590,7 +597,7 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const cameraScale = camera === 'push-in'
-    ? interpolate(frame, [0, fps * 10], [1, 1.08], { extrapolateRight: 'clamp' })
+    ? interpolate(frame, [0, fps * 15], [1, 1.08], { extrapolateRight: 'clamp' })
     : 1;
   const cameraX = camera === 'track'
     ? interpolate(frame, [0, fps * 15], [28, -38], { extrapolateRight: 'clamp' })
