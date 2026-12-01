@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import {blendMotionPose3D, sampleStickmanMotion3D, type MotionPose3D} from "./CharacterRig3D";
 import {STICKMAN_SHORT, SCENE_TIMELINE, assertStickmanTimeline} from "./timeline";
+import {BONE_DEFS} from "./vendor/ossature/bones";
+
+assert.ok(BONE_DEFS.length >= 50, "Ossature humanoid graph must include fine joints");
+for (const requiredBone of ["hip", "spine1", "spine2", "spine3", "jaw", "lThumb1", "lThumb3", "rPinky1", "rPinky3", "lToes", "rToes"]) {
+  assert.ok(BONE_DEFS.some(bone => bone.id === requiredBone), "missing articulated bone " + requiredBone);
+}
+const boneIds = new Set(BONE_DEFS.map(bone => bone.id));
+for (const bone of BONE_DEFS) {
+  assert.ok(bone.parent === null || boneIds.has(bone.parent), "missing parent for " + bone.id);
+  for (const value of [...bone.position, ...bone.rotation, bone.length, bone.radius]) {
+    assert.ok(Number.isFinite(value), "invalid bind data for " + bone.id);
+  }
+}
+
 
 assert.doesNotThrow(() => assertStickmanTimeline());
 assert.equal(STICKMAN_SHORT.durationInFrames, 692);
