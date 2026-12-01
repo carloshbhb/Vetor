@@ -143,6 +143,18 @@ function attachCostume(figure: ReturnType<typeof createFigure>) {
   addMesh(head, new THREE.SphereGeometry(1, 12, 10), skin, [0, -0.005, 0.137], [0.012, 0.015, 0.010]);
   addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.040, 0.129], [0.030, 0.008, 0.004]);
 
+  // The stylized mascot can be seen from either side during camera moves.
+  // Mirror the same face so the expression remains readable from both front and back.
+  addMesh(head, new THREE.SphereGeometry(1, 28, 20), facePlate, [0, 0.018, -0.112], [0.091, 0.094, 0.018]);
+  for (const x of [-0.040, 0.040]) {
+    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 16, 12), eye, [x, 0.030, -0.130], [0.017, 0.022, 0.008]));
+    openEyeMeshes.push(addMesh(head, new THREE.SphereGeometry(1, 10, 8), glove, [x - 0.004, 0.037, -0.137], [0.0055, 0.0065, 0.003]));
+    closedEyeMeshes.push(addMesh(head, new THREE.BoxGeometry(0.040, 0.009, 0.006), eye, [x, 0.025, -0.132], [1, 1, 1], [0, 0, x < 0 ? -0.13 : 0.13]));
+    addMesh(head, new THREE.BoxGeometry(0.045, 0.009, 0.006), hair, [x, 0.066, -0.128], [1, 1, 1], [0, 0, x < 0 ? -0.12 : 0.12]);
+  }
+  addMesh(head, new THREE.SphereGeometry(1, 12, 10), skin, [0, -0.005, -0.137], [0.012, 0.015, 0.010]);
+  addMesh(head, new THREE.SphereGeometry(1, 16, 10), mouth, [0, -0.040, -0.129], [0.030, 0.008, 0.004]);
+
   // The ossature source includes three joints per finger and a separate toe chain.
   // White segmented gloves keep those joints visible and make the final thumb pose readable.
   for (const side of ["l", "r"] as const) {
