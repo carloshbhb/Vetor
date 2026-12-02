@@ -444,7 +444,7 @@ jobs:
           set -euo pipefail
           echo "Validation=$VALIDATE_RESULT; preparation=$PREPARE_RESULT; render=$RENDER_RESULT"
           if [ "$VALIDATE_RESULT" != "success" ] || [ "$PREPARE_RESULT" != "success" ] || \
-             [ "$RENDER_RESULT" = "failure" ] || [ "$RENDER_RESULT" = "cancelled" ]; then
+             [ "$RENDER_RESULT" != "success" ]; then
             echo "::error::The long-form production batch did not pass all gates."
             exit 1
           fi
