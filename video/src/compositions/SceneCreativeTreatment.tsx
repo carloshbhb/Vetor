@@ -179,6 +179,8 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
   const { fps, width, height } = useVideoConfig();
   if (!plan) return manifestBeats.length ? <ManifestoV3BeatOverlay beats={manifestBeats} accent={accent} /> : null;
 
+  const activeManifestBeat = manifestBeats.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
+  const manifestoPostFx: ScenePostProcessingEffect | null = activeManifestBeat?.postfxPreset === 'subtle_bloom_vignette' ? 'soft-glow' : null;
   const variant = plan.renderPlan?.renderer === 'three-product' ? null : pickThreeVariant(plan);
   const threeOpacity = interpolate(frame, [0, 10, 26], [0, 0.9, 0.58], { extrapolateRight: 'clamp' });
   const entrance = spring({ frame, fps, config: { damping: 13, stiffness: 180, mass: 0.65 } });
@@ -235,7 +237,7 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
         <PixelFxOverlay effectId={plan.pixelFxEffectId} />
       ) : null}
 
-      <ScenePostProcessing effect={plan.postProcessingEffectId || null} accent={accent} />
+      <ScenePostProcessing effect={manifestoPostFx || plan.postProcessingEffectId || null} accent={accent} />
       <HandDrawnMotionLayer style={plan.handDrawnStyle || 'none'} accent={accent} seed={Number(plan.sceneId) || 1} />
 
       {plan.renderPlan?.renderer === 'motion-graphics' ? (
