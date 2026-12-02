@@ -106,7 +106,7 @@ jobs:
         run: |
           set -euo pipefail
           npx remotion render src/Root.tsx InvestigativeStickmanPilot out/investigative-stickman-pilot-queue.mp4 \
-            --props=src/compositions/__fixtures__/investigative-queue-props.json \
+            --props=./src/compositions/__fixtures__/investigative-queue-props.json \
             --codec=h264 --pixel-format=yuv420p --log=error
 
       - name: Validate queue-mode MP4 with ffprobe
