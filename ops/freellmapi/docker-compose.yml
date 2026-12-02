@@ -1,0 +1,55 @@
+services:
+  freellmapi:
+    image: ghcr.io/tashfeenahmed/freellmapi:latest
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+    ports:
+      # Admin UI is reachable only through an SSH tunnel on the VPS.
+      - "127.0.0.1:${ADMIN_PORT:-3001}:3001"
+    volumes:
+      - freellmapi-data:/app/server/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/ping').then((res) => { if (!res.ok) process.exit(1); }).catch(() => process.exit(1));"
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    networks:
+      - inference
+
+  caddy:
+    image: caddy:2
+    environment:
+      FREELLMAPI_DOMAIN: ${FREELLMAPI_DOMAIN:?Set FREELLMAPI_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      freellmapi:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - inference
+
+networks:
+  inference:
+    driver: bridge
+
+volumes:
+  freellmapi-data:
+  caddy-data:
+  caddy-config:
