@@ -201,14 +201,14 @@ assert.doesNotMatch(llmProviderSource, /'nvidia\/llama-3\.1-nemotron-ultra-253b-
 async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
   let observedPath = "";
   let observedAuthorization = "";
-  let observedBody: Record<string, unknown> | null = null;
+  let observedBody: Record<string, unknown> = {};
 
   const mock = createServer(async (request, response) => {
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(Buffer.from(chunk));
     observedPath = request.url || "";
     observedAuthorization = request.headers.authorization || "";
-    observedBody = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    observedBody = JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>;
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({
       id: "chatcmpl-freellmapi-contract",
@@ -238,7 +238,6 @@ async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
     "FREELLMAPI_BASE_URL",
     "FREELLMAPI_API_KEY",
     "FREELLMAPI_MODEL",
-    "NODE_ENV",
   ] as const;
   const previousEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
 
@@ -246,7 +245,6 @@ async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
     delete process.env.OPENROUTER_API_KEY;
     delete process.env.GROQ_API_KEY;
     delete process.env.NVIDIA_API_KEY;
-    process.env.NODE_ENV = "test";
     process.env.FREELLMAPI_BASE_URL = `http://127.0.0.1:${address.port}`;
     process.env.FREELLMAPI_API_KEY = "freellmapi-test-unified-key";
     process.env.FREELLMAPI_MODEL = "auto";
