@@ -21,6 +21,8 @@ export type InvestigativeStickmanScene = {
   action: SceneAction;
   background: SceneBackground;
   visual: SceneVisual;
+  startFrame?: number;
+  endFrame?: number;
 };
 
 export type InvestigativeStickmanPilotProps = {

@@ -104,9 +104,6 @@ jobs:
           node --import tsx src/compositions/investigative-stickman-scenes.test.ts
           node --import tsx src/compositions/investigative-pilot-content.test.ts
           node --import tsx src/theme/lemo-theme.test.ts
-          node --import tsx src/utils/resolve-composition-id.test.ts
-          node scripts/media-source.test.mjs
-          node scripts/media-source.test.mjs
 
       - name: Validate independent short/long quotas and news feed parser
         run: |

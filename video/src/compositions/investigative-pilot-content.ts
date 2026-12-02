@@ -26,14 +26,6 @@ export type PilotPropsInput = {
   totalDuration?: number;
   /** Frames per second. */
   fps?: number;
-  /** Audio URL (passed through). */
-  audioUrl?: string;
-  /** Subtitle entries (passed through). */
-  subtitleEntries?: unknown;
-  /** Product images (passed through). */
-  productImages?: string[];
-  /** Lemo style ID (passed through). */
-  lemoStyleId?: string;
 };
 
 /** Pilot execution mode. */
@@ -207,8 +199,8 @@ export function buildPilotScenes(props: PilotPropsInput): InvestigativeStickmanS
 export function calculateInvestigativePilotMetadata(props: PilotPropsInput): {
   durationInFrames: number;
   fps: number;
-  width: number;
-  height: number;
+  width: 1080;
+  height: 1920;
 } {
   const fps = props.fps ?? 30;
   const totalDuration = props.totalDuration ?? 0;
