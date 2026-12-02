@@ -1,8 +1,8 @@
 name: FreeLLMAPI integration contract
 
 on:
-  push:
-    branches: [feat/freellmapi-fallback]
+  pull_request:
+    branches: [main]
     paths:
       - 'src/lib/llm-provider.ts'
       - 'scripts/llm-provider-routing.test.ts'
@@ -10,6 +10,21 @@ on:
       - 'ops/freellmapi/**'
       - '.github/workflows/freellmapi-integration-check.yml'
       - '.github/workflows/freellmapi-live-smoke.yml'
+      - '.npmrc'
+      - 'package.json'
+      - 'package-lock.json'
+  push:
+    branches: [main]
+    paths:
+      - 'src/lib/llm-provider.ts'
+      - 'scripts/llm-provider-routing.test.ts'
+      - 'scripts/freellmapi-live-smoke.mjs'
+      - 'ops/freellmapi/**'
+      - '.github/workflows/freellmapi-integration-check.yml'
+      - '.github/workflows/freellmapi-live-smoke.yml'
+      - '.npmrc'
+      - 'package.json'
+      - 'package-lock.json'
 
 permissions:
   contents: read
@@ -26,12 +41,24 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: Install project dependencies
-        run: npm ci --onnxruntime-node-install-cuda=skip
+      - name: Verify CPU-only ONNX install configuration
+        run: |
+          test "$(npm config get onnxruntime-node-install)" = "skip"
+          test "$(npm config get onnxruntime-node-install-cuda)" = "skip"
+      - name: Install project dependencies using the shared npm config
+        run: npm ci
       - name: Run provider routing regression tests
         run: npx tsx scripts/llm-provider-routing.test.ts
       - name: Type-check application
         run: npx tsc --noEmit
+      - name: Ensure FreeLLMAPI image is pinned to a reviewed release
+        run: |
+          set -euo pipefail
+          grep -q 'image: ghcr.io/tashfeenahmed/freellmapi:v0.16.55' ops/freellmapi/docker-compose.yml
+          if grep -q 'image: ghcr.io/tashfeenahmed/freellmapi:latest' ops/freellmapi/docker-compose.yml; then
+            echo "::error::The FreeLLMAPI production image must not use :latest."
+            exit 1
+          fi
       - name: Validate persistent gateway Docker Compose manifest
         run: |
           set -euo pipefail
