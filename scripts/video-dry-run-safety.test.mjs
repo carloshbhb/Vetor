@@ -7,6 +7,7 @@ const workflow = readFileSync(".github/workflows/queue-linked-video-dry-run.yml"
 assert.match(worker, /if \(process\.env\.DRY_RUN === 'true'\)/);
 assert.match(worker, /status: 'pending',[\s\S]{0,120}error_message: null,[\s\S]{0,120}publish_at: null/);
 assert.match(worker, /\[DRY_RUN_RENDER_CONFIRMED\]/);
+assert.match(worker, /\[DRY_RUN_COMPLETED\]/);
 assert.match(worker, /if \(dryRun && \(!manualRun \|\| !videoId\)\)/);
 assert.match(worker, /if \(!dryRun\) \{[\s\S]*?verifyYouTubeOAuth\(\)/);
 
