@@ -153,7 +153,7 @@ export type ManifestoV3MotionPreset = 'push-in' | 'pan-left' | 'pan-right' | 'ti
 
 /** Resolve the human-readable V3 camera direction into a deterministic scene motion. */
 export function motionPresetForManifestoV3Beat(beat: Pick<ManifestoV3BeatFrame, 'cameraMotion' | 'shotTreatment'>): ManifestoV3MotionPreset {
-  const intent = String(beat.cameraMotion || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  const intent = String(beat.cameraMotion || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (/tilt.*left|inclina.*esquerda|anti.?horario/.test(intent)) return 'tilt-left';
   if (/tilt.*right|inclina.*direita|horario/.test(intent)) return 'tilt-right';
   if (/pan.*left|panoramica.*esquerda|move.*esquerda/.test(intent)) return 'pan-left';
