@@ -62,7 +62,7 @@ jobs:
           test -n "${SUPABASE_SERVICE_ROLE_KEY:-}${SUPABASE_SERVICE_KEY:-}" || { echo "::error::Configure SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SERVICE_KEY."; exit 1; }
           test -n "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}" || { echo "::error::NEXT_PUBLIC_SUPABASE_ANON_KEY is missing."; exit 1; }
           echo "At least one LLM and the Supabase secrets are present (values are not displayed)."
-      - name: Generate content (OpenRouter free → Groq → NVIDIA)
+      - name: Generate content (OpenRouter free → Groq → NVIDIA → FreeLLMAPI)
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[run-landing-smoke-test]')
         run: npx tsx tmp/generate-2-landing-pages.ts
         env:
