@@ -2,7 +2,7 @@
 
 > **Persistent handoff for every new chat. Read this file first before continuing.**
 > Last verified: 2026-12-02 (America/Sao_Paulo).
-> Current main: e325ebe7d032a75b0afd225b97874a0d87f9fcbd.
+> Current main: a23104cd1625cc3f141a28f01324516cb61bb079.
 > Always report what is complete, what remains unverified, and the next action, including when resuming in a new chat.
 > Never equate a CI fixture, isolated creative pilot, GitHub artifact, or Vercel READY status with a production YouTube upload.
 
@@ -49,6 +49,7 @@
 - PR #52 — selective Stickman Motion Engine V2 integration: c01f03afb976710c42d673f5024a4d39a7624dff.
 - PR #55 — dual ONNX install guard for nested and top-level runtimes: 34143a83681aaa14d0a0e94d66076e8a1b300599.
 - PR #57 — pinned npm 11 install-script policy: e325ebe7d032a75b0afd225b97874a0d87f9fcbd.
+- Roadmap handoff update: a23104cd1625cc3f141a28f01324516cb61bb079. This is documentation only; its Production deployment was still BUILDING at last verification.
 
 ### Render and QA artifacts
 
@@ -75,7 +76,7 @@
   - npm install --onnxruntime-node-install=skip --onnxruntime-node-install-cuda=skip
 - PR #57 adds explicit package.json allowScripts decisions for all 16 script-bearing lockfile entries, all pinned to false, and validator scripts/validate-npm-install-script-policy.mjs. The validator fails if a new lockfile install script lacks a decision, if one is accidentally enabled, or if an allow entry becomes stale.
 - Root ONNX GPU downloads remain skipped on the CPU Vercel builder. Do not change the database or runtime behavior to solve npm install.
-- Latest Vercel deployment: ID dpl_7u6Yd3YYFasEA6xTfgqaeCcN7Ym5; Production READY; branch main; commit e325ebe7d032a75b0afd225b97874a0d87f9fcbd.
+- Latest verified code deployment: ID dpl_7u6Yd3YYFasEA6xTfgqaeCcN7Ym5; Production READY; branch main; commit e325ebe7d032a75b0afd225b97874a0d87f9fcbd. The documentation-only follow-up commit a23104cd1625cc3f141a28f01324516cb61bb079 has a new Production deployment dpl_6XxsXWmEWNHgaA3QoN7pthw9dttH which was BUILDING at the last check; verify it before marking the latest deployment state current.
 - Confirmed Production aliases: www.vetor.blog, vetor.blog (redirects to www), vetor-blog.vercel.app, plus main/project aliases.
 - Build evidence: npm install passed; the install-scripts warning list disappeared after PR #57; Next.js compiled successfully; all 143 static pages were generated; serverless functions and static assets were collected; deployment completed.
 - Remaining non-blocking warnings include npm custom ONNX config keys (npm 11 does not recognize package-specific flags) and Next ESLint / img usage. These did not block the verified Production build.
@@ -91,7 +92,7 @@
 
 ## Next actions — keep this order
 
-1. Inspect current GitHub Actions and Vercel environment configuration without exposing values: verify whether FREELLMAPI_BASE_URL and FREELLMAPI_API_KEY exist. If absent, report what is missing; never invent the gateway URL or credentials.
+1. Configure FreeLLMAPI live access: the Vercel project environment was inspected with values masked; FREELLMAPI_BASE_URL and FREELLMAPI_API_KEY are both absent. The GitHub connector cannot enumerate Actions secrets. Obtain the HTTPS gateway URL and API key from the FreeLLMAPI provider/operator, then add them to the required environments without committing them. Recheck both Vercel Production variables and GitHub Actions secret names after setup.
 2. Run a live FreeLLMAPI provider smoke test only after both values are configured. Then test generation of one sourced long-form script within the speech-duration budget.
 3. Produce one queue-linked but non-publishing news-driven pilot: research → script → Edge TTS → saved V3 storyboard → Remotion → full technical/visual/audio QA. Preserve the MP4, JSON, contact sheet and reports.
 4. Review PR #47 experimental motion artifacts and selectively integrate any still-missing improvements only after base/conflict/license review; do not merge all 40 files blindly.
