@@ -88,6 +88,7 @@ jobs:
         working-directory: video
         run: |
           node --import tsx scripts/visual-storyboard.test.mjs
+          node --import tsx scripts/manifesto-v3-remotion.test.mjs
           node --import tsx scripts/character-engine.test.mjs
           node --import tsx scripts/shorts-safe-zone-layout.test.mjs
           node --import tsx scripts/landscape-safe-zone-layout.test.mjs
