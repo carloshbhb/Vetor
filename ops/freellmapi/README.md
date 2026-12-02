@@ -54,7 +54,7 @@ Dashboard, key-management routes, docs and other administrative paths return 404
 ## Verify the gateway
 
 ```bash
-curl -fsS "https://$FREELLMAPI_DOMAIN/v1/models?execution_status=ready" \
+curl -fsS "https://llm.example.com/v1/models?execution_status=ready" \
   -H "Authorization: Bearer YOUR_UNIFIED_KEY"
 ```
 
