@@ -120,7 +120,9 @@ jobs:
           set -euo pipefail
           node video/scripts/process-video.mjs 2>&1 | tee queue-linked-dry-run.log
           grep -F "[DRY_RUN_RENDER_CONFIRMED] queue_id=$VIDEO_ID" queue-linked-dry-run.log
-          if grep -Eq '\\[UPLOAD_CONFIRMED_THIS_RUN\\]|youtube\\.com/watch|youtu\\.be/' queue-linked-dry-run.log; then
+          if grep -Fq "[UPLOAD_CONFIRMED_THIS_RUN]" queue-linked-dry-run.log ||
+             grep -Fq "youtube.com/watch" queue-linked-dry-run.log ||
+             grep -Fq "youtu.be/" queue-linked-dry-run.log; then
             echo "::error::Dry-run log contains a YouTube upload marker or URL."
             exit 1
           fi
