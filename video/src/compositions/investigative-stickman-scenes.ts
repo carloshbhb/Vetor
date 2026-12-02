@@ -85,5 +85,5 @@ export function resolveInvestigativeScenes(
 ): InvestigativeStickmanScene[] {
   return Array.isArray(props.scenes) && props.scenes.length > 0
     ? props.scenes
-    : INVESTIGATIVE_STICKMAN_SCENES;
+    : [...INVESTIGATIVE_STICKMAN_SCENES];
 }
