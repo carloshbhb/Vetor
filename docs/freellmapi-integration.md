@@ -15,7 +15,7 @@ Execute o FreeLLMAPI em um host persistente separado do Next.js/Vercel Functions
 
 Configure no painel do FreeLLMAPI: pelo menos um provedor com chave válida; modelos de chat habilitados e saudáveis; uma cadeia fallback ativa com modelos compatíveis com Chat Completions e saída JSON (response_format); e a chave unificada de inferência exibida no painel.
 
-O FreeLLMAPI deve ser acessível pelo Vetor através de HTTPS. Para uma rede privada, use um túnel/reverse proxy com TLS e restrição de origem. Não coloque a chave na URL.
+O FreeLLMAPI deve ser acessível pelo Vetor através de HTTPS. Para uma rede privada, use um túnel/reverse proxy com TLS e restrição de origem. Não coloque a chave na URL. Para que o fallback acrescente capacidade de verdade, prefira cadastrar no FreeLLMAPI provedores/contas independentes dos que já estão diretamente configurados no Vetor; reutilizar a mesma conta e a mesma cota pode apenas repetir a falha anterior.
 
 ## Variáveis do Vetor
 
