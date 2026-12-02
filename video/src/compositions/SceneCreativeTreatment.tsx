@@ -177,7 +177,20 @@ const SceneTransition: React.FC<{ kind: string; accent: string }> = ({ kind, acc
 export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, sceneText, metric, manifestBeats = [] }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  if (!plan) return manifestBeats.length ? <ManifestoV3BeatOverlay beats={manifestBeats} accent={accent} /> : null;
+  if (!plan) {
+    if (!manifestBeats.length) return null;
+    const landscapeFallback = width > height;
+    const fallbackZone = landscapeFallback ? LANDSCAPE_OVERLAY_SAFE_ZONE : SHORTS_SAFE_ZONE;
+    const fallbackClip = 'inset(' + fallbackZone.top + 'px ' +
+      (width - fallbackZone.right) + 'px ' +
+      (height - fallbackZone.bottom) + 'px ' +
+      fallbackZone.left + 'px)';
+    return (
+      <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden', clipPath: fallbackClip }}>
+        <ManifestoV3BeatOverlay beats={manifestBeats} accent={accent} />
+      </AbsoluteFill>
+    );
+  }
 
   const activeManifestBeat = manifestBeats.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
   const manifestoPostFx: ScenePostProcessingEffect | null = activeManifestBeat?.postfxPreset === 'subtle_bloom_vignette' ? 'soft-glow' : null;
