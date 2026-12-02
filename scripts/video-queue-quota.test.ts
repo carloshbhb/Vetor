@@ -5,6 +5,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 const route = read("src/app/api/cron/video-queue-worker/route.ts");
 const workflow = read(".github/workflows/process-video-queue.yml");
 const shortsWorkflow = read(".github/workflows/publish-daily-shorts.yml");
+const shortsBatchWorkflow = read(".github/workflows/process-short-batch.yml");
 const processVideo = read("video/scripts/process-video.mjs");
 const scriptRoute = read("src/app/api/cron/generate-video-script/route.ts");
 
@@ -77,7 +78,7 @@ assert.ok(route.includes('.eq("publication_mode", manualOverride ? "manual" : "a
 assert.ok(route.includes('if (action === "markManual")'));
 assert.ok(route.includes('.in("status", ["pending", "failed"])'));
 assert.ok(route.includes('quotaImpact: "none"'));
-assert.equal(route.split('.contains("media_assets", JSON.stringify').length - 1, 11,
+assert.equal(route.split('.contains("media_assets", JSON.stringify').length - 1, 12,
   "all JSONB media_assets filters serialize the array marker explicitly");
 
 const retryStart = route.indexOf('if (action === "retrySafeFailed")');
@@ -88,24 +89,58 @@ assert.match(route.slice(retryStart, retryEnd), /completedKeys/);
 assert.match(route.slice(retryStart, retryEnd), /getPublicationFormat\(row\.media_assets\) !== "long"/);
 
 assert.equal((workflow.match(/^\s+- cron:/gm) || []).length, 2, "long-form workflow runs two daily batches");
-assert.match(workflow, /MAX_VIDEOS: '5'/);
+assert.match(workflow, /max-parallel: 2/);
+assert.ok(workflow.includes('video_id: ${{ fromJSON(needs.prepare.outputs.video_ids ||'));
+assert.ok(workflow.includes('VIDEO_ID: ${{ matrix.video_id }}'));
+assert.match(workflow, /MAX_VIDEOS: "1"/);
 assert.match(workflow, /PUBLICATION_FORMAT: long/);
 assert.match(workflow, /queueTrendingVideos/);
 assert.match(workflow, /fetch-trending-news\.py --output trend-news\.json/);
-assert.match(workflow, /daily cap=10 long videos/);
+assert.match(workflow, /reserve-publish-slots\.mjs/);
+assert.match(workflow, /PUBLISH_SLOT_MIN_LEAD_MINUTES=120/);
 assert.match(workflow, /queueFromSocialList/);
+assert.match(workflow, /run-name: Publish 10 long videos/);
 assert.doesNotMatch(workflow, /workflow_run/);
 assert.doesNotMatch(workflow, /queueFromReviews/);
 assert.doesNotMatch(workflow, /Generate Daily Review/);
 
 assert.equal((shortsWorkflow.match(/^\s+- cron:/gm) || []).length, 1, "Shorts workflow runs one campaign per day");
-assert.match(shortsWorkflow, /for batch in 1 2 3/);
-assert.match(shortsWorkflow, /fetch-trending-news\.py --output trends\.json/);
-assert.match(shortsWorkflow, /queueTrendingShorts/);
-assert.match(shortsWorkflow, /PUBLICATION_FORMAT=short/);
-assert.match(shortsWorkflow, /attempted=\$attempted/);
-assert.match(shortsWorkflow, /manual_run=/);
+assert.match(shortsWorkflow, /batch_1:/);
+assert.match(shortsWorkflow, /batch_2:/);
+assert.match(shortsWorkflow, /batch_3:/);
+assert.match(shortsWorkflow, /process-short-batch\.yml/);
+assert.doesNotMatch(shortsWorkflow, /for batch in 1 2 3/);
+assert.ok(shortsWorkflow.includes('manual_run: ${{ github.event_name =='));
+assert.match(shortsBatchWorkflow, /max-parallel: 3/);
+assert.ok(shortsBatchWorkflow.includes('video_id: ${{ fromJSON(needs.prepare.outputs.video_ids ||'));
+assert.ok(shortsBatchWorkflow.includes('VIDEO_ID: ${{ matrix.video_id }}'));
+assert.match(shortsBatchWorkflow, /PUBLICATION_FORMAT: short/);
+assert.match(shortsBatchWorkflow, /queueTrendingShorts/);
+assert.match(shortsBatchWorkflow, /fetch-trending-news\.py --output trends\.json/);
+assert.match(shortsBatchWorkflow, /queueFromSocialListShorts/);
+assert.match(shortsBatchWorkflow, /queueFromProductCatalog/);
+assert.match(shortsBatchWorkflow, /reserve-publish-slots\.mjs/);
+assert.match(shortsBatchWorkflow, /SKIP_PENDING_CTA_RETRY: "true"/);
+assert.match(shortsBatchWorkflow, /No eligible Shorts were queued/);
+assert.match(workflow, /No eligible long-form videos were selected/);
+assert.match(shortsBatchWorkflow, /RENDER_RESULT" != "success"/);
+assert.match(workflow, /RENDER_RESULT" != "success"/);
 
+const claimStart = route.indexOf('if (action === "claim")');
+const claimEnd = route.indexOf('if (action === "next")', claimStart);
+assert.ok(claimStart >= 0 && claimEnd > claimStart, "atomic queue claim action exists");
+const claimBlock = route.slice(claimStart, claimEnd);
+assert.ok(claimBlock.includes('.in("status", manualOverride ? ["pending", "failed"] : ["pending"])'));
+assert.ok(claimBlock.includes('.is("youtube_video_id", null)'));
+assert.ok(claimBlock.includes('.is("youtube_url", null)'));
+assert.ok(claimBlock.includes('.contains("media_assets"'));
+assert.ok(claimBlock.includes('const eligibleClaim = manualOverride ? claimQuery : claimQuery.lte("scheduled_at", claimedAt)'));
+assert.ok(claimBlock.includes('status: "processing"'));
+assert.ok(processVideo.includes("queueApi('claim', { id, manualOverride, format })"));
+assert.ok(processVideo.includes("claimVideo(video.id, manualRun, publicationFormat)"));
+assert.ok(processVideo.includes("existingReservation = Date.parse(String(video.publish_at"));
+assert.ok(processVideo.includes("CTA_COMMENTS_ONLY === 'true'"));
+assert.ok(processVideo.includes("SKIP_PENDING_CTA_RETRY !== 'true'"));
 assert.match(processVideo, /queueApi\('quota', \{ format: publicationFormat \}\)/);
 assert.match(processVideo, /queueApi\('next', \{ limit, manualOverride, format \}\)/);
 assert.ok(processVideo.includes("queueApi('markManual', { videoId })"));
@@ -113,7 +148,6 @@ assert.ok(processVideo.includes("impacto na cota automática: zero"));
 assert.match(processVideo, /trendSources,/);
 assert.match(processVideo, /queueApi\('queueFromSocialList', \{ limit: slotsNeeded, manualOverride: manualRun \}\)/);
 assert.doesNotMatch(processVideo, /queueApi\('queueFromReviews'/);
-
 assert.match(scriptRoute, /PAUTA JORNALÍSTICA EM ALTA/);
 assert.match(scriptRoute, /PESQUISA DO PRODUTO/);
 assert.match(scriptRoute, /trendSources: trendNews/);

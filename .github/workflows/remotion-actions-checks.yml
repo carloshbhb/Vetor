@@ -1,0 +1,75 @@
+name: Remotion GitHub Actions Contract Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-daily-shorts.yml"
+      - ".github/workflows/process-short-batch.yml"
+      - ".github/workflows/process-video-queue.yml"
+      - ".github/workflows/generate-content.yml"
+      - ".github/workflows/refill-content-queue.yml"
+      - ".github/workflows/editorial-quality-checks.yml"
+      - "src/app/api/cron/video-queue-worker/route.ts"
+      - "video/scripts/process-video.mjs"
+      - "video/scripts/publish-slot.mjs"
+      - "video/scripts/reserve-publish-slots.mjs"
+      - "scripts/video-queue-quota.test.ts"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: Lint GitHub Actions workflow syntax and expressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Install actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@latest
+
+      - name: Validate production and reusable video workflows
+        run: |
+          "$(go env GOPATH)/bin/actionlint" \
+            .github/workflows/publish-daily-shorts.yml \
+            .github/workflows/process-short-batch.yml \
+            .github/workflows/process-video-queue.yml \
+            .github/workflows/generate-content.yml \
+            .github/workflows/refill-content-queue.yml \
+            .github/workflows/editorial-quality-checks.yml
+
+  video-queue-contract:
+    name: Test atomic claims and publish-slot allocation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            video/package-lock.json
+
+      - name: Install root test dependencies without CUDA download
+        run: npm ci --onnxruntime-node-install-cuda=skip
+
+      - name: Run queue, matrix and publication-slot regression tests
+        run: |
+          npx tsx scripts/video-queue-quota.test.ts
+          node video/scripts/publish-slot.test.mjs
+          node --check video/scripts/process-video.mjs
+          node --check video/scripts/reserve-publish-slots.mjs

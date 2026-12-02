@@ -150,11 +150,12 @@ assert.match(processVideoQueueWorkflow, /\n  schedule:/, 'video batches have an 
 assert.equal((processVideoQueueWorkflow.match(/^\s+- cron:/gm) || []).length, 2, 'two independent long-form batches run daily');
 assert.match(processVideoQueueWorkflow, /queueFromSocialList/, 'video queue is filled directly from Mercado Livre Social List');
 assert.doesNotMatch(processVideoQueueWorkflow, /workflow_run|Generate Daily Review|queueFromReviews/, 'video production is independent of editorial review generation');
-assert.match(processVideoQueueWorkflow, /MAX_VIDEOS: '5'/, 'each scheduled invocation is limited to five videos');
+assert.match(processVideoQueueWorkflow, /MAX_VIDEOS: "1"/, 'each matrix worker processes exactly one video');
+assert.match(processVideoQueueWorkflow, /max-parallel: 2/, 'long-form videos fan out to two parallel workers');
 assert.match(processVideoQueueWorkflow, /\n  workflow_dispatch:/, 'video queue remains manually triggerable');
-assert.match(processVideoQueueWorkflow, /paths:\s*\n\s+- '\.ops\/run-manual-video-generation'\s*\n\s+- '\.ops\/run-manual-long-video-batch-2'/, 'two explicit markers can trigger manual long runs without touching the Shorts workflow');
-assert.match(processVideoQueueWorkflow, /github\.event\.head_commit\.message == 'run-manual-video-generation'/, 'only an explicit manual marker commit can start video publishing');
-assert.match(processVideoQueueWorkflow, /github\.event\.head_commit\.message == 'run-manual-video-generation'[\s\S]*MANUAL_RUN/, 'manual marker runs bypass automatic publication quota');
+assert.match(processVideoQueueWorkflow, /paths:\s*\n\s+- "\.ops\/run-manual-video-generation"\s*\n\s+- "\.ops\/run-manual-long-video-batch-2"/, 'two explicit markers can trigger manual long runs without touching the Shorts workflow');
+assert.match(processVideoQueueWorkflow, /contains\(github\.event\.head_commit\.message, 'run-manual-video-generation'\)/, 'only an explicit manual marker commit can start video publishing');
+assert.match(processVideoQueueWorkflow, /MANUAL_RUN:[\s\S]*run-manual-video-generation[\s\S]*run-manual-long-video-batch-2/, 'manual marker runs bypass automatic publication quota');
 assert.match(read('.github/workflows/publish-daily-shorts.yml'), /run-manual-video-generation/, 'Shorts workflow supports the same explicit manual trigger');
 assert.match(invalidation, /revalidateAffiliateLinkSurfaces/);
 assert.match(invalidation, /revalidateProductLinkSurfaces/);

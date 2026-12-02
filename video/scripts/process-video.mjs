@@ -2,6 +2,7 @@ import { execFileSync, execSync, spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { computePublishSlot } from './publish-slot.mjs';
 import { buildCaptionEntries, buildNarrationTimings, buildTimedCaptionEntries, buildCtaComment, buildVideoDescription, buildVideoTitle, resolveVideoFormat, stripSpokenUrls, validateSpokenScriptBudget } from './video-format.mjs';
 import { renderWithHyperFrames } from '../hyperframes/render-video.mjs';
 import { resolveRenderEngine, withRenderEngineSelection, shouldFallbackToRemotion } from './render-engine-router.mjs';
@@ -108,6 +109,12 @@ async function getVideoById(id) {
 
 async function updateVideoStatus(id, updates) {
   await queueApi('update', { id, updates });
+}
+
+async function claimVideo(id, manualOverride, format) {
+  const result = await queueApi('claim', { id, manualOverride, format });
+  if (result.claimed !== true || !result.video) return null;
+  return result.video;
 }
 
 async function retryPendingCtaComments() {
@@ -663,70 +670,6 @@ export function isResearchExpired(research, maxAgeDays = 30) {
   const ts = Date.parse(fetchedAt);
   if (!Number.isFinite(ts)) return true;
   return (Date.now() - ts) > maxAgeDays * 24 * 60 * 60 * 1000;
-}
-
-export function computePublishSlot(usedPublishAts = [], now = new Date(), slotsEnv = process.env.PUBLISH_SLOTS) {
-  const slots = String(slotsEnv || '10:00,11:30,13:00,14:30,16:00,17:30,19:00,20:30,21:30,22:30')
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean);
-
-  const brtParts = (date) => {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Sao_Paulo',
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hour12: false,
-    }).formatToParts(date);
-    const get = (type) => parts.find((part) => part.type === type)?.value || '00';
-    let hour = get('hour');
-    if (hour === '24') hour = '00';
-    return {
-      year: get('year'), month: get('month'), day: get('day'),
-      hour, minute: get('minute'),
-    };
-  };
-
-  const slotMinutes = (slot) => {
-    const [hour, minute] = String(slot).split(':').map((value) => Number(value));
-    return (Number.isFinite(hour) ? hour : 0) * 60 + (Number.isFinite(minute) ? minute : 0);
-  };
-
-  const today = brtParts(now instanceof Date ? now : new Date(now));
-  const todayKey = `${today.year}-${today.month}-${today.day}`;
-  const nowMinutes = Number(today.hour) * 60 + Number(today.minute);
-
-  const usedToday = new Set();
-  for (const iso of (Array.isArray(usedPublishAts) ? usedPublishAts : [])) {
-    try {
-      const parts = brtParts(new Date(iso));
-      const key = `${parts.year}-${parts.month}-${parts.day}`;
-      if (key === todayKey) {
-        usedToday.add(`${parts.hour.padStart(2, '0')}:${parts.minute.padStart(2, '0')}`);
-      }
-    } catch {
-      // ignore invalid entries
-    }
-  }
-
-  let chosenDate = todayKey;
-  let chosenTime = null;
-  for (const slot of slots) {
-    if (usedToday.has(slot)) continue;
-    if (slotMinutes(slot) <= nowMinutes) continue;
-    chosenTime = slot;
-    break;
-  }
-
-  if (!chosenTime) {
-    const tomorrow = brtParts(new Date((now instanceof Date ? now : new Date(now)).getTime() + 24 * 60 * 60 * 1000));
-    chosenDate = `${tomorrow.year}-${tomorrow.month}-${tomorrow.day}`;
-    chosenTime = slots.length ? slots[0] : '10:00';
-  }
-
-  const [hour, minute] = String(chosenTime).split(':');
-  const paddedHour = String(hour).padStart(2, '0');
-  const paddedMinute = String(minute).padStart(2, '0');
-  return new Date(`${chosenDate}T${paddedHour}:${paddedMinute}:00-03:00`).toISOString();
 }
 
 export async function uploadToYouTube(videoPath, title, description, tags, publishAtIso) {
@@ -1456,19 +1399,25 @@ async function processVideo(video) {
       ...terms,
     ])].filter(Boolean).slice(0, 30);
 
-    const usedPublishAts = await (async () => {
-      try {
-        const result = await queueApi('publishSlots');
-        return Array.isArray(result.publish_at) ? result.publish_at : [];
-      } catch (error) {
-        console.warn('[PUBLISH_SLOT] Não foi possível consultar slots existentes; assumindo nenhum em uso: ' +
-          (error instanceof Error ? error.message : String(error)));
-        return [];
-      }
-    })();
-    const publishAtIso = computePublishSlot(usedPublishAts);
-    await updateVideoStatus(video.id, { publish_at: publishAtIso });
-    console.log('[PUBLISH_SLOT] queue_id=' + video.id + ' publishAt=' + publishAtIso);
+    const existingReservation = Date.parse(String(video.publish_at || ''));
+    let publishAtIso;
+    if (Number.isFinite(existingReservation) && existingReservation > Date.now() + 60_000) {
+      publishAtIso = new Date(existingReservation).toISOString();
+      console.log('[PUBLISH_SLOT] queue_id=' + video.id + ' reused reserved publishAt=' + publishAtIso);
+    } else {
+      const usedPublishAts = await (async () => {
+        try {
+          const result = await queueApi('publishSlots');
+          return Array.isArray(result.publish_at) ? result.publish_at : [];
+        } catch (error) {
+          throw new Error('[PUBLISH_SLOT] Não foi possível consultar reservas existentes com segurança: ' +
+            (error instanceof Error ? error.message : String(error)));
+        }
+      })();
+      publishAtIso = computePublishSlot(usedPublishAts);
+      await updateVideoStatus(video.id, { publish_at: publishAtIso });
+      console.log('[PUBLISH_SLOT] queue_id=' + video.id + ' newly allocated publishAt=' + publishAtIso);
+    }
 
     const ytResult = await uploadToYouTube(videoPath, ytTitle, ytDescription, ytTags, publishAtIso);
     if (!ytResult?.videoId || !ytResult?.videoUrl) {
@@ -1549,9 +1498,17 @@ async function main() {
     }
     return;
   }
-  // Check auth, retry CTA comments independently, and enforce the local daily cap.
+  // A single non-matrix job retries comments, avoiding concurrent duplicate comment inserts.
+  if (process.env.CTA_COMMENTS_ONLY === 'true') {
+    await retryPendingCtaComments();
+    console.log('[CTA_COMMENT_RETRY_ONLY] Completed without touching the video queue.');
+    return;
+  }
+
+  // Check auth and enforce the local daily cap. Matrix workers skip the shared
+  // comment-retry pass because the workflow executes it once before fan-out.
   await verifyYouTubeOAuth();
-  await retryPendingCtaComments();
+  if (process.env.SKIP_PENDING_CTA_RETRY !== 'true') await retryPendingCtaComments();
 
   const manualRun = process.env.MANUAL_RUN === 'true';
   const publicationFormat = process.env.PUBLICATION_FORMAT === 'short' ? 'short' : 'long';
@@ -1604,9 +1561,13 @@ async function main() {
       console.log(`Vídeo ${videoId} já foi publicado; evitando upload duplicado. Comentários pendentes são tratados separadamente.`);
       return;
     }
-    await updateVideoStatus(video.id, { publication_mode: manualRun ? 'manual' : 'automatic' });
+    const claimedVideo = await claimVideo(video.id, manualRun, publicationFormat);
+    if (!claimedVideo) {
+      console.log('[QUEUE_CLAIM_SKIPPED] queue_id=' + video.id + ' já foi reivindicado, deixou de estar pendente ou já possui upload.');
+      return;
+    }
     processedCount += 1;
-    if (!(await processVideo(video))) failures += 1;
+    if (!(await processVideo(claimedVideo))) failures += 1;
   } else {
     const limit = requestedLimit;
     let videos = await getPendingVideos(limit, manualRun);
@@ -1640,9 +1601,13 @@ async function main() {
 
     console.log(`   ${videos.length} vídeos pendentes encontrados (limite: ${limit}; cota automática restante: ${quota.remaining})`);
     for (const video of videos) {
-      await updateVideoStatus(video.id, { publication_mode: manualRun ? 'manual' : 'automatic' });
+      const claimedVideo = await claimVideo(video.id, manualRun, publicationFormat);
+      if (!claimedVideo) {
+        console.log('[QUEUE_CLAIM_SKIPPED] queue_id=' + video.id + ' já foi reivindicado por outro worker.');
+        continue;
+      }
       processedCount += 1;
-      if (!(await processVideo(video))) failures += 1;
+      if (!(await processVideo(claimedVideo))) failures += 1;
     }
   }
   if (failures > 0) {

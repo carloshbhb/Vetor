@@ -70,7 +70,7 @@ jobs:
         run: python -m py_compile scripts/tts.py
 
       - name: Install video renderer dependencies
-        run: npm ci --prefix video
+        run: npm ci --prefix video --onnxruntime-node-install-cuda=skip
 
       - name: Type-check Remotion project
         working-directory: video
