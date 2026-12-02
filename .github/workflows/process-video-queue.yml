@@ -102,15 +102,42 @@ jobs:
           npx tsc --noEmit
           ./node_modules/.bin/remotion browser ensure --log info
 
-      - name: Retry pending YouTube CTA comments once before worker fan-out
+
+  retry_comments:
+    name: Retry pending CTA comments once
+    needs: validate
+    if: needs.validate.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: vetor-youtube-cta-comment-retry
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - name: Install video dependencies
         env:
+          npm_config_onnxruntime_node_install_cuda: skip
+        run: |
+          cd video
+          npm ci --onnxruntime-node-install-cuda=skip
+      - name: Retry pending comments before long-form fan-out
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VETOR_SITE_URL: https://www.vetor.blog
           CTA_COMMENTS_ONLY: "true"
         run: node video/scripts/process-video.mjs
 
   prepare:
     name: Fill the long-form batch and reserve publish slots
-    needs: validate
-    if: needs.validate.result == 'success'
+    needs: [validate, retry_comments]
+    if: ${{ needs.validate.result == 'success' && needs.retry_comments.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
