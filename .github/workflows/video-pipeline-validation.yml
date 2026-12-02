@@ -225,7 +225,7 @@ jobs:
             "hookDuration": 1,
             "scenes": [
               {"id": 1, "text": "Tela e desempenho para o uso cotidiano.", "duration": 4, "visualCue": "Tela e desempenho", "brollKeywords": [], "startFrame": 30, "endFrame": 150,
-                "manifestBeats": [{ "beatId": "smoke-v3-hero", "startFrame": 0, "endFrame": 55, "renderEngine": "remotion_2d_kinetic", "shotTreatment": "hero_callout", "postfxPreset": null, "weatherFx": null, "onScreenText": "TELA E DESEMPENHO", "highlightToken": "DESEMPENHO", "cameraMotion": "push-in 1.00x to 1.08x", "narration": "Tela e desempenho para o uso cotidiano.", "segmentKind": "scene" }],
+                "manifestBeats": [{ "beatId": "smoke-v3-hero", "startFrame": 0, "endFrame": 55, "renderEngine": "pixelfx_weather", "shotTreatment": "hero_callout", "postfxPreset": null, "weatherFx": "rain_light", "onScreenText": "TELA E DESEMPENHO", "highlightToken": "DESEMPENHO", "cameraMotion": "push-in 1.00x to 1.08x", "narration": "Tela e desempenho para o uso cotidiano.", "segmentKind": "scene" }],
                 "creativeDirection": {
                   "sceneId": 1, "narrativeBeat": "specification", "primaryTemplate": "hologram-hud",
                   "supportTemplates": ["data-storytelling", "premium-product-3d"],
