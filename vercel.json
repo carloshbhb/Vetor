@@ -28,8 +28,9 @@
       "feat/github-actions-remotion-render-farm": false,
       "fix/landscape-safe-zone-global-clip": false,
       "feat/remotion-consumes-manifesto-v3": false,
-      "feat/stickman-v2-selective-integration": false
+      "feat/stickman-v2-selective-integration": false,
+      "fix/vercel-onnx-runtime-install-guard": false
     }
   },
-  "installCommand": "npm install --onnxruntime-node-install=skip"
+  "installCommand": "npm install --onnxruntime-node-install=skip --onnxruntime-node-install-cuda=skip"
 }
