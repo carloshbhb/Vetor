@@ -1,44 +1,52 @@
 name: Publish Daily Shorts
-run-name: Publish 15 Shorts — 3 fresh-news batches of 5
+run-name: Publish 15 Shorts — 3 sequential batches × 5 parallel workers
 
 concurrency:
   group: vetor-daily-shorts-production
   cancel-in-progress: false
 
 on:
-  # One-shot manual end-to-end validation (generation + YouTube upload, outside auto quota).
+  # A one-shot marker commit supports a manual end-to-end run outside the daily quota.
   push:
     branches: [main]
     paths:
-      - '.ops/run-manual-video-generation'
-  # 08:00 Sao Paulo (UTC-03), one run containing three sequential batches.
+      - ".ops/run-manual-video-generation"
+  # 08:00 Sao Paulo (UTC-03): three sequential batches, each refreshed with current news.
   schedule:
-    - cron: '0 11 * * *'
+    - cron: "0 11 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  publish:
+  validate:
     if: ${{ github.event_name != 'push' || github.event.head_commit.message == 'run-manual-video-generation' }}
-    name: Generate, render and publish 15 Shorts
+    name: Validate Remotion, QA and queue contracts once
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 55
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      VETOR_SITE_URL: https://www.vetor.blog
     steps:
-      - name: Checkout production commit
+      - name: Checkout production revision
         uses: actions/checkout@v4
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            video/package-lock.json
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: video/requirements-v3-renderer.txt
 
       - name: Install FFmpeg and Edge TTS
         run: |
@@ -46,7 +54,7 @@ jobs:
           sudo apt-get install -y ffmpeg
           pip install edge-tts aiohttp -r video/requirements-v3-renderer.txt
 
-      - name: Install dependencies (CPU ONNX runtime only)
+      - name: Install repository and Remotion dependencies (CPU ONNX runtime only)
         env:
           npm_config_onnxruntime_node_install_cuda: skip
         run: |
@@ -54,163 +62,76 @@ jobs:
           cd video
           npm ci --onnxruntime-node-install-cuda=skip
 
-      - name: Validate Remotion and Shorts contracts
-        working-directory: video
+      - name: Validate trending news, queue limits and schedule-slot allocator
         run: |
-          python scripts/fetch-trending-news.py --self-test
+          python video/scripts/fetch-trending-news.py --self-test
+          npx tsx scripts/video-queue-quota.test.ts
+          node video/scripts/publish-slot.test.mjs
+          node video/scripts/video-format.test.mjs
+          node video/scripts/stickman-template.test.mjs
+
+      - name: Type-check Remotion and ensure Chromium
+        working-directory: video
+        timeout-minutes: 20
+        run: |
           npx tsc --noEmit
-          node scripts/video-format.test.mjs
-          node scripts/stickman-template.test.mjs
           ./node_modules/.bin/remotion browser ensure --log info
 
-      - name: Wait for authenticated production queue API
+      - name: Retry pending YouTube CTA comments once before worker fan-out
         env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          VETOR_SITE_URL: https://www.vetor.blog
+          CTA_COMMENTS_ONLY: "true"
+        run: node video/scripts/process-video.mjs
+
+  batch_1:
+    name: Shorts batch 1/3
+    needs: validate
+    if: needs.validate.result == 'success'
+    uses: ./.github/workflows/process-short-batch.yml
+    with:
+      batch: 1
+      manual_run: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'run-manual-video-generation') }}
+    secrets: inherit
+
+  batch_2:
+    name: Shorts batch 2/3
+    needs: [validate, batch_1]
+    if: ${{ always() && needs.validate.result == 'success' && needs.batch_1.outputs.prepared == 'true' }}
+    uses: ./.github/workflows/process-short-batch.yml
+    with:
+      batch: 2
+      manual_run: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'run-manual-video-generation') }}
+    secrets: inherit
+
+  batch_3:
+    name: Shorts batch 3/3
+    needs: [validate, batch_2]
+    if: ${{ always() && needs.validate.result == 'success' && needs.batch_2.outputs.prepared == 'true' }}
+    uses: ./.github/workflows/process-short-batch.yml
+    with:
+      batch: 3
+      manual_run: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'run-manual-video-generation') }}
+    secrets: inherit
+
+  campaign_summary:
+    name: Verify all three batches
+    needs: [validate, batch_1, batch_2, batch_3]
+    if: ${{ always() && (github.event_name != 'push' || github.event.head_commit.message == 'run-manual-video-generation') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail the campaign if validation or any batch failed
+        env:
+          VALIDATE_RESULT: ${{ needs.validate.result }}
+          BATCH_1_RESULT: ${{ needs.batch_1.result }}
+          BATCH_2_RESULT: ${{ needs.batch_2.result }}
+          BATCH_3_RESULT: ${{ needs.batch_3.result }}
         run: |
           set -euo pipefail
-          : "${CRON_SECRET:?CRON_SECRET secret is required}"
-          ready=0
-          for attempt in $(seq 1 24); do
-            code="$(curl -sS --max-time 12 -o queue-api-ready.json -w '%{http_code}' \
-              -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-              -H "Authorization: Bearer $CRON_SECRET" \
-              -H "Content-Type: application/json" \
-              -d '{"action":"recent"}' || true)"
-            if [ "$code" = "200" ] && jq -e '.success == true' queue-api-ready.json >/dev/null; then
-              ready=1
-              break
-            fi
-            echo "Production queue API not ready (attempt $attempt, HTTP=${code:-000})."
-            sleep 10
-          done
-          if [ "$ready" -ne 1 ]; then
-            cat queue-api-ready.json 2>/dev/null || true
-            echo "::error::Production queue API did not become ready."
+          echo "Validation=$VALIDATE_RESULT; batches=$BATCH_1_RESULT,$BATCH_2_RESULT,$BATCH_3_RESULT"
+          if [ "$VALIDATE_RESULT" != "success" ] || \
+             [ "$BATCH_1_RESULT" != "success" ] || \
+             [ "$BATCH_2_RESULT" != "success" ] || \
+             [ "$BATCH_3_RESULT" != "success" ]; then
+            echo "::error::The Shorts campaign did not complete all validated batches."
             exit 1
           fi
-
-      - name: Generate and publish three fresh-news batches of five Shorts
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          VETOR_SITE_URL: https://www.vetor.blog
-          EDGE_TTS_RATE: "${{ vars.EDGE_TTS_RATE || '+5%' }}"
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
-          GOOGLE_AI_API_KEY: ${{ secrets.GOOGLE_AI_API_KEY }}
-          VIDEO_RENDER_ENGINE: auto
-          HYPERFRAMES_REMOTION_FALLBACK: 'true'
-          LEMO_REMOTION_FALLBACK: 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          failed=0
-          attempted=0
-          manual_run="${{ (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'run-manual-video-generation') && 'true' || 'false' }}"
-          manual_json=false
-          [ "$manual_run" = "true" ] && manual_json=true
-          echo "Cadência: 15 Shorts/dia em 3 lotes; cada lote consulta notícias novamente."
-          echo "MANUAL_RUN=$manual_run (execuções manuais não consomem a cota automática)."
-          for batch in 1 2 3; do
-            echo "========== SHORTS NEWS BATCH $batch/3 =========="
-            python video/scripts/fetch-trending-news.py --output trends.json
-            topic_count="$(jq 'length' trends.json)"
-            echo "Fresh Google Trends topics with related news: $topic_count"
-            if [ "$topic_count" -gt 0 ]; then
-              trend_payload="$(jq -cn --argjson topics "$(cat trends.json)" --argjson manual "$manual_json" \
-                '{action:"queueTrendingShorts",format:"short",limit:5,trendTopics:$topics,manualOverride:$manual}')"
-              code="$(curl -sS --max-time 60 -o "shorts-batch-$batch.json" -w '%{http_code}' \
-                -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d "$trend_payload")"
-              if [ "$code" != "200" ] || ! jq -e '.success == true' "shorts-batch-$batch.json" >/dev/null; then
-                echo "Trend/news queue unavailable; switching to verified Mercado Livre products."
-                echo '[]' > trends.json
-              fi
-            fi
-            if [ "$topic_count" -eq 0 ] || ! jq -e '.success == true' "shorts-batch-$batch.json" >/dev/null 2>&1 || [ "$(jq -r '.queued // 0' "shorts-batch-$batch.json")" -eq 0 ]; then
-              echo "No strongly matched news/product item; filling from eligible Social List products."
-              fallback_payload="$(jq -cn --argjson manual "$manual_json" '{action:"queueFromSocialListShorts",limit:5,manualOverride:$manual}')"
-              code="$(curl -sS --max-time 60 -o "shorts-batch-$batch.json" -w '%{http_code}' \
-                -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d "$fallback_payload")"
-            fi
-            if [ "$code" != "200" ] || ! jq -e '.success == true' "shorts-batch-$batch.json" >/dev/null; then
-              echo "::error::Could not queue Shorts batch $batch (HTTP=$code)."
-              cat "shorts-batch-$batch.json"
-              exit 1
-            fi
-            queued_now="$(jq -r '.queued // 0' "shorts-batch-$batch.json")"
-            if [ "$queued_now" -lt 5 ]; then
-              catalog_slots=$((5 - queued_now))
-              echo "News/social sources filled $queued_now/5; supplementing from verified product catalog ($catalog_slots slot(s))."
-              catalog_payload="$(jq -cn --argjson limit "$catalog_slots" --argjson manual "$manual_json" \
-                '{action:"queueFromProductCatalog",limit:$limit,format:"short",manualOverride:$manual}')"
-              catalog_code="$(curl -sS --max-time 60 -o "shorts-catalog-$batch.json" -w '%{http_code}' \
-                -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d "$catalog_payload")"
-              if [ "$catalog_code" = "200" ] && jq -e '.success == true' "shorts-catalog-$batch.json" >/dev/null; then
-                jq -s '.[0] as $a | .[1] as $b | $a + {queued: (($a.queued // 0) + ($b.queued // 0)), videos: (($a.videos // []) + ($b.videos // [])), catalogFallbackQueued: ($b.queued // 0)}' \
-                  "shorts-batch-$batch.json" "shorts-catalog-$batch.json" > "shorts-batch-$batch-merged.json"
-                mv "shorts-batch-$batch-merged.json" "shorts-batch-$batch.json"
-              else
-                echo "::warning::Catalog fallback unavailable for Shorts batch $batch (HTTP=$catalog_code)."
-                cat "shorts-catalog-$batch.json" 2>/dev/null || true
-              fi
-            fi
-            jq -r '"Queued: " + ((.queued // 0)|tostring) + " | format: " + (.format // "short")' "shorts-batch-$batch.json"
-            while IFS= read -r video_id; do
-              [ -n "$video_id" ] || continue
-              attempted=$((attempted + 1))
-              echo "----- Rendering and uploading Short $attempted/15 ($video_id) -----"
-              set +e
-              MANUAL_RUN="$manual_run" PUBLICATION_FORMAT=short VIDEO_ID="$video_id" MAX_VIDEOS=1 node video/scripts/process-video.mjs
-              result=$?
-              set -e
-              if [ "$result" -ne 0 ]; then
-                echo "::error::Short $video_id failed (exit=$result); continuing."
-                failed=$((failed + 1))
-              fi
-            done < <(jq -r '.videos[]?.id // empty' "shorts-batch-$batch.json")
-            if [ "$(jq -r '.queued // 0' "shorts-batch-$batch.json")" -eq 0 ]; then
-              echo "No eligible new Shorts in this batch; stopping to avoid repeated empty work."
-              break
-            fi
-          done
-          echo "Shorts campaign finished: attempted=$attempted, failures=$failed."
-          if [ "$attempted" -eq 0 ]; then
-            echo "::error::No eligible Shorts were queued from news, the Social List or verified catalog."
-            exit 1
-          fi
-          if [ "$failed" -gt 0 ]; then exit 1; fi
-
-      - name: Preserve render and QA evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: daily-shorts-render-evidence-${{ github.run_id }}
-          path: |
-            video/out/video-*.mp4
-            video/out/video-*-beats.json
-            video/out/video-*-storyboard-v3.json
-            video/out/qa-*-frames/**
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Report resulting queue status
-        if: always()
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          VETOR_SITE_URL: https://www.vetor.blog
-        run: |
-          if [ -n "${CRON_SECRET:-}" ]; then
-            curl -fsS --max-time 20 -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-              -H "Authorization: Bearer $CRON_SECRET" \
-              -H "Content-Type: application/json" \
-              -d '{"action":"recent"}' | jq .
-          fi
+          echo "Campaign finished: up to 15 Shorts, with three fresh-news batches of five and up to three parallel render workers per batch."
