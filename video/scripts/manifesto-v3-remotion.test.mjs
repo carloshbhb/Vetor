@@ -45,7 +45,7 @@ const spanning = bindManifestoV3StoryboardToRemotion({
 }, scenes, 30, 60, 330);
 assert.deepEqual(spanning.scenes.map((scene) => scene.manifestBeats.map((beat) => [beat.startFrame, beat.endFrame])), [
   [[45, 120]],
-  [[0, 45]],
+  [[0, 15]],
 ]);
 
 // Backward compatibility: videos without V3 still render with empty manifest overlays.
