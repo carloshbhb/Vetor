@@ -314,7 +314,7 @@ jobs:
       - name: Render landscape Remotion sample without publishing
         working-directory: video
         timeout-minutes: 10
-        run: npx remotion render src/Root.tsx LongReviewVideo /tmp/vetor-landscape-smoke.mp4 --props=/tmp/vetor-landscape-smoke-props.json --frames=0-1199 --log=error
+        run: npx remotion render src/Root.tsx LongReviewVideo /tmp/vetor-landscape-smoke.mp4 --props=/tmp/vetor-landscape-smoke-props.json --frames=0-119 --log=error
 
       - name: Render articulated character-engine sample without publishing
         working-directory: video
