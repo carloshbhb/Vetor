@@ -1,6 +1,7 @@
 import type { EditorialScene, EditorialSubtitle } from '../compositions/EditorialReview';
 import type { ComparisonSceneData, SubtitleEntry } from '../compositions/ComparisonVideo';
 import { resolveSceneTimings } from './timing';
+import { resolveCompositionId } from './resolve-composition-id.ts';
 import { bindManifestoV3StoryboardToRemotion } from './manifesto-v3-remotion';
 import { planVetorSceneMixes } from '../../scripts/visual-sequence-planner.mjs';
 import { buildReviewVideoPayload } from '../../scripts/review-video-payload.mjs';
@@ -133,11 +134,7 @@ async function renderVideo(data: VideoData, outputPath: string): Promise<string>
     console.log('[Remotion] Bundle compilado em ' + ((Date.now() - bundleStartedAt) / 1000).toFixed(1) + 's.');
   }
 
-  const compositionId = data.type === 'comparison'
-    ? 'ComparisonVideo'
-    : data.templateId === 'stickman-review'
-      ? 'StickmanReviewLandscape'
-      : data.type === 'long' ? 'LongReviewVideo' : 'ReviewVideo';
+  const compositionId = resolveCompositionId(data);
   // selectComposition avalia calculateMetadata com as props reais, então a duração do MP4
   // acompanha totalDuration (a narração) em vez do valor fixo do <Composition>.
   const selectStartedAt = Date.now();

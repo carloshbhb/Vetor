@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Audio,
   Sequence,
   interpolate,
   spring,
@@ -10,12 +11,16 @@ import {
 import {
   INVESTIGATIVE_BRAND_LABEL,
   INVESTIGATIVE_KICKER,
-  resolveInvestigativeScenes,
   type Costume,
   type InvestigativeStickmanPilotProps,
   type InvestigativeStickmanScene,
   type Mood,
 } from './investigative-stickman-scenes';
+import { buildPilotScenes, type PilotPropsInput } from './investigative-pilot-content';
+import { resolveLemoTheme } from '../theme/lemo-theme';
+import { LemoThemeContext, useLemoTheme } from '../theme/lemo-theme-context';
+import { LemoTreatmentOverlay } from '../theme/LemoTreatmentOverlay';
+import { resolveMediaSource } from '../utils/media-source';
 
 const C = {
   ink: '#101820',
@@ -172,17 +177,79 @@ const InvestigativeScene: React.FC<{ scene: InvestigativeStickmanScene; index: n
   );
 };
 
-export const InvestigativeStickmanPilot: React.FC<InvestigativeStickmanPilotProps> = ({ scenes, kicker, brandLabel }) => {
-  const resolvedScenes = resolveInvestigativeScenes({ scenes });
-  const resolvedKicker = kicker ?? INVESTIGATIVE_KICKER;
-  const resolvedBrandLabel = brandLabel ?? INVESTIGATIVE_BRAND_LABEL;
+/** Bottom-center caption bar — mirrors StickmanReviewLandscape Caption timing */
+const Caption: React.FC<{ text: string; progress: number }> = ({ text, progress }) => {
+  const theme = useLemoTheme();
+  const lift = interpolate(progress, [0, 0.12], [16, 0], { extrapolateRight: 'clamp' });
   return (
-    <AbsoluteFill style={{background:C.navy}}>
-      {resolvedScenes.map((scene,index)=>(
-        <Sequence key={scene.id} from={index*300} durationInFrames={300} premountFor={30}>
-          <InvestigativeScene scene={scene} index={index} total={resolvedScenes.length} kicker={resolvedKicker} brandLabel={resolvedBrandLabel}/>
-        </Sequence>
-      ))}
+    <div
+      style={{
+        position: 'absolute',
+        left: 250,
+        right: 250,
+        bottom: 38,
+        minHeight: 62,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: '12px 24px',
+        borderRadius: 12,
+        background: 'rgba(3,8,16,.84)',
+        border: '1px solid ' + (theme.accent ?? 'rgba(138,216,255,.25)'),
+        opacity: interpolate(progress, [0, 0.06, 0.9, 1], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
+        transform: 'translateY(' + lift + 'px)',
+      }}
+    >
+      <div style={{ color: '#F7FAFC', textAlign: 'center', fontSize: 27, lineHeight: 1.2, fontWeight: 750, textShadow: '0 2px 8px rgba(0,0,0,.6)' }}>{text}</div>
+    </div>
+  );
+};
+
+export const InvestigativeStickmanPilot: React.FC<InvestigativeStickmanPilotProps> = (props) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  // Build content from queue props (includes narration, subtitles, dynamic scenes, theme)
+  const content = buildPilotScenes(props as PilotPropsInput);
+
+  // Theme resolution (Task 3 pattern)
+  const theme = resolveLemoTheme(props.lemoStyleId);
+  const resolvedKicker = props.kicker ?? INVESTIGATIVE_KICKER;
+  const resolvedBrandLabel = props.brandLabel ?? INVESTIGATIVE_BRAND_LABEL;
+
+  return (
+    <AbsoluteFill style={{ background: theme.background ?? C.navy, color: '#F7FAFC', fontFamily: 'Arial,sans-serif' }}>
+      <LemoThemeContext.Provider value={theme}>
+        {/* Audio narration from queue */}
+        {props.audioUrl && props.audioUrl.trim() !== '' && (
+          <Audio src={resolveMediaSource(props.audioUrl)} volume={0.97} />
+        )}
+
+        {/* Scene sequences — queue timing wins, else fixed Learjet cadence */}
+        {content.map((scene, index) => {
+            const startFrame = scene.startFrame ?? index * 300;
+            const endFrame = scene.endFrame ?? startFrame + 300;
+            return (
+              <Sequence
+                key={scene.id}
+                from={startFrame}
+                durationInFrames={endFrame - startFrame}
+                premountFor={30}
+              >
+                <InvestigativeScene scene={scene} index={index} total={content.length} kicker={resolvedKicker} brandLabel={resolvedBrandLabel} />
+              </Sequence>
+            );
+          })}
+
+        {/* Captions / subtitles from queue — mirrors StickmanReviewLandscape Caption timing */}
+        {props.subtitleEntries?.length && props.subtitleEntries.map((entry: { start: number; end: number; text: string }, index: number) => {
+          const time = frame / fps;
+          if (time < entry.start || time >= entry.end) return null;
+          const progress = (time - entry.start) / Math.max(0.01, entry.end - entry.start);
+          return <Caption key={index} text={entry.text} progress={progress} />;
+        })}
+      </LemoThemeContext.Provider>
+      <LemoTreatmentOverlay treatment={theme.treatment} accent={theme.accent ?? '#8AD8FF'} />
     </AbsoluteFill>
   );
 };

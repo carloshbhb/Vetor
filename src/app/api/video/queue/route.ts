@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { productUrl, scheduledAt, bestSellers } = body;
-    const visualStyle = body.visualStyle === 'stickman' ? 'stickman' : 'standard';
+    const visualStyle = ['stickman','investigative'].includes(body.visualStyle) ? body.visualStyle : 'standard';
     const validEngines = new Set(['auto', 'remotion', 'hyperframes', 'lemo-opuscar']);
     const renderEngine = typeof body.renderEngine === 'string' && validEngines.has(body.renderEngine) ? body.renderEngine : 'auto';
     const lemoStyleId = typeof body.lemoStyleId === 'string' ? body.lemoStyleId.trim().toLowerCase() : '';
@@ -25,8 +25,8 @@ export async function POST(request: NextRequest) {
     if (body.renderEngine !== undefined && !validEngines.has(body.renderEngine)) {
       return NextResponse.json({ error: 'Motor de renderização inválido.' }, { status: 400 });
     }
-    if (visualStyle === 'stickman' && !['auto', 'remotion'].includes(renderEngine)) {
-      return NextResponse.json({ error: 'O estilo Stickman é exclusivo do Remotion.' }, { status: 400 });
+    if ((visualStyle === 'stickman' || visualStyle === 'investigative') && !['auto', 'remotion'].includes(renderEngine)) {
+      return NextResponse.json({ error: 'Os estilos Stickman e Investigativo são exclusivos do Remotion.' }, { status: 400 });
     }
 
     if (bestSellers) {
@@ -140,9 +140,9 @@ export async function PATCH(request: NextRequest) {
       if (!['pending', 'failed'].includes(video.status)) {
         return NextResponse.json({ error: 'O motor só pode ser alterado enquanto o vídeo estiver na fila ou com falha.' }, { status: 409 });
       }
-      if (Array.isArray(video.media_assets) && video.media_assets.some((item: any) => item?.type === 'visual_style' && item?.style === 'stickman') &&
+      if (Array.isArray(video.media_assets) && video.media_assets.some((item: any) => item?.type === 'visual_style' && (item?.style === 'stickman' || item?.style === 'investigative')) &&
           !['auto', 'remotion'].includes(body.renderEngine)) {
-        return NextResponse.json({ error: 'O estilo Stickman é exclusivo do Remotion.' }, { status: 400 });
+        return NextResponse.json({ error: 'Os estilos Stickman e Investigativo são exclusivos do Remotion.' }, { status: 400 });
       }
       if (video.media_assets != null && !Array.isArray(video.media_assets)) {
         return NextResponse.json({ error: 'Este vídeo tem metadados de mídia legados; não alterei os dados para evitar perda de assets.' }, { status: 409 });

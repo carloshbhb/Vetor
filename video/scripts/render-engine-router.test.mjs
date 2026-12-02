@@ -26,4 +26,10 @@ const manualEngineStillWins=resolveRenderEngine({mediaAssets:[{type:"render_engi
 assert.equal(manualEngineStillWins.engine,"remotion");
 const pillow=resolveRenderEngine({mediaAssets:[{type:"render_engine",requested:"python-pillow-v3"}],videoData:{templateId:"product-editorial",scenes:[]}});
 assert.equal(pillow.engine,"python-pillow-v3");assert.equal(pillow.mode,"manual");
+const investigativeAuto=resolveRenderEngine({mediaAssets:[{type:"visual_style",style:"investigative"}],videoData:{scenes:[]}});
+assert.equal(investigativeAuto.engine,"remotion");assert.equal(investigativeAuto.mode,"automatic");assert.match(investigativeAuto.reason,/Stickman possui composição/);
+const investigativeTemplateId=resolveRenderEngine({mediaAssets:[],videoData:{templateId:"investigative-stickman",scenes:[]}});
+assert.equal(investigativeTemplateId.engine,"remotion");assert.match(investigativeTemplateId.reason,/Stickman possui composição/);
+assert.throws(()=>resolveRenderEngine({mediaAssets:[{type:"render_engine",requested:"lemo-opuscar"},{type:"visual_style",style:"investigative"}],videoData:{scenes:[]}}),/exclusivo do Remotion/);
+assert.throws(()=>resolveRenderEngine({mediaAssets:[{type:"render_engine",requested:"lemo-opuscar"}],videoData:{templateId:"investigative-stickman",scenes:[]}}),/exclusivo do Remotion/);
 console.log("multi-render engine routing tests passed");
