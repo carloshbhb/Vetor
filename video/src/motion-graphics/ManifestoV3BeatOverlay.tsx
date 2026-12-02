@@ -1,6 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
+import { ThreeMotionGraphicsScene, type ThreeMotionVariant } from './ThreeMotionGraphicsScene';
+import { PixelFxOverlay } from './PixelFxOverlay';
 
 type Props = {
   beats?: ManifestoV3BeatFrame[];
@@ -56,6 +58,11 @@ export const ManifestoV3BeatOverlay: React.FC<Props> = ({ beats = [], accent }) 
     : 0;
   if (!beat) return null;
 
+  const render3D = beat.renderEngine === 'remotion_3d_postfx';
+  const threeVariant: ThreeMotionVariant = beat.shotTreatment === 'depth_parallax'
+    ? 'isometric'
+    : beat.shotTreatment === 'macro_zoom_callout' ? 'exploded' : 'orbit';
+  const renderPixelFx = beat.renderEngine === 'pixelfx_weather' && Boolean(beat.weatherFx);
   const text = beat.onScreenText || beat.highlightToken || beat.narration.slice(0, 56);
   const label = 'MANIFESTO V3  /  ' + beat.beatId;
   const common = {
@@ -70,6 +77,17 @@ export const ManifestoV3BeatOverlay: React.FC<Props> = ({ beats = [], accent }) 
 
   return (
     <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden' }}>
+      {render3D ? (
+        <AbsoluteFill style={{ opacity: fadeOut * 0.48 }}>
+          <ThreeMotionGraphicsScene variant={threeVariant} accentColor={accent} />
+        </AbsoluteFill>
+      ) : null}
+      {renderPixelFx ? (
+        <PixelFxOverlay
+          effectId="rain"
+          opacity={beat.weatherFx === 'storm_heavy' ? 0.68 : 0.42}
+        />
+      ) : null}
       {beat.shotTreatment === 'hero_callout' ? (
         <BeatCorner label={label + '  /  HERO'} accent={accent} text={shortText} token={beat.highlightToken} style={{ ...common, left: side, bottom: landscape ? height * 0.16 : height * 0.24 }} />
       ) : null}
