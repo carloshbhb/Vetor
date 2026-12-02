@@ -226,19 +226,23 @@ export const InvestigativeStickmanPilot: React.FC<InvestigativeStickmanPilotProp
         )}
 
         {/* Scene sequences — queue timing wins, else fixed Learjet cadence */}
-        {content.map((scene, index) => (
-          <Sequence
-            key={scene.id}
-            from={scene.startFrame ?? index * 300}
-            durationInFrames={(scene.endFrame - scene.startFrame) ?? 300}
-            premountFor={30}
-          >
-            <InvestigativeScene scene={scene} index={index} total={content.length} kicker={resolvedKicker} brandLabel={resolvedBrandLabel} />
-          </Sequence>
-        ))}
+        {content.map((scene, index) => {
+            const startFrame = scene.startFrame ?? index * 300;
+            const endFrame = scene.endFrame ?? startFrame + 300;
+            return (
+              <Sequence
+                key={scene.id}
+                from={startFrame}
+                durationInFrames={endFrame - startFrame}
+                premountFor={30}
+              >
+                <InvestigativeScene scene={scene} index={index} total={content.length} kicker={resolvedKicker} brandLabel={resolvedBrandLabel} />
+              </Sequence>
+            );
+          })}
 
         {/* Captions / subtitles from queue — mirrors StickmanReviewLandscape Caption timing */}
-        {props.subtitleEntries?.length && props.subtitleEntries.map((entry, index) => {
+        {props.subtitleEntries?.length && props.subtitleEntries.map((entry: { start: number; end: number; text: string }, index: number) => {
           const time = frame / fps;
           if (time < entry.start || time >= entry.end) return null;
           const progress = (time - entry.start) / Math.max(0.01, entry.end - entry.start);

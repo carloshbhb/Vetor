@@ -162,7 +162,10 @@ export function buildPilotScenes(props: PilotPropsInput): InvestigativeStickmanS
 
   // Closing scene (only when totalDuration*fps > lastEnd)
   const totalFrames = Math.ceil(totalDuration * fps);
-  const lastEnd = result.length > 0 ? result[result.length - 1].endFrame : 0;
+  let lastEnd = 0;
+  if (result.length > 0) {
+    lastEnd = result[result.length - 1].endFrame ?? 0;
+  }
 
   if (totalFrames > lastEnd) {
     // Closing chapter = total scenes in final result (opening + middle + closing)
@@ -219,4 +222,25 @@ export function calculateInvestigativePilotMetadata(props: PilotPropsInput): {
     width: 1080,
     height: 1920,
   };
+}
+
+/**
+ * Remotion-compatible calculateMetadata wrapper.
+ * Extracts pilot props from Remotion's options and delegates to calculateInvestigativePilotMetadata.
+ */
+export function investigativePilotCalculateMetadata(options: {
+  defaultProps: Record<string, unknown>;
+  props: Record<string, unknown>;
+  abortSignal: AbortSignal;
+  compositionId: string;
+  isRendering: boolean;
+}): {
+  durationInFrames: number;
+  fps: number;
+  width: 1080;
+  height: 1920;
+} {
+  // Merge defaultProps and props, with props taking precedence
+  const mergedProps = { ...options.defaultProps, ...options.props } as PilotPropsInput;
+  return calculateInvestigativePilotMetadata(mergedProps);
 }

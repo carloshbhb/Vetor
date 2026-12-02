@@ -5,6 +5,8 @@
  * testável com `tsx` puro (a composição em si só renderiza; ver teste irmão).
  */
 
+import type { EditorialScene } from './investigative-pilot-content';
+
 export type Costume = 'shirt' | 'detective' | 'reporter';
 export type Mood = 'curious' | 'worried' | 'focused' | 'angry' | 'confident';
 export type SceneAction = 'point' | 'inspect' | 'think' | 'present';
@@ -26,12 +28,18 @@ export type InvestigativeStickmanScene = {
 };
 
 export type InvestigativeStickmanPilotProps = {
-  /** Cenas do especial; quando ausente/vazia, usa as 6 cenas Learjet padrão. */
-  scenes?: InvestigativeStickmanScene[];
+  /** Cenas do especial (modo fixo) ou cenas editoriais (modo fila). */
+  scenes?: InvestigativeStickmanScene[] | EditorialScene[];
   /** Rótulo acima do título (padrão: ESPECIAL INVESTIGATIVO). */
   kicker?: string;
   /** Assinatura do canal no topo (padrão: VETOR / INVESTIGA). */
   brandLabel?: string;
+  /** ID do estilo Lemo para o piloto (opcional). */
+  lemoStyleId?: string;
+  /** URL de áudio da narração (opcional). */
+  audioUrl?: string;
+  /** Entradas de legenda/legendas (opcional). */
+  subtitleEntries?: { start: number; end: number; text: string }[];
 };
 
 export const INVESTIGATIVE_KICKER = 'ESPECIAL INVESTIGATIVO';
@@ -85,7 +93,16 @@ export const INVESTIGATIVE_STICKMAN_SCENES: InvestigativeStickmanScene[] = [
 export function resolveInvestigativeScenes(
   props: Pick<InvestigativeStickmanPilotProps, 'scenes'>,
 ): InvestigativeStickmanScene[] {
-  return Array.isArray(props.scenes) && props.scenes.length > 0
-    ? props.scenes
-    : [...INVESTIGATIVE_STICKMAN_SCENES];
+  const scenes = props.scenes;
+  // Only use provided scenes if they are InvestigativeStickmanScene[] (fixed mode)
+  // For EditorialScene[] (queue mode), fall back to defaults as this function
+  // is designed for the fixed Learjet scene structure.
+  if (Array.isArray(scenes) && scenes.length > 0) {
+    const first = scenes[0];
+    // Check if it's an InvestigativeStickmanScene (has 'title' and 'chapter')
+    if (first && 'title' in first && 'chapter' in first) {
+      return scenes as InvestigativeStickmanScene[];
+    }
+  }
+  return [...INVESTIGATIVE_STICKMAN_SCENES];
 }
