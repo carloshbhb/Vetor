@@ -1,0 +1,46 @@
+name: FreeLLMAPI Live Smoke Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_live_call:
+        description: "Type RUN_LIVE_SMOKE to send one short JSON request to the configured FreeLLMAPI gateway"
+        required: true
+        type: string
+        default: "NO"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freellmapi-live-smoke
+  cancel-in-progress: false
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL }}
+      FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
+      FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto' }}
+    steps:
+      - name: Require explicit live-call confirmation
+        env:
+          CONFIRM_LIVE_CALL: ${{ inputs.confirm_live_call }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM_LIVE_CALL" != "RUN_LIVE_SMOKE" ]; then
+            echo "::error::No live request was sent. Re-run and type RUN_LIVE_SMOKE to confirm."
+            exit 1
+          fi
+          : "${FREELLMAPI_BASE_URL:?FREELLMAPI_BASE_URL secret is required}"
+          : "${FREELLMAPI_API_KEY:?FREELLMAPI_API_KEY secret is required}"
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify models endpoint and one structured chat completion
+        run: node scripts/freellmapi-live-smoke.mjs
