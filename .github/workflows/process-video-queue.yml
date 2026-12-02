@@ -172,7 +172,7 @@ jobs:
           VETOR_SITE_URL: https://www.vetor.blog
           VIDEO_ID: ${{ github.event.inputs.video_id || '' }}
           RUN_MODE: ${{ github.event.inputs.run_mode || 'batch' }}
-          MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'run-manual-video-generation') || contains(github.event.head_commit.message, 'run-manual-long-video-batch-2')) }}
+          MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'run-manual-video-generation') || contains(github.event.head_commit.message, 'run-manual-long-video-batch-2'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -182,16 +182,15 @@ jobs:
 
           ready=0
           for attempt in $(seq 1 24); do
-            curl_exit=0
             code="$(curl -sS --max-time 12 -o queue-api-ready.json -w '%{http_code}' \
               -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
               -H "Authorization: Bearer $CRON_SECRET" \
-              -H "Content-Type: application/json" -d '{"action":"recent"}' || curl_exit=$?)"
-            if [ "$curl_exit" -eq 0 ] && [ "$code" = "200" ] && jq -e '.success == true' queue-api-ready.json >/dev/null; then
+              -H "Content-Type: application/json" -d '{"action":"recent"}' || true)"
+            if [ "$code" = "200" ] && jq -e '.success == true' queue-api-ready.json >/dev/null; then
               ready=1
               break
             fi
-            echo "Queue API not ready (attempt $attempt, curl=$curl_exit, HTTP=${code:-000})."
+            echo "Queue API not ready (attempt $attempt, HTTP=${code:-000})."
             sleep 10
           done
           if [ "$ready" -ne 1 ]; then
@@ -383,7 +382,7 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           VETOR_SITE_URL: https://www.vetor.blog
           VIDEO_ID: ${{ matrix.video_id }}
-          MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'run-manual-video-generation') || contains(github.event.head_commit.message, 'run-manual-long-video-batch-2')) }}
+          MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'run-manual-video-generation') || contains(github.event.head_commit.message, 'run-manual-long-video-batch-2'))) }}
           MAX_VIDEOS: "1"
           PUBLICATION_FORMAT: long
           SKIP_PENDING_CTA_RETRY: "true"
