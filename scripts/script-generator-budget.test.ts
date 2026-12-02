@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getVideoScriptGenerationBudget } from "../src/lib/script-generator";
+import { getVideoScriptGenerationBudget, isReusableCachedVideoScript } from "../src/lib/script-generator";
 import { isValidComparisonVideoScriptResponse } from "../src/lib/script-generator";
 
 const budget = getVideoScriptGenerationBudget();
@@ -12,6 +12,43 @@ assert.equal(budget.providerTimeouts.nvidia, 105_000);
 assert.ok(
   budget.deadlineMs < 240_000 && budget.deadlineMs > 120_000,
   "the bounded OpenRouter, Groq and NVIDIA fallbacks must fit inside the 240-second Vercel route limit"
+);
+
+const longCacheFixture = {
+  generationVersion: 3,
+  visualDirectionVersion: 1,
+  videoFormat: "long",
+  creativeAngle: "Decisão de compra baseada em fatos documentados.",
+  hook: "O que realmente importa antes de escolher este produto?",
+  scenes: Array.from({ length: 8 }, (_, index) => ({
+    text: Array.from({ length: 80 }, (_, word) => "contexto" + index + word).join(" "),
+    visualIntent: "Cena " + index + " com movimento de câmera e foco narrativo.",
+    visualTemplates: ["premium-product-3d", "kinetic-typography"],
+    duration: 30,
+  })),
+  callToAction: "Confira o review e as condições atuais no link da descrição.",
+};
+assert.equal(
+  isReusableCachedVideoScript(longCacheFixture, "long"),
+  true,
+  "um cache V3 longo com 8 cenas e orçamento falado válido deve ser reutilizado"
+);
+const shortCachedScript = {
+  ...longCacheFixture,
+  scenes: longCacheFixture.scenes.map((scene) => ({
+    ...scene,
+    text: Array.from({ length: 40 }, (_, word) => "curto" + word).join(" "),
+  })),
+};
+assert.equal(
+  isReusableCachedVideoScript(shortCachedScript, "long"),
+  false,
+  "um cache antigo com cenas curtas deve ser rejeitado para forçar regeneração"
+);
+assert.equal(
+  isReusableCachedVideoScript({ ...longCacheFixture, videoFormat: "short" }, "long"),
+  false,
+  "um cache de outro formato nunca deve ser reutilizado"
 );
 
 const product1 = "Samsung Galaxy A56";
