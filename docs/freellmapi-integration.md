@@ -62,3 +62,7 @@ O Vetor registra o provedor/modelo servido e aplica seus validadores editoriais 
 - Free tiers, cotas, modelos e permissões mudam. A capacidade anunciada pelo agregador não é uma cota contratada.
 - O fallback é apenas para inferência de texto/chat. Geração de imagem/vídeo não é integrada por este adaptador.
 - A adição deste adaptador não altera as workflows de renderização, Remotion, TTS, fila, quota diária, OAuth ou upload do YouTube.
+
+## Teste real pelo GitHub Actions
+
+Depois que o gateway estiver acessível por HTTPS e os dois secrets `FREELLMAPI_BASE_URL` e `FREELLMAPI_API_KEY` estiverem cadastrados no GitHub, abra **Actions → FreeLLMAPI Live Smoke Test → Run workflow** e digite exatamente `RUN_LIVE_SMOKE` no campo de confirmação. O workflow lista modelos prontos e faz uma única chamada curta com `response_format=json_object`. Ele não grava conteúdo no Supabase, não acessa a fila de vídeos e não publica nada no YouTube. O log não imprime a chave.
