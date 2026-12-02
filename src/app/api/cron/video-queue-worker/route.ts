@@ -1605,6 +1605,46 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, video: data, quotaImpact: "none" });
     }
 
+    if (action === "claim") {
+      const id = typeof body.id === "string" ? body.id.trim() : "";
+      const manualOverride = body.manualOverride === true;
+      const format: "short" | "long" = body.format === "short" ? "short" : "long";
+      if (!id) return NextResponse.json({ success: false, error: "id é obrigatório." }, { status: 400 });
+
+      // A single conditional UPDATE is the claim lock: concurrent runners can
+      // all discover the same pending row, but only one can transition it to
+      // processing. Manual retries may reclaim failed rows, never active ones.
+      const claimedAt = new Date().toISOString();
+      const { data, error } = await supabase
+        .from("video_queue")
+        .update({
+          status: "processing",
+          started_at: claimedAt,
+          error_message: null,
+          publication_mode: manualOverride ? "manual" : "automatic",
+          updated_at: claimedAt,
+        })
+        .eq("id", id)
+        .in("status", manualOverride ? ["pending", "failed"] : ["pending"])
+        .eq("publication_mode", manualOverride ? "manual" : "automatic")
+        .contains("media_assets", JSON.stringify([{ type: "publication_format", format }]))
+        .lte("scheduled_at", claimedAt)
+        .is("youtube_video_id", null)
+        .is("youtube_url", null)
+        .select("*")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        return NextResponse.json({
+          success: true,
+          claimed: false,
+          reason: "not_eligible_or_already_claimed",
+          id,
+        });
+      }
+      return NextResponse.json({ success: true, claimed: true, video: data });
+    }
+
     if (action === "next") {
       const manualOverride = body.manualOverride === true;
       const format = body.format === "short" ? "short" : "long";
@@ -1736,7 +1776,9 @@ export async function POST(request: NextRequest) {
 
     if (action === "publishSlots") {
       const dayStart = getSaoPauloDayStartIso();
-      const dayEnd = new Date(new Date(dayStart).getTime() + 24 * 60 * 60 * 1000).toISOString();
+      // Include upcoming days so two separate production campaigns cannot
+      // allocate the same tomorrow/next-week slot when today's slots are full.
+      const dayEnd = new Date(new Date(dayStart).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from("video_queue")
         .select("publish_at")
@@ -1781,7 +1823,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, videos: data || [] });
     }
 
-    return NextResponse.json({ success: false, error: "Ação inválida. Use quota, queueFromSocialList, queueFromProductCatalog, queueFromComparatives, retryRemotionTimeouts, retryQuotaFailures, next, get, update, pendingComments ou recent." }, { status: 400 });
+    return NextResponse.json({ success: false, error: "Ação inválida. Use quota, queueFromSocialList, queueFromProductCatalog, queueFromComparatives, retryRemotionTimeouts, retryQuotaFailures, claim, next, get, update, pendingComments ou recent." }, { status: 400 });
   } catch (error: unknown) {
     const message = formatVideoQueueError(error);
     console.error(`[video-queue-worker] failed: action=${action} ${message}`);
