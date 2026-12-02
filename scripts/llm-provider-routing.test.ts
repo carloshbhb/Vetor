@@ -6,6 +6,7 @@ import {
   buildOpenRouterFreeModelOrder,
   OPENROUTER_FREE_MODEL_PRIORITY,
   getGroqRequestPolicy,
+  normalizeFreeLLMApiBaseURL,
   rankOpenRouterFreeModels,
 } from "../src/lib/llm-provider";
 
@@ -148,6 +149,47 @@ assert.deepEqual(
   buildLLMProviderOrder(false, false, true),
   ["nvidia"],
   "NVIDIA remains the final available fallback"
+);
+assert.deepEqual(
+  buildLLMProviderOrder(true, true, true, true),
+  ["openrouter", "groq", "nvidia", "freellmapi"],
+  "FreeLLMAPI must be appended without changing the established direct-provider order"
+);
+assert.deepEqual(
+  buildLLMProviderOrder(false, false, false, true),
+  ["freellmapi"],
+  "FreeLLMAPI can serve as the only configured inference gateway"
+);
+
+assert.equal(
+  normalizeFreeLLMApiBaseURL("https://llm.example.com"),
+  "https://llm.example.com/v1",
+  "an origin-only gateway URL receives the OpenAI-compatible /v1 path"
+);
+assert.equal(
+  normalizeFreeLLMApiBaseURL("https://llm.example.com/proxy/v1/"),
+  "https://llm.example.com/proxy/v1",
+  "a reverse-proxy /v1 path is preserved and trailing slashes are removed"
+);
+assert.equal(
+  normalizeFreeLLMApiBaseURL("http://localhost:3001"),
+  "http://localhost:3001/v1",
+  "local development can use the default loopback gateway"
+);
+assert.throws(
+  () => normalizeFreeLLMApiBaseURL("http://llm.example.com", true),
+  /HTTPS em produção/,
+  "remote production gateways must use HTTPS"
+);
+assert.throws(
+  () => normalizeFreeLLMApiBaseURL("https://user:pass@llm.example.com"),
+  /credenciais dentro/,
+  "gateway credentials must not be embedded in the URL"
+);
+assert.throws(
+  () => normalizeFreeLLMApiBaseURL("https://llm.example.com/v1?token=secret"),
+  /query string/,
+  "unified keys must never be passed in URL query parameters"
 );
 
 const llmProviderSource = readFileSync("src/lib/llm-provider.ts", "utf8");
