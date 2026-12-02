@@ -3,7 +3,7 @@ name: Render Investigative Stickman Pilot
 on:
   push:
     branches:
-      - feat/stickman-investigative-pilot
+      - feat/investigative-queue-template
     paths:
       - "video/src/compositions/InvestigativeStickmanPilot.tsx"
       - "video/src/compositions/investigative-stickman-scenes.ts"
