@@ -1342,10 +1342,15 @@ async function processVideo(video) {
       processingStage = 'finalização do dry-run';
       const stat = fs.statSync(videoPath);
       if (stat.size < 10000) throw new Error('[DRY_RUN] MP4 final ausente ou inválido.');
+      const originalPublicationMode = process.env.DRY_RUN_ORIGINAL_PUBLICATION_MODE;
+      if (originalPublicationMode !== 'automatic' && originalPublicationMode !== 'manual') {
+        throw new Error('[DRY_RUN] publication_mode original ausente ou inválido; recusando restaurar a fila com estado incorreto.');
+      }
       await updateVideoStatus(video.id, {
         status: 'pending',
         error_message: null,
         publish_at: null,
+        publication_mode: originalPublicationMode,
       });
       console.log('[DRY_RUN_RENDER_CONFIRMED] queue_id=' + video.id +
         ' mp4=' + videoPath + ' bytes=' + stat.size +
@@ -1533,6 +1538,9 @@ async function main() {
   const videoId = process.env.VIDEO_ID;
   if (dryRun && (!manualRun || !videoId)) {
     throw new Error('[DRY_RUN] Exige MANUAL_RUN=true e VIDEO_ID explícito; lote automático é proibido.');
+  }
+  if (dryRun && !['automatic', 'manual'].includes(process.env.DRY_RUN_ORIGINAL_PUBLICATION_MODE || '')) {
+    throw new Error('[DRY_RUN] Exige publication_mode original válido para restaurar a fila sem alterar a programação.');
   }
 
   // Check auth and retry comments only for real publishing runs.
