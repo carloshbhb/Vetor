@@ -33,7 +33,11 @@ jobs:
       - name: Type-check application
         run: npx tsc --noEmit
       - name: Validate persistent gateway Docker Compose manifest
-        run: docker compose --env-file ops/freellmapi/.env.example -f ops/freellmapi/docker-compose.yml config --quiet
+        run: |
+          set -euo pipefail
+          cp ops/freellmapi/.env.example ops/freellmapi/.env
+          trap 'rm -f ops/freellmapi/.env' EXIT
+          docker compose --env-file ops/freellmapi/.env.example -f ops/freellmapi/docker-compose.yml config --quiet
       - name: Validate restricted Caddy HTTPS routes
         run: |
           docker run --rm \
