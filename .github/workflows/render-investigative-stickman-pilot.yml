@@ -99,6 +99,19 @@ jobs:
           console.log('MP4 validated:', JSON.stringify({...expected,duration}));
           NODE
 
+      - name: Debug fixture file
+        working-directory: video
+        run: |
+          set -euo pipefail
+          FIXTURE="${{ github.workspace }}/video/src/compositions/__fixtures__/investigative-queue-props.json"
+          echo "Fixture path: $FIXTURE"
+          echo "File exists: $(test -f "$FIXTURE" && echo yes || echo no)"
+          echo "File size: $(wc -c < "$FIXTURE" 2>/dev/null || echo N/A)"
+          echo "File content (first 200 chars):"
+          head -c 200 "$FIXTURE" 2>/dev/null || echo "Cannot read"
+          echo ""
+          echo "Valid JSON: $(node -e "try { JSON.parse(require('fs').readFileSync('$FIXTURE', 'utf8')); console.log('yes') } catch(e) { console.log('no: ' + e.message) }" 2>/dev/null || echo "node error")"
+
       - name: Render investigative pilot (queue mode, 15 seconds)
         working-directory: video
         env:
