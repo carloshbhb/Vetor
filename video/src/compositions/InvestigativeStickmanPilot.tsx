@@ -174,8 +174,8 @@ const InvestigativeScene: React.FC<{ scene: InvestigativeStickmanScene; index: n
 
 export const InvestigativeStickmanPilot: React.FC<InvestigativeStickmanPilotProps> = ({ scenes, kicker, brandLabel }) => {
   const resolvedScenes = resolveInvestigativeScenes({ scenes });
-  const resolvedKicker = kicker || INVESTIGATIVE_KICKER;
-  const resolvedBrandLabel = brandLabel || INVESTIGATIVE_BRAND_LABEL;
+  const resolvedKicker = kicker ?? INVESTIGATIVE_KICKER;
+  const resolvedBrandLabel = brandLabel ?? INVESTIGATIVE_BRAND_LABEL;
   return (
     <AbsoluteFill style={{background:C.navy}}>
       {resolvedScenes.map((scene,index)=>(
