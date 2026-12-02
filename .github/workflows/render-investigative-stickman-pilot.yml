@@ -105,8 +105,9 @@ jobs:
           REMOTION_GL: angle
         run: |
           set -euo pipefail
+          cp src/compositions/__fixtures__/investigative-queue-props.json ./investigative-queue-props.json
           npx remotion render src/Root.tsx InvestigativeStickmanPilot out/investigative-stickman-pilot-queue.mp4 \
-            --props=${{ github.workspace }}/video/src/compositions/__fixtures__/investigative-queue-props.json \
+            --props=./investigative-queue-props.json \
             --codec=h264 --pixel-format=yuv420p --log=error
 
       - name: Validate queue-mode MP4 with ffprobe
