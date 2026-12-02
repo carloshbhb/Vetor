@@ -148,3 +148,27 @@ export function bindManifestoV3StoryboardToRemotion<T extends TimedScene>(
     boundBeatCount,
   };
 }
+
+export type ManifestoV3MotionPreset = 'push-in' | 'pan-left' | 'pan-right' | 'tilt-left' | 'tilt-right' | 'float';
+
+/** Resolve the human-readable V3 camera direction into a deterministic scene motion. */
+export function motionPresetForManifestoV3Beat(beat: Pick<ManifestoV3BeatFrame, 'cameraMotion' | 'shotTreatment'>): ManifestoV3MotionPreset {
+  const intent = String(beat.cameraMotion || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  if (/tilt.*left|inclina.*esquerda|anti.?horario/.test(intent)) return 'tilt-left';
+  if (/tilt.*right|inclina.*direita|horario/.test(intent)) return 'tilt-right';
+  if (/pan.*left|panoramica.*esquerda|move.*esquerda/.test(intent)) return 'pan-left';
+  if (/pan.*right|panoramica.*direita|move.*direita/.test(intent)) return 'pan-right';
+  if (/macro|zoom|push.?in|aproxima|close.?up|avanca/.test(intent)) return 'push-in';
+  if (/drift|float|orbita|orbit|flutua|parallax/.test(intent)) return 'float';
+
+  const byTreatment: Record<string, ManifestoV3MotionPreset> = {
+    hero_callout: 'push-in',
+    split_comparison: 'pan-left',
+    process_flow: 'pan-right',
+    macro_zoom_callout: 'push-in',
+    kinetic_typography: 'push-in',
+    depth_parallax: 'float',
+    contextual_broll: 'pan-right',
+  };
+  return byTreatment[beat.shotTreatment] || 'push-in';
+}
