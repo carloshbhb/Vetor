@@ -13,7 +13,7 @@ Sem as duas variáveis obrigatórias do FreeLLMAPI, o Vetor mantém exatamente a
 
 Execute o FreeLLMAPI em um host persistente separado do Next.js/Vercel Functions. O serviço mantém o SQLite e as chaves dos provedores; não o hospede dentro de uma função serverless nem exponha o painel administrativo à internet.
 
-Configure no painel do FreeLLMAPI: pelo menos um provedor com chave válida; modelos de chat habilitados e saudáveis; uma cadeia fallback ativa com modelos compatíveis com Chat Completions e saída JSON (response_format); e a chave unificada de inferência exibida no painel.
+Configure no painel do FreeLLMAPI: pelo menos um provedor com chave válida; modelos de chat habilitados e saudáveis; uma cadeia fallback ativa, curta e ordenada, composta por modelos testados para Chat Completions e saída JSON (response_format); e a chave unificada de inferência exibida no painel. Como o Vetor envia response_format=json_object em vários fluxos, não habilite na cadeia modelos que só aceitam texto livre.
 
 O FreeLLMAPI deve ser acessível pelo Vetor através de HTTPS. Para uma rede privada, use um túnel/reverse proxy com TLS e restrição de origem. Não coloque a chave na URL. Para que o fallback acrescente capacidade de verdade, prefira cadastrar no FreeLLMAPI provedores/contas independentes dos que já estão diretamente configurados no Vetor; reutilizar a mesma conta e a mesma cota pode apenas repetir a falha anterior.
 
@@ -24,12 +24,12 @@ Configure juntas:
 ```env
 FREELLMAPI_BASE_URL=https://seu-gateway.example.com/v1
 FREELLMAPI_API_KEY=freellmapi-CHAVE_UNIFICADA
-FREELLMAPI_MODEL=auto:smart
+FREELLMAPI_MODEL=auto
 ```
 
 - FREELLMAPI_BASE_URL: origem do gateway ou base terminada em /v1; o código normaliza o sufixo.
 - FREELLMAPI_API_KEY: chave unificada FreeLLMAPI, não uma chave de provedor.
-- FREELLMAPI_MODEL: opcional; padrão auto:smart. Também pode ser auto ou um perfil nomeado como auto:coding.
+- FREELLMAPI_MODEL: opcional; padrão auto, que respeita a cadeia ativa configurada no painel. Também pode ser um perfil nomeado, como auto:vetor. Evite auto:smart no fluxo editorial: ele ranqueia todos os modelos habilitados e ignora a ordem da cadeia ativa.
 
 Em produção, URL remota com HTTP sem TLS é recusada. HTTP é permitido apenas para loopback em desenvolvimento.
 
@@ -50,7 +50,7 @@ curl -fsS "$FREELLMAPI_BASE_URL/models?execution_status=ready" \
   -H "Authorization: Bearer $FREELLMAPI_API_KEY"
 ```
 
-Confirme que a resposta contém pelo menos um modelo pronto. Faça então uma chamada curta a /chat/completions com model: auto:smart e uma mensagem simples, verificando que o servidor retorna choices[0].message.content.
+Confirme que a resposta contém pelo menos um modelo pronto. Faça então uma chamada curta a /chat/completions com model: auto e uma mensagem simples, verificando que o servidor retorna choices[0].message.content.
 
 O Vetor registra o provedor/modelo servido e aplica seus validadores editoriais já existentes. Respostas vazias, erros HTTP, timeouts ou saídas reprovadas pelo validador seguem para o próximo provedor disponível (não há bypass dos validadores).
 
