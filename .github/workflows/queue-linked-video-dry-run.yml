@@ -1,0 +1,141 @@
+name: Queue-linked Video Dry Run (no YouTube)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "UUID de um único vídeo pendente na fila"
+        required: true
+        type: string
+      format:
+        description: "Formato do item"
+        required: true
+        type: choice
+        options:
+          - long
+          - short
+        default: long
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vetor-queue-linked-dry-run
+  cancel-in-progress: false
+
+jobs:
+  render-one:
+    name: Render and QA one queued item without publishing
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Validate requested item ID
+        env:
+          VIDEO_ID: ${{ inputs.video_id }}
+        run: |
+          set -euo pipefail
+          [[ "$VIDEO_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || {
+            echo "::error::VIDEO_ID must be a UUID."
+            exit 1
+          }
+
+      - name: Checkout Production source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            video/package-lock.json
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg and Edge TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts aiohttp
+
+      - name: Install application and Remotion dependencies
+        run: |
+          npm ci
+          cd video
+          npm ci
+
+      - name: Wait for exact Production commit and verify queue item
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VETOR_SITE_URL: https://www.vetor.blog
+          EXPECTED_COMMIT: ${{ github.sha }}
+          VIDEO_ID: ${{ inputs.video_id }}
+        run: |
+          set -euo pipefail
+          : "${CRON_SECRET:?CRON_SECRET secret is required}"
+          ready=0
+          for attempt in $(seq 1 30); do
+            code="$(curl -sS --max-time 12 -o deployment.json -w '%{http_code}' \
+              -X POST "$VETOR_SITE_URL/api/cron/production-generation-test-v2/" \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              -H "Content-Type: application/json" \
+              -d '{"action":"deploymentInfo"}' || true)"
+            if [ "$code" = "200" ] && jq -e --arg sha "$EXPECTED_COMMIT" '.success == true and .deploymentCommit == $sha' deployment.json >/dev/null; then
+              ready=1
+              break
+            fi
+            echo "Waiting for Production commit $EXPECTED_COMMIT (attempt $attempt; HTTP ${code:-000})."
+            sleep 10
+          done
+          [ "$ready" = "1" ] || { cat deployment.json 2>/dev/null || true; echo "::error::Production does not serve this exact main commit."; exit 1; }
+
+          code="$(curl -sS --max-time 20 -o queue-item.json -w '%{http_code}' \
+            -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -nc --arg id "$VIDEO_ID" '{action:"get",id:$id}')")"
+          [ "$code" = "200" ] || { cat queue-item.json; echo "::error::Could not read queue item."; exit 1; }
+          jq -e --arg id "$VIDEO_ID" '.success == true and .video.id == $id and .video.status == "pending"' queue-item.json >/dev/null || {
+            jq . queue-item.json
+            echo "::error::Item must exist and be pending; no queue mutation was made."
+            exit 1
+          }
+          echo "Confirmed one pending queue item. No publication action has been called."
+
+      - name: Render and QA the selected queue item (strict dry-run)
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VETOR_SITE_URL: https://www.vetor.blog
+          VIDEO_ID: ${{ inputs.video_id }}
+          PUBLICATION_FORMAT: ${{ inputs.format }}
+          MANUAL_RUN: "true"
+          DRY_RUN: "true"
+          MAX_VIDEOS: "1"
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          set -euo pipefail
+          node video/scripts/process-video.mjs 2>&1 | tee queue-linked-dry-run.log
+          grep -F "[DRY_RUN_RENDER_CONFIRMED] queue_id=$VIDEO_ID" queue-linked-dry-run.log
+          if grep -Eq '\\[UPLOAD_CONFIRMED_THIS_RUN\\]|youtube\\.com/watch|youtu\\.be/' queue-linked-dry-run.log; then
+            echo "::error::Dry-run log contains a YouTube upload marker or URL."
+            exit 1
+          fi
+
+      - name: Preserve MP4, storyboard and QA logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: queue-linked-dry-run-${{ inputs.video_id }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            video/out/video-${{ inputs.video_id }}.mp4
+            video/out/video-${{ inputs.video_id }}-storyboard-v3.json
+            video/out/video-${{ inputs.video_id }}-contact-sheet.jpg
+            queue-linked-dry-run.log
+            queue-item.json
+            deployment.json
