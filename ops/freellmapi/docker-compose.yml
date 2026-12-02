@@ -1,6 +1,6 @@
 services:
   freellmapi:
-    image: ghcr.io/tashfeenahmed/freellmapi:latest
+    image: ghcr.io/tashfeenahmed/freellmapi:v0.16.55
     env_file:
       - .env
     environment:
