@@ -126,6 +126,7 @@ jobs:
           node --check video/scripts/render-engine-router.mjs
           node --check video/scripts/visual-template-registry.mjs
           node --check video/scripts/visual-sequence-planner.mjs
+          node --check video/scripts/review-video-payload.mjs
           node --check video/scripts/product-model-verification.mjs
           node --check video/scripts/render-artifact-qa.mjs
           node --check video/scripts/visual-artifact-qa.mjs
@@ -136,6 +137,7 @@ jobs:
           node --check video/scripts/render-ten-style-pilot.mjs
           node video/scripts/render-engine-router.test.mjs
           node video/scripts/lemo-style-catalog.test.mjs
+          node video/scripts/review-video-payload.test.mjs
           node video/scripts/visual-template-registry.test.mjs
           node video/scripts/shotcraft-recipe-registry.test.mjs
           node video/scripts/visual-sequence-planner.test.mjs

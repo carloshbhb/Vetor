@@ -86,6 +86,7 @@ jobs:
           node video/scripts/stickman-template.test.mjs
           node video/scripts/render-engine-router.test.mjs
           node video/scripts/lemo-style-catalog.test.mjs
+          node video/scripts/review-video-payload.test.mjs
           node --check video/scripts/process-video.mjs
           node --check video/scripts/reserve-publish-slots.mjs
           node --import tsx video/scripts/visual-storyboard.test.mjs

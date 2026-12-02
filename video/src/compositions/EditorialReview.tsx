@@ -71,6 +71,8 @@ export type EditorialReviewProps = {
   /** Optional background music (low volume under the narration). */
   musicUrl?: string;
   visualTemplateId?: string;
+  /** Estilo Lemo resolvido pelo worker; propaga até as composições para tratamento visual. */
+  lemoStyleId?: string;
   openingCreativeDirection?: SceneCreativeDirection;
   closingCreativeDirection?: SceneCreativeDirection;
   openingManifestBeats?: ManifestoV3BeatFrame[];
