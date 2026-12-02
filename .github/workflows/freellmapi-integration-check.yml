@@ -29,3 +29,12 @@ jobs:
         run: npx tsx scripts/llm-provider-routing.test.ts
       - name: Type-check application
         run: npx tsc --noEmit
+      - name: Validate persistent gateway Docker Compose manifest
+        run: docker compose --env-file ops/freellmapi/.env.example -f ops/freellmapi/docker-compose.yml config --quiet
+      - name: Validate restricted Caddy HTTPS routes
+        run: |
+          docker run --rm \
+            -v "$PWD/ops/freellmapi/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -e FREELLMAPI_DOMAIN=llm.example.com \
+            -e ACME_EMAIL=ops@example.com \
+            caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
