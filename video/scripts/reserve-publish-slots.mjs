@@ -1,6 +1,6 @@
 import { computePublishSlot } from './publish-slot.mjs';
 
-const SITE_URL = (process.env.VETOR_SITE_URL || 'https://www.vetor.blog').replace(/\\/$/, '');
+const SITE_URL = (process.env.VETOR_SITE_URL || 'https://www.vetor.blog').replace(/\/$/, '');
 const CRON_SECRET = process.env.CRON_SECRET;
 
 async function queueApi(action, payload = {}) {
