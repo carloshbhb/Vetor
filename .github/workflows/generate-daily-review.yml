@@ -37,6 +37,9 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL }}
+      FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
+      FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto:smart' }}
       ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
       ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
       ML_TRACKING_ID: carloshbhb
@@ -63,8 +66,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${OPENROUTER_API_KEY:-}${GROQ_API_KEY:-}${NVIDIA_API_KEY:-}" ]; then
-            echo "::error::Configure at least one LLM secret: OPENROUTER_API_KEY, GROQ_API_KEY or NVIDIA_API_KEY."
+          if [ -z "${OPENROUTER_API_KEY:-}${GROQ_API_KEY:-}${NVIDIA_API_KEY:-}${FREELLMAPI_API_KEY:-}" ]; then
+            echo "::error::Configure at least one LLM provider secret."
+            exit 1
+          fi
+          if { [ -n "${FREELLMAPI_API_KEY:-}" ] && [ -z "${FREELLMAPI_BASE_URL:-}" ]; } || { [ -n "${FREELLMAPI_BASE_URL:-}" ] && [ -z "${FREELLMAPI_API_KEY:-}" ]; }; then
+            echo "::error::FREELLMAPI_API_KEY and FREELLMAPI_BASE_URL must be configured together."
             exit 1
           fi
           : "${NEXT_PUBLIC_SUPABASE_ANON_KEY:?NEXT_PUBLIC_SUPABASE_ANON_KEY secret is required}"
