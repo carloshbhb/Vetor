@@ -214,7 +214,7 @@ async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
       id: "chatcmpl-freellmapi-contract",
       object: "chat.completion",
       created: 1_700_000_000,
-      model: "auto:smart",
+      model: "auto",
       choices: [{
         index: 0,
         message: { role: "assistant", content: '{"gateway":"ok"}' },
@@ -249,7 +249,7 @@ async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
     process.env.NODE_ENV = "test";
     process.env.FREELLMAPI_BASE_URL = `http://127.0.0.1:${address.port}`;
     process.env.FREELLMAPI_API_KEY = "freellmapi-test-unified-key";
-    process.env.FREELLMAPI_MODEL = "auto:smart";
+    process.env.FREELLMAPI_MODEL = "auto";
 
     const output = await chatCompletion({
       systemPrompt: "Return a JSON object.",
@@ -263,7 +263,7 @@ async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
     assert.equal(output, '{"gateway":"ok"}', "the gateway completion must be returned to the caller");
     assert.equal(observedPath, "/v1/chat/completions", "the OpenAI SDK must call the normalized /v1 route");
     assert.equal(observedAuthorization, "Bearer freellmapi-test-unified-key", "the unified key must be sent as a bearer token");
-    assert.equal(observedBody?.model, "auto:smart", "the configured automatic routing profile must be sent");
+    assert.equal(observedBody?.model, "auto", "the configured automatic routing profile must be sent");
     assert.deepEqual(observedBody?.response_format, { type: "json_object" }, "JSON response mode must survive the gateway adapter");
   } finally {
     for (const key of envKeys) {
