@@ -39,7 +39,7 @@ type PilotSceneData = {
   title: string;
   subtitle: string;
   chapter: string;
-  camera: 'static' | 'push-in' | 'track';
+  camera: 'static' | 'push-in' | 'track' | 'orbit' | 'crane' | 'whip-pan';
   showPhone?: boolean;
   initialX: number;
 };
@@ -114,7 +114,7 @@ export const CharacterEnginePilot: React.FC<CharacterEnginePilotProps> = ({
         title: '03 / A CORRIDA',
         subtitle: 'A pressa vira corrida. Um obstáculo aparece e o personagem salta antes de retomar o caminho.',
         chapter: 'AÇÃO',
-        camera: 'track',
+        camera: 'whip-pan',
         initialX: 260,
       },
       {
@@ -124,7 +124,7 @@ export const CharacterEnginePilot: React.FC<CharacterEnginePilotProps> = ({
         title: '04 / INTERAÇÃO',
         subtitle: 'No laboratório, ele alcança um controle, aciona o mecanismo e aponta para explicar o que mudou.',
         chapter: 'INTERAÇÃO',
-        camera: 'push-in',
+        camera: 'orbit',
         initialX: 240,
       },
       {
@@ -134,7 +134,7 @@ export const CharacterEnginePilot: React.FC<CharacterEnginePilotProps> = ({
         title: '05 / DECISÃO',
         subtitle: 'A tecnologia continua disponível. A diferença está em quem decide quando usá-la.',
         chapter: 'CONCLUSÃO',
-        camera: 'push-in',
+        camera: 'crane',
         initialX: 270,
       },
     ];

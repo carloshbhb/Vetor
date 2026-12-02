@@ -31,3 +31,14 @@ The two prompt collections must be checked file-by-file for licensing and adapte
 - **ClaudeAnimationBase concepts** — independently implemented as frame-driven SVG stroke animation in `HandDrawnMotionLayer.tsx`; no upstream code/assets are copied. Upstream: https://github.com/JohnHeibel/ClaudeAnimationBase (MIT).
 - **Librosa** — optional isolated Python analysis worker pinned in `audio-analysis/requirements.txt`; ISC. It emits advisory beat/energy metadata only; Edge TTS word-boundary timing remains authoritative. Upstream: https://github.com/librosa/librosa.
 - **Opus prompt references** — adapted into original Vetor-authored recipes; no upstream prompt text or demo assets redistributed.
+
+
+## Stickman short visual engine
+
+- **figures** — MIT: https://github.com/cherifya/figures. Its deterministic SVG skeleton, pose transitions, two-bone IK, planted-foot locomotion, facial expression system, seeded secondary motion and vector props are vendored in `video/src/stickman-short/vendor/figures-engine.js`, with the full upstream license at `video/src/stickman-short/vendor/LICENSE.figures`.
+- The upstream project credits portions of its pose library, props and effects to **stix** by Bassime Ledath, also MIT: https://github.com/bassimeledath/stix. That attribution is retained in source and licensing notes.
+- **Ossature** — MIT: https://github.com/VicenteBarrientos/ossature. The 54-joint hierarchy is vendored with its original license under `video/src/stickman-short/vendor/ossature/`; Vetor adapts the renderer and character geometry.
+- **@react-three/drei** — MIT: https://github.com/pmndrs/drei. Version 10.7.9 is pinned; the only added helper in the product stage is fixed-parameter ContactShadows, with no remote HDRI/environment download.
+- **@remotion/media** — Remotion package pinned to 4.0.534; used for frame-indexed audio track composition.
+- **MoMask adapter** — only an offline JSON clip adapter is bundled. No model weights or motion-capture data are bundled. Any future clip must pass separate code/weights/assets license validation before use.
+- No CMU motion-capture data, non-MIT animation clips, paid artwork, OpenArt assets or remote character assets are bundled.

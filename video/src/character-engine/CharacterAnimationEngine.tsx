@@ -1,7 +1,7 @@
 import React from 'react';
+import { sampleLocomotionPose, sampleCinematicCamera, solveTwoBoneIK } from './cinematic-motion';
 import {
   AbsoluteFill,
-  interpolate,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
@@ -30,6 +30,10 @@ export type RigPose = {
   lift: number;
   mouth: number;
   eyeX: number;
+  leftFootOffset: number;
+  rightFootOffset: number;
+  leftFootPlant: number;
+  rightFootPlant: number;
 };
 
 export type CharacterActionSegment = {
@@ -68,7 +72,7 @@ const NEUTRAL: RigPose = {
   rightArm: -34, rightElbow: -12,
   leftLeg: -7, leftKnee: 3,
   rightLeg: 7, rightKnee: -3,
-  lift: 0, mouth: 0, eyeX: 0,
+  lift: 0, mouth: 0, eyeX: 0, leftFootOffset: 0, rightFootOffset: 0, leftFootPlant: 0, rightFootPlant: 0,
 };
 
 const SITTING: RigPose = {
@@ -94,6 +98,10 @@ function mixPose(a: RigPose, b: RigPose, amount: number): RigPose {
     lift: lerp(a.lift, b.lift, t),
     mouth: lerp(a.mouth, b.mouth, t),
     eyeX: lerp(a.eyeX, b.eyeX, t),
+    leftFootOffset: lerp(a.leftFootOffset, b.leftFootOffset, t),
+    rightFootOffset: lerp(a.rightFootOffset, b.rightFootOffset, t),
+    leftFootPlant: lerp(a.leftFootPlant, b.leftFootPlant, t),
+    rightFootPlant: lerp(a.rightFootPlant, b.rightFootPlant, t),
   };
 }
 
@@ -102,6 +110,7 @@ export function sampleCharacterMotion(
   progress: number,
   localFrame: number,
   fps = 30,
+  travelDistance = localFrame * 2,
 ): RigPose {
   const t = clamp01(progress);
   const eased = smooth(t);
@@ -121,44 +130,53 @@ export function sampleCharacterMotion(
     case 'turn-head':
       return { ...NEUTRAL, head: -24 * eased, eyeX: 8, leftArm: 26, rightArm: -25 };
     case 'walk': {
-      const swing = walkWave * 31;
+      const gait = sampleLocomotionPose('walk', travelDistance);
       return {
         ...NEUTRAL,
-        torso: Math.sin(localFrame * 0.095) * 2.5,
-        leftArm: 34 + swing,
-        rightArm: -34 - swing,
-        leftElbow: 12 + Math.max(0, swing) * 0.28,
-        rightElbow: -12 + Math.max(0, -swing) * 0.28,
-        leftLeg: -swing,
-        rightLeg: swing,
-        leftKnee: Math.max(0, swing) * 0.72,
-        rightKnee: Math.max(0, -swing) * 0.72,
-        lift: Math.abs(walkWave) * 4.5,
+        torso: gait.torso,
+        leftArm: gait.leftArm,
+        rightArm: gait.rightArm,
+        leftElbow: gait.leftElbow,
+        rightElbow: gait.rightElbow,
+        leftLeg: gait.leftLeg,
+        rightLeg: gait.rightLeg,
+        leftKnee: gait.leftKnee,
+        rightKnee: gait.rightKnee,
+        lift: gait.lift,
+        leftFootOffset: gait.leftFootOffset,
+        rightFootOffset: gait.rightFootOffset,
+        leftFootPlant: gait.leftFootPlant,
+        rightFootPlant: gait.rightFootPlant,
       };
     }
     case 'run': {
-      const swing = runWave * 49;
+      const gait = sampleLocomotionPose('run', travelDistance);
       return {
         ...NEUTRAL,
-        torso: -8 + Math.sin(localFrame * 0.16) * 3,
-        leftArm: 45 + swing,
-        rightArm: -45 - swing,
-        leftElbow: 30 + Math.max(0, swing) * 0.34,
-        rightElbow: -30 - Math.max(0, -swing) * 0.34,
-        leftLeg: -swing * 0.92,
-        rightLeg: swing * 0.92,
-        leftKnee: Math.max(0, swing) * 1.1,
-        rightKnee: Math.max(0, -swing) * 1.1,
-        lift: Math.abs(runWave) * 10,
+        torso: gait.torso,
+        leftArm: gait.leftArm,
+        rightArm: gait.rightArm,
+        leftElbow: gait.leftElbow,
+        rightElbow: gait.rightElbow,
+        leftLeg: gait.leftLeg,
+        rightLeg: gait.rightLeg,
+        leftKnee: gait.leftKnee,
+        rightKnee: gait.rightKnee,
+        lift: gait.lift,
+        leftFootOffset: gait.leftFootOffset,
+        rightFootOffset: gait.rightFootOffset,
+        leftFootPlant: gait.leftFootPlant,
+        rightFootPlant: gait.rightFootPlant,
       };
     }
     case 'reach': {
       const reach = Math.sin(eased * Math.PI);
+      const arm = solveTwoBoneIK({ x: 0, y: 0 }, { x: 28 + 34 * reach, y: 72 - 12 * reach }, 48, 43, -1);
       return {
         ...NEUTRAL,
         torso: -4 * reach,
-        rightArm: lerp(-34, -91, reach),
-        rightElbow: lerp(-12, 25, reach),
+        rightArm: arm.hip - 90,
+        rightElbow: arm.knee,
         head: -5 * reach,
         eyeX: 7 * reach,
       };
@@ -344,8 +362,10 @@ export function sampleCharacterTimeline(
   const length = Math.max(1, active.endFrame - active.startFrame);
   const localFrame = currentFrame - active.startFrame;
   const progress = clamp01(localFrame / length);
-  const pose = sampleCharacterMotion(active.action, progress, localFrame, fps);
-  const x = lerp(active.fromX ?? initialX, active.toX ?? active.fromX ?? initialX, smooth(progress));
+  const startX = active.fromX ?? initialX;
+  const x = lerp(startX, active.toX ?? startX, smooth(progress));
+  const traveled = Math.abs(x - startX);
+  const pose = sampleCharacterMotion(active.action, progress, localFrame, fps, traveled);
   const y = lerp(active.fromY ?? 0, active.toY ?? active.fromY ?? 0, smooth(progress));
   const state: CharacterActionState = {
     action: active.action,
@@ -385,6 +405,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const ink = '#101827';
   const blink = state.frame % 173 < 4;
   const transform = 'translateY(' + (-pose.lift * scale) + 'px) scaleX(' + state.facing + ')';
+  const leftAnkleX = Math.max(-36, Math.min(36, pose.leftFootOffset));
+  const rightAnkleX = Math.max(-36, Math.min(36, pose.rightFootOffset));
+  const leftAnkleY = Math.sqrt(58 * 58 - leftAnkleX * leftAnkleX);
+  const rightAnkleY = Math.sqrt(58 * 58 - rightAnkleX * rightAnkleX);
   return (
     <div style={{
       position: absolute ? 'absolute' : 'relative',
@@ -403,15 +427,15 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           <g transform={'translate(106 218) rotate(' + pose.leftLeg + ')'}>
             <path d="M0 0 L0 63" />
             <g transform={'translate(0 63) rotate(' + pose.leftKnee + ')'}>
-              <path d="M0 0 L0 58" />
-              <path d="M0 57 L-18 65" strokeWidth="12" />
+              <path d={'M0 0 L' + leftAnkleX + ' ' + leftAnkleY} />
+              <path d={'M' + leftAnkleX + ' ' + leftAnkleY + ' L' + (leftAnkleX - 18) + ' ' + (leftAnkleY + 8)} strokeWidth="12" />
             </g>
           </g>
           <g transform={'translate(124 218) rotate(' + pose.rightLeg + ')'}>
             <path d="M0 0 L0 63" />
             <g transform={'translate(0 63) rotate(' + pose.rightKnee + ')'}>
-              <path d="M0 0 L0 58" />
-              <path d="M0 57 L18 65" strokeWidth="12" />
+              <path d={'M0 0 L' + rightAnkleX + ' ' + rightAnkleY} />
+              <path d={'M' + rightAnkleX + ' ' + rightAnkleY + ' L' + (rightAnkleX + 18) + ' ' + (rightAnkleY + 8)} strokeWidth="12" />
             </g>
           </g>
         </g>
@@ -586,7 +610,7 @@ type SceneStageProps = {
   subtitle: string;
   chapter: string;
   initialX?: number;
-  camera?: 'static' | 'push-in' | 'track';
+  camera?: 'static' | 'push-in' | 'track' | 'orbit' | 'crane' | 'whip-pan';
   showPhone?: boolean;
 };
 
@@ -596,18 +620,19 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const cameraScale = camera === 'push-in'
-    ? interpolate(frame, [0, fps * 15], [1, 1.08], { extrapolateRight: 'clamp' })
-    : 1;
-  const cameraX = camera === 'track'
-    ? interpolate(frame, [0, fps * 15], [28, -38], { extrapolateRight: 'clamp' })
-    : 0;
+  const sceneDurationFrames = Math.max(1, ...actions.map((item) => item.endFrame));
+  const cameraShot = camera === 'push-in' ? 'dolly-in' : camera === 'track' ? 'tracking' : camera === 'static' ? 'locked' : camera || 'locked';
+  const cameraFrame = sampleCinematicCamera(cameraShot, frame / Math.max(1, sceneDurationFrames - 1));
+  const cameraScale = cameraFrame.scale;
+  const cameraX = cameraFrame.x;
+  const cameraY = cameraFrame.y;
+  const cameraRotate = cameraFrame.rotate;
+  const cameraBlur = cameraFrame.blur;
   const isOffice = environment === 'office';
   const isCorridor = environment === 'corridor';
   const isStreet = environment === 'street';
   const isLab = environment === 'lab';
   const doorOpeningFrame = actions.find((item) => item.action === 'open-door')?.startFrame;
-  const sceneDurationFrames = Math.max(1, ...actions.map((item) => item.endFrame));
   const background = isStreet
     ? 'linear-gradient(180deg,#203D61 0%,#52799B 65%,#26384B 100%)'
     : isLab
@@ -622,7 +647,8 @@ export const CharacterSceneStage: React.FC<SceneStageProps> = ({
     <AbsoluteFill style={{ overflow: 'hidden', background: '#080D17', color: '#F7FAFF', fontFamily: 'Inter,DM Sans,Arial,sans-serif' }}>
       <div style={{
         position: 'absolute', inset: -70, overflow: 'hidden',
-        background, transform: 'translateX(' + cameraX + 'px) scale(' + cameraScale + ')',
+        background, transform: 'translate(' + cameraX + 'px,' + cameraY + 'px) scale(' + cameraScale + ') rotate(' + cameraRotate + 'deg)',
+        filter: cameraBlur > 0 ? 'blur(' + cameraBlur + 'px)' : undefined,
         transformOrigin: 'center center',
       }}>
         {environment === 'office' ? <Window /> : null}
