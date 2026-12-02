@@ -29,7 +29,8 @@
       "fix/landscape-safe-zone-global-clip": false,
       "feat/remotion-consumes-manifesto-v3": false,
       "feat/stickman-v2-selective-integration": false,
-      "fix/vercel-onnx-runtime-install-guard": false
+      "fix/vercel-onnx-runtime-install-guard": false,
+      "chore/npm11-explicit-install-script-policy": false
     }
   },
   "installCommand": "npm install --onnxruntime-node-install=skip --onnxruntime-node-install-cuda=skip"

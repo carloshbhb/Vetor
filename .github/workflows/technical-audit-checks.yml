@@ -50,6 +50,9 @@ jobs:
           test "$(npm config get onnxruntime-node-install)" = "skip"
           test "$(npm config get onnxruntime-node-install-cuda)" = "skip"
 
+      - name: Validate explicit npm 11 install-script policy
+        run: node scripts/validate-npm-install-script-policy.mjs
+
       - name: Install dependencies using the project npm config
         run: npm ci
 
