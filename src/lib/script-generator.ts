@@ -196,6 +196,33 @@ export function isLongSpokenWordBudgetValid(script: {
   return words >= 640 && words <= 1120;
 }
 
+export function isReusableCachedVideoScript(
+  script: unknown,
+  videoFormat: "long" | "short"
+): boolean {
+  if (!script || typeof script !== "object") return false;
+  const candidate = script as Record<string, any>;
+  if (
+    candidate.generationVersion !== 3 ||
+    candidate.visualDirectionVersion !== 1 ||
+    candidate.videoFormat !== videoFormat ||
+    typeof candidate.creativeAngle !== "string" ||
+    !candidate.creativeAngle.trim() ||
+    !Array.isArray(candidate.scenes) ||
+    candidate.scenes.length < (videoFormat === "long" ? 8 : 6) ||
+    candidate.scenes.some((scene: any) =>
+      !scene || typeof scene.visualIntent !== "string" || !scene.visualIntent.trim() ||
+      !Array.isArray(scene.visualTemplates) || scene.visualTemplates.length < 2 || scene.visualTemplates.length > 3
+    )
+  ) return false;
+
+  // Cached V3 scripts are reusable only when their spoken copy still satisfies
+  // the current format budget. Old short/partial scripts must be regenerated.
+  return videoFormat === "long"
+    ? isLongSpokenWordBudgetValid(candidate)
+    : isShortSpokenWordBudgetValid(candidate);
+}
+
 export function buildScriptPrompt(product: ProductInfo): string {
   const isLong = product.videoFormat === "long";
   const specs = product.specifications && Object.keys(product.specifications).length

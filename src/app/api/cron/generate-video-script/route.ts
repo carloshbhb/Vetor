@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyCronAuth } from "@/lib/cron-auth";
 import { getVideoById, updateVideoStatus } from "@/lib/video-orchestrator";
-import { generateComparisonVideoScript, generateVideoScript, toSpokenProductName } from "@/lib/script-generator";
+import { generateComparisonVideoScript, generateVideoScript, isReusableCachedVideoScript, toSpokenProductName } from "@/lib/script-generator";
 import { getSupabaseServiceKeyClient } from "@/lib/supabase";
 import { getProductWithPictures } from "@/lib/mercadolivre-api";
 import { dedupeMercadoLivreImages, extractMercadoLivreItemId, findBestMercadoLivreItemMatch, scoreProductTitleMatch } from "@/lib/video-media-matching";
@@ -47,19 +47,7 @@ export async function POST(request: NextRequest) {
     if (typeof video.script_text === "string" && video.script_text.trim()) {
       try {
         const existing = JSON.parse(video.script_text);
-        if (
-          existing.generationVersion === 3 &&
-          existing.visualDirectionVersion === 1 &&
-          existing.videoFormat === videoFormat &&
-          typeof existing.creativeAngle === "string" &&
-          existing.creativeAngle.trim() &&
-          Array.isArray(existing.scenes) &&
-          existing.scenes.length >= 6 &&
-          existing.scenes.every((scene: any) =>
-            typeof scene.visualIntent === "string" && scene.visualIntent.trim() &&
-            Array.isArray(scene.visualTemplates) && scene.visualTemplates.length >= 2 && scene.visualTemplates.length <= 3
-          )
-        ) {
+        if (isReusableCachedVideoScript(existing, videoFormat)) {
           cachedScript = existing;
         }
       } catch {
