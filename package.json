@@ -72,7 +72,6 @@
     "onnxruntime-node@1.21.0": false,
     "onnxruntime-node@1.30.0": false,
     "sharp@0.34.5": false,
-    "sharp@0.35.4": false,
     "agentdb@3.0.0-alpha.20": false,
     "better-sqlite3@11.10.0": false,
     "better-sqlite3@13.0.3": false,
