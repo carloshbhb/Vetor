@@ -223,8 +223,6 @@ const OpeningScene: React.FC<{
 }> = ({ category, hook, imageUrl }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const activeManifestBeat = scene.manifestBeats?.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
-  const effectiveMotion = activeManifestBeat ? motionPresetForManifestoV3Beat(activeManifestBeat) : visual.motion;
   const punch = spring({ frame, fps, durationInFrames: 18, config: { damping: 12, stiffness: 180, mass: 0.7 } });
   const scale = interpolate(punch, [0, 1], [1.14, 1]);
   // Spring overshoot must not lift the header above its 220px safe boundary.
@@ -285,6 +283,8 @@ const FeatureScene: React.FC<{
 }> = ({ scene, index, count, category, images, brollUrl, visual, seed, productModelUrl, productModelLabel }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const activeManifestBeat = scene.manifestBeats?.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
+  const effectiveMotion = activeManifestBeat ? motionPresetForManifestoV3Beat(activeManifestBeat) : visual.motion;
   const durationFrames = Math.max(1, scene.endFrame - scene.startFrame);
   const progress = Math.max(0, Math.min(1, frame / durationFrames));
   const label = toHeadline(scene.visualCue, headlineFromText(scene.text, category));
