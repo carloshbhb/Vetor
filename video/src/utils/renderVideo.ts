@@ -1,7 +1,7 @@
 import type { EditorialScene, EditorialSubtitle } from '../compositions/EditorialReview';
 import type { ComparisonSceneData, SubtitleEntry } from '../compositions/ComparisonVideo';
 import { resolveSceneTimings } from './timing';
-import { resolveCompositionId } from './resolve-composition-id';
+import { resolveCompositionId } from './resolve-composition-id.ts';
 import { bindManifestoV3StoryboardToRemotion } from './manifesto-v3-remotion';
 import { planVetorSceneMixes } from '../../scripts/visual-sequence-planner.mjs';
 import { buildReviewVideoPayload } from '../../scripts/review-video-payload.mjs';
