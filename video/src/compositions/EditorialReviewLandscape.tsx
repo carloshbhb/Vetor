@@ -17,6 +17,7 @@ import { createSceneVisualPlan, extractPrimaryMetric, type SceneVisualPlan } fro
 import { fitHeadlineSize, headlineFromText, toHeadline } from '../utils/scene-headline';
 import { SceneCreativeTreatment } from './SceneCreativeTreatment';
 import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
+import { motionPresetForManifestoV3Beat } from '../utils/manifesto-v3-remotion';
 import { SceneProductStage3D, type ProductModelProfile, type ProductShot } from '../motion-graphics/SceneProductStage3D';
 import {
   LANDSCAPE_BROLL_BOX,
@@ -171,6 +172,8 @@ const LongFeature: React.FC<{
   productModelUrl?: string;
 }> = ({ scene, index, count, category, imageUrl, brollUrl, visual, productModelUrl }) => {
   const frame = useCurrentFrame();
+  const activeManifestBeat = scene.manifestBeats?.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
+  const effectiveMotion = activeManifestBeat ? motionPresetForManifestoV3Beat(activeManifestBeat) : visual.motion;
   const duration = Math.max(1, scene.endFrame - scene.startFrame);
   const progress = Math.max(0, Math.min(1, frame / duration));
   const phaseFrames = Math.max(1, duration / 3);
