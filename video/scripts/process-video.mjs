@@ -915,6 +915,7 @@ async function processVideo(video) {
   console.log(`   ID: ${video.id}`);
   console.log(`   Hook: ${video.script_hook}`);
 
+  const dryRunOriginalMode = process.env.DRY_RUN === 'true' ? process.env.DRY_RUN_ORIGINAL_PUBLICATION_MODE : undefined;
   await updateVideoStatus(video.id, { status: 'processing', started_at: new Date().toISOString(), error_message: null });
   const publicAudioPath = path.resolve('video/public/tmp', `video-${video.id}.mp3`);
   const videoFormat = resolveVideoFormat(video.media_assets);
@@ -943,7 +944,7 @@ async function processVideo(video) {
       } catch (error) {
         const message = (error instanceof Error ? error.message : String(error)).slice(0, 500);
         console.error('[RESEARCH_FAILED] slug=' + reviewSlug + ' reason=' + message);
-        await updateVideoStatus(video.id, { status: 'pending', error_message: '[RESEARCH_FAILED] ' + message });
+        await updateVideoStatus(video.id, { status: 'pending', error_message: '[RESEARCH_FAILED] ' + message, ...(dryRunOriginalMode ? { publication_mode: dryRunOriginalMode } : {}) });
         return false;
       }
     } else {
@@ -1491,6 +1492,7 @@ async function processVideo(video) {
     await updateVideoStatus(video.id, {
       status: 'failed',
       error_message: diagnostic,
+      ...(dryRunOriginalMode ? { publication_mode: dryRunOriginalMode } : {}),
     });
     if (fs.existsSync(publicAudioPath)) fs.unlinkSync(publicAudioPath);
     const failedAudioDir = path.resolve(`/tmp/video-${video.id}`);
