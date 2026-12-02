@@ -1615,7 +1615,7 @@ export async function POST(request: NextRequest) {
       // all discover the same pending row, but only one can transition it to
       // processing. Manual retries may reclaim failed rows, never active ones.
       const claimedAt = new Date().toISOString();
-      const { data, error } = await supabase
+      const claimQuery = supabase
         .from("video_queue")
         .update({
           status: "processing",
@@ -1628,11 +1628,13 @@ export async function POST(request: NextRequest) {
         .in("status", manualOverride ? ["pending", "failed"] : ["pending"])
         .eq("publication_mode", manualOverride ? "manual" : "automatic")
         .contains("media_assets", JSON.stringify([{ type: "publication_format", format }]))
-        .lte("scheduled_at", claimedAt)
         .is("youtube_video_id", null)
-        .is("youtube_url", null)
-        .select("*")
-        .maybeSingle();
+        .is("youtube_url", null);
+      // Scheduled production only claims items whose scheduled_at is due.
+      // An explicitly requested manual run bypasses that clock gate but still
+      // must win the same atomic status transition and pass the upload guards.
+      const eligibleClaim = manualOverride ? claimQuery : claimQuery.lte("scheduled_at", claimedAt);
+      const { data, error } = await eligibleClaim.select("*").maybeSingle();
       if (error) throw error;
       if (!data) {
         return NextResponse.json({
