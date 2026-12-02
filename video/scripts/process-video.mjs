@@ -1335,6 +1335,27 @@ async function processVideo(video) {
       runRemotionQualityGate(videoPath, videoData.subtitleEntries, videoFormat, video.id, videoData);
     }
 
+    // Queue-linked QA mode: render and validate the real queued item, but never
+    // contact YouTube or reserve a publication slot. Restore it to pending so a
+    // later authorized publishing run can process it normally.
+    if (process.env.DRY_RUN === 'true') {
+      processingStage = 'finalização do dry-run';
+      const stat = fs.statSync(videoPath);
+      if (stat.size < 10000) throw new Error('[DRY_RUN] MP4 final ausente ou inválido.');
+      await updateVideoStatus(video.id, {
+        status: 'pending',
+        error_message: null,
+        publish_at: null,
+      });
+      console.log('[DRY_RUN_RENDER_CONFIRMED] queue_id=' + video.id +
+        ' mp4=' + videoPath + ' bytes=' + stat.size +
+        ' format=' + videoFormat + ' storyboard=' + (v3StoryboardPath || 'not-applicable'));
+      if (fs.existsSync(audioDir)) fs.rmSync(audioDir, { recursive: true });
+      if (fs.existsSync(publicAudioPath)) fs.unlinkSync(publicAudioPath);
+      for (const assetPath of temporaryVisualAssets) if (fs.existsSync(assetPath)) fs.unlinkSync(assetPath);
+      return true;
+    }
+
     processingStage = 'upload YouTube';
     console.log('   [4/4] Upload para YouTube...');
 
@@ -1505,12 +1526,21 @@ async function main() {
     return;
   }
 
-  // Check auth and enforce the local daily cap. Matrix workers skip the shared
-  // comment-retry pass because the workflow executes it once before fan-out.
-  await verifyYouTubeOAuth();
-  if (process.env.SKIP_PENDING_CTA_RETRY !== 'true') await retryPendingCtaComments();
-
+  // A queue-linked dry run is restricted to one explicitly selected manual item.
+  // It does not require YouTube OAuth and cannot upload or consume scheduled quota.
+  const dryRun = process.env.DRY_RUN === 'true';
   const manualRun = process.env.MANUAL_RUN === 'true';
+  const videoId = process.env.VIDEO_ID;
+  if (dryRun && (!manualRun || !videoId)) {
+    throw new Error('[DRY_RUN] Exige MANUAL_RUN=true e VIDEO_ID explícito; lote automático é proibido.');
+  }
+
+  // Check auth and retry comments only for real publishing runs.
+  if (!dryRun) {
+    await verifyYouTubeOAuth();
+    if (process.env.SKIP_PENDING_CTA_RETRY !== 'true') await retryPendingCtaComments();
+  }
+
   const publicationFormat = process.env.PUBLICATION_FORMAT === 'short' ? 'short' : 'long';
   const quota = await queueApi('quota', { format: publicationFormat });
   if (!manualRun && Number(quota.remaining) <= 0) {
@@ -1521,7 +1551,6 @@ async function main() {
     console.log(`[MANUAL_RUN] Execução manual autorizada; não consome a cota automática de ${quota.dailyLimit}/dia para o formato ${publicationFormat}. Limite deste lote: 5 vídeos. Publicações automáticas hoje: ${quota.completedToday}/${quota.dailyLimit}.`);
   }
 
-  const videoId = process.env.VIDEO_ID;
   if (manualRun && videoId) {
     const manualSelection = await queueApi('markManual', { videoId });
     if (!manualSelection.success) {
