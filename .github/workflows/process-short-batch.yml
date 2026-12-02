@@ -146,6 +146,10 @@ jobs:
 
           ids="$(jq -c '[.videos[]? | .id | select(type == "string" and length > 0)] | unique' shorts-selected.json)"
           count="$(jq 'length' <<< "$ids")"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No eligible Shorts were queued for batch ${{ inputs.batch }}; refusing to report a successful no-upload batch."
+            exit 1
+          fi
           if [ "$count" -gt 5 ]; then
             echo "::error::The selected batch exceeds the five-video cap."
             exit 1
