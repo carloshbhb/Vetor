@@ -1,0 +1,31 @@
+name: FreeLLMAPI integration contract
+
+on:
+  push:
+    branches: [feat/freellmapi-fallback]
+    paths:
+      - 'src/lib/llm-provider.ts'
+      - 'scripts/llm-provider-routing.test.ts'
+      - '.github/workflows/freellmapi-integration-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-provider-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated integration branch
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci --onnxruntime-node-install-cuda=skip
+      - name: Run provider routing regression tests
+        run: npx tsx scripts/llm-provider-routing.test.ts
+      - name: Type-check application
+        run: npx tsc --noEmit
