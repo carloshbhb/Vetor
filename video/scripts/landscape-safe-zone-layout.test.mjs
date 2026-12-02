@@ -180,10 +180,10 @@ test('the fixed landscape safe-zone clip wraps the complete moving camera layer 
   assert.ok(movingCamera > clipWrapper, 'the camera-transformed scene must be a child of the fixed clip');
   assert.ok(captions > movingCamera && captions < wrapperClose, 'captions must remain inside the fixed safe-zone clip');
   assert.match(composition, /const safeZoneGuard = 4/);
-  assert.match(composition, /LANDSCAPE_SAFE_ZONE\\.top \\+ safeZoneGuard/);
-  assert.match(composition, /width - LANDSCAPE_SAFE_ZONE\\.right \\+ safeZoneGuard/);
-  assert.match(composition, /height - LANDSCAPE_SAFE_ZONE\\.bottom \\+ safeZoneGuard/);
-  assert.match(composition, /LANDSCAPE_SAFE_ZONE\\.left \\+ safeZoneGuard/);
+  assert.match(composition, /LANDSCAPE_SAFE_ZONE\.top \+ safeZoneGuard/);
+  assert.match(composition, /width - LANDSCAPE_SAFE_ZONE\.right \+ safeZoneGuard/);
+  assert.match(composition, /height - LANDSCAPE_SAFE_ZONE\.bottom \+ safeZoneGuard/);
+  assert.match(composition, /LANDSCAPE_SAFE_ZONE\.left \+ safeZoneGuard/);
 
   const clipBounds = {
     left: LANDSCAPE_SAFE_ZONE.left + 4,
