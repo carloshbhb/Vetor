@@ -1,0 +1,27 @@
+{
+  email {$ACME_EMAIL}
+}
+
+{$FREELLMAPI_DOMAIN} {
+  @chat {
+    path /v1/chat/completions
+    method POST
+  }
+  handle @chat {
+    reverse_proxy freellmapi:3001
+  }
+
+  @models {
+    path /v1/models
+    method GET
+  }
+  handle @models {
+    reverse_proxy freellmapi:3001
+  }
+
+  # Keep dashboard, key management, health internals and docs off the public
+  # hostname. Reach the dashboard through the loopback SSH tunnel instead.
+  handle {
+    respond "Not Found" 404
+  }
+}
