@@ -372,6 +372,7 @@ export async function chatCompletion(params: {
   const nvidiaConfigured = providers.some((provider) => provider.provider === 'nvidia');
   const groqBudgetMs = params.providerTimeouts?.groq ?? params.timeoutMs ?? 15_000;
   const nvidiaBudgetMs = params.providerTimeouts?.nvidia ?? params.timeoutMs ?? 35_000;
+  const freeLlmApiBudgetMs = params.providerTimeouts?.freellmapi ?? params.timeoutMs ?? 55_000;
   const maxOpenRouterModels = Math.max(1, Math.min(8, Math.floor(params.maxOpenRouterModels ?? 8)));
   const requestedAttempts = Math.max(1, Math.min(2, Math.floor(params.maxAttemptsPerModel ?? 1)));
   let lastFailure = 'nenhum provedor respondeu';
@@ -405,16 +406,22 @@ export async function chatCompletion(params: {
 
       const reserveForGroq = groqConfigured && provider.provider !== 'groq' ? groqBudgetMs : 0;
       const reserveForNvidia = nvidiaConfigured && provider.provider !== 'nvidia' ? nvidiaBudgetMs : 0;
-      const safetyReserve = (reserveForGroq || reserveForNvidia) ? 1_000 : 500;
+      const freeLLMApiConfigured = providers.some((item) => item.provider === 'freellmapi');
+      const reserveForFreeLLMApi = freeLLMApiConfigured && provider.provider !== 'freellmapi'
+        ? freeLlmApiBudgetMs
+        : 0;
+      const safetyReserve = (reserveForGroq || reserveForNvidia || reserveForFreeLLMApi) ? 1_000 : 500;
       const openRouterAttemptsLeft = models.length - modelIndex;
       const configuredTimeout = params.providerTimeouts?.[provider.provider] ?? params.timeoutMs ??
         (provider.provider === 'openrouter' ? 45_000 : provider.provider === 'groq' ? 15_000 : provider.provider === 'nvidia' ? 35_000 : 55_000);
-      const availableBeforeFallback = remainingMs - reserveForGroq - reserveForNvidia - safetyReserve;
+      const availableBeforeFallback = remainingMs - reserveForGroq - reserveForNvidia - reserveForFreeLLMApi - safetyReserve;
       const allocatedTimeout = provider.provider === 'openrouter'
         ? Math.floor(availableBeforeFallback / openRouterAttemptsLeft)
         : provider.provider === 'groq'
-          ? remainingMs - reserveForNvidia - safetyReserve
-          : remainingMs - safetyReserve;
+          ? remainingMs - reserveForNvidia - reserveForFreeLLMApi - safetyReserve
+          : provider.provider === 'nvidia'
+            ? remainingMs - reserveForFreeLLMApi - safetyReserve
+            : remainingMs - safetyReserve;
       const requestTimeoutMs = Math.floor(Math.min(configuredTimeout, allocatedTimeout));
       if (requestTimeoutMs < 2_000) {
         console.warn('[LLM] Tempo insuficiente para ' + provider.provider + '/' + model + '; preservando a janela do próximo fallback.');
