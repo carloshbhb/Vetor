@@ -21,6 +21,7 @@ import {
 } from '../utils/visual-storyboard';
 import { fonts } from '../styles/fonts';
 import { SceneCreativeTreatment, type SceneCreativeDirection } from './SceneCreativeTreatment';
+import { motionPresetForManifestoV3Beat } from '../utils/manifesto-v3-remotion';
 import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
 import { resolveMediaSource } from '../utils/media-source';
 import { fitHeadlineSize, headlineFromText, toHeadline, truncateHeadline } from '../utils/scene-headline';
@@ -222,6 +223,8 @@ const OpeningScene: React.FC<{
 }> = ({ category, hook, imageUrl }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const activeManifestBeat = scene.manifestBeats?.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
+  const effectiveMotion = activeManifestBeat ? motionPresetForManifestoV3Beat(activeManifestBeat) : visual.motion;
   const punch = spring({ frame, fps, durationInFrames: 18, config: { damping: 12, stiffness: 180, mass: 0.7 } });
   const scale = interpolate(punch, [0, 1], [1.14, 1]);
   // Spring overshoot must not lift the header above its 220px safe boundary.
@@ -334,7 +337,7 @@ const FeatureScene: React.FC<{
             metric={metric}
             metricLabel="ESPECIFICAÇÃO CITADA"
             accent={accent}
-            motion={visual.motion}
+            motion={effectiveMotion}
             creativeDirection={scene.creativeDirection}
             productModelUrl={productModelUrl}
             productModelLabel={productModelLabel}
