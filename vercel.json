@@ -24,7 +24,8 @@
   "git": {
     "deploymentEnabled": {
       "fix/editorial-quality-*": false,
-      "feat/scene-pixel-fx-atmosphere": false
+      "feat/scene-pixel-fx-atmosphere": false,
+      "feat/github-actions-remotion-render-farm": false
     }
   }
 }
