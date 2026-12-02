@@ -45,8 +45,13 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install dependencies (skip unavailable CUDA runtime download)
-        run: npm ci --onnxruntime-node-install-cuda=skip
+      - name: Verify both project npm config keys for CPU-only ONNX
+        run: |
+          test "$(npm config get onnxruntime-node-install)" = "skip"
+          test "$(npm config get onnxruntime-node-install-cuda)" = "skip"
+
+      - name: Install dependencies using the project npm config
+        run: npm ci
 
       - name: Admin session security regression test
         run: npx tsx scripts/admin-auth-regression.test.ts
