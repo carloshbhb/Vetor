@@ -463,7 +463,9 @@ export async function chatCompletion(params: {
               createParams.reasoning_format = 'hidden';
             }
             if (model.startsWith('openai/gpt-oss')) createParams.reasoning_effort = 'low';
-          } else if (provider.provider === 'nvidia' && params.responseFormat) {
+          } else if ((provider.provider === 'nvidia' || provider.provider === 'freellmapi') && params.responseFormat) {
+            // FreeLLMAPI advertises OpenAI-compatible structured outputs; retain
+            // the caller's JSON contract on the final gateway fallback too.
             createParams.response_format = params.responseFormat;
           }
 
