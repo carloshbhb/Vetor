@@ -16,6 +16,7 @@ import { resolveMediaSource } from '../utils/media-source';
 import { createSceneVisualPlan, extractPrimaryMetric, type SceneVisualPlan } from '../utils/visual-storyboard';
 import { fitHeadlineSize, headlineFromText, toHeadline } from '../utils/scene-headline';
 import { SceneCreativeTreatment } from './SceneCreativeTreatment';
+import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
 import { SceneProductStage3D, type ProductModelProfile, type ProductShot } from '../motion-graphics/SceneProductStage3D';
 import {
   LANDSCAPE_BROLL_BOX,
@@ -314,6 +315,7 @@ const LongFeature: React.FC<{
         label={title}
         sceneText={scene.text}
         metric={metric}
+        manifestBeats={scene.manifestBeats || []}
       />
 
       <div style={{ position: 'absolute', left: LANDSCAPE_SCENE_FOOTER.left, right: LANDSCAPE_SCENE_FOOTER.right, bottom: LANDSCAPE_SCENE_FOOTER.progressBottom, display: 'flex', alignItems: 'center', gap: 18, color: palette.muted }}>
@@ -433,6 +435,7 @@ export const EditorialReviewLandscape: React.FC<EditorialReviewProps> = (props) 
             label={props.hook}
             sceneText={props.hook}
             metric={null}
+            manifestBeats={props.openingManifestBeats || []}
           />
         </Sequence>
         {props.scenes.map((scene, index) => (
@@ -457,6 +460,7 @@ export const EditorialReviewLandscape: React.FC<EditorialReviewProps> = (props) 
             label="VEREDITO FINAL"
             sceneText={props.callToAction}
             metric={null}
+            manifestBeats={props.closingManifestBeats || []}
           />
         </Sequence>
         </AbsoluteFill>
