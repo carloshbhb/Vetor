@@ -49,6 +49,11 @@ echo "🤖 AI (Groq)..."
 set_secret "GROQ_API_KEY" "$(get_env GROQ_API_KEY)"
 
 echo ""
+echo "🤖 AI (FreeLLMAPI opcional)..."
+set_secret "FREELLMAPI_BASE_URL" "$(get_env FREELLMAPI_BASE_URL)"
+set_secret "FREELLMAPI_API_KEY" "$(get_env FREELLMAPI_API_KEY)"
+
+echo ""
 echo "🐙 GitHub..."
 set_secret "GITHUB_TOKEN" "$(get_env GITHUB_TOKEN)"
 set_secret "GITHUB_REPO" "$(get_env GITHUB_REPO)"
