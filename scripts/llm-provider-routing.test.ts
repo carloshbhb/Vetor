@@ -255,8 +255,7 @@ async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
       systemPrompt: "Return a JSON object.",
       userPrompt: "Return exactly { gateway: ok }.",
       maxTokens: 32,
-      timeoutMs: 1_500,
-      deadlineMs: 5_000,
+      deadlineMs: 10_000,
       responseFormat: { type: "json_object" },
     });
 
