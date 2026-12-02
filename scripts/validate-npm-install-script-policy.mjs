@@ -40,9 +40,13 @@ if (missing.length || unexpectedApprovals.length) {
   throw new Error(lines.join('\n'));
 }
 
-const unused = Object.keys(policy).filter((key) =>
-  !installScripts.some((item) => item.policyKey === key)
+const lockIdentities = new Set(
+  Object.entries(lock.packages || {}).map(([lockPath, entry]) => {
+    const packageName = lockPath.split('node_modules/').pop();
+    return packageName + '@' + entry.version;
+  })
 );
+const unused = Object.keys(policy).filter((key) => !lockIdentities.has(key));
 if (unused.length) {
   throw new Error('Stale allowScripts entries not present in package-lock.json: ' + unused.join(', '));
 }
