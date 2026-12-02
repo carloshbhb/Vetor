@@ -275,5 +275,11 @@ async function testFreeLLMApiOpenAIWireContract(): Promise<void> {
   }
 }
 
-await testFreeLLMApiOpenAIWireContract();
-console.log("LLM provider routing tests passed, including the mocked FreeLLMAPI HTTP contract.");
+testFreeLLMApiOpenAIWireContract()
+  .then(() => {
+    console.log("LLM provider routing tests passed, including the mocked FreeLLMAPI HTTP contract.");
+  })
+  .catch((error: unknown) => {
+    console.error("FreeLLMAPI HTTP contract test failed:", error);
+    process.exitCode = 1;
+  });
