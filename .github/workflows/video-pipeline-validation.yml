@@ -220,6 +220,7 @@ jobs:
               "assets": {"realProductImage": true, "galleryCutaway": false, "lifestyleFootage": false, "brollAvailable": false, "dataMustComeFromScene": true},
               "artDirection": "CI smoke: restrained verdict with product hero and kinetic accent"
             },
+            "openingManifestBeats": [{ "beatId": "smoke-v3-hook", "startFrame": 6, "endFrame": 26, "renderEngine": "remotion_2d_kinetic", "shotTreatment": "kinetic_typography", "postfxPreset": null, "weatherFx": null, "onScreenText": "O DETALHE MUDA A DECISÃO", "highlightToken": "DETALHE", "cameraMotion": "staggered reveal", "narration": "O detalhe que muda a decisão.", "segmentKind": "hook" }],
             "hook": "O detalhe que muda a decisão",
             "hookDuration": 1,
             "scenes": [
@@ -280,6 +281,7 @@ jobs:
               "assets": {"realProductImage": true, "galleryCutaway": false, "lifestyleFootage": false, "brollAvailable": false, "dataMustComeFromScene": true},
               "artDirection": "CI smoke: restrained verdict with product hero and kinetic accent"
             },
+            "openingManifestBeats": [{ "beatId": "smoke-v3-hook", "startFrame": 6, "endFrame": 26, "renderEngine": "remotion_2d_kinetic", "shotTreatment": "kinetic_typography", "postfxPreset": null, "weatherFx": null, "onScreenText": "O DETALHE MUDA A DECISÃO", "highlightToken": "DETALHE", "cameraMotion": "staggered reveal", "narration": "O detalhe que muda a decisão.", "segmentKind": "hook" }],
             "hook": "O detalhe que muda a decisão",
             "hookDuration": 2,
             "scenes": [
@@ -312,7 +314,7 @@ jobs:
       - name: Render landscape Remotion sample without publishing
         working-directory: video
         timeout-minutes: 10
-        run: npx remotion render src/Root.tsx LongReviewVideo /tmp/vetor-landscape-smoke.mp4 --props=/tmp/vetor-landscape-smoke-props.json --frames=0-359 --log=error
+        run: npx remotion render src/Root.tsx LongReviewVideo /tmp/vetor-landscape-smoke.mp4 --props=/tmp/vetor-landscape-smoke-props.json --frames=0-1199 --log=error
 
       - name: Render articulated character-engine sample without publishing
         working-directory: video
