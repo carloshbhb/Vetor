@@ -99,6 +99,7 @@ jobs:
           node --import tsx scripts/landscape-safe-zone-layout.test.mjs
           node --import tsx scripts/caption-window.test.mjs
           node --import tsx scripts/scene-headline.test.mjs
+          npx tsx src/compositions/investigative-stickman-scenes.test.ts
           node scripts/media-source.test.mjs
 
       - name: Validate independent short/long quotas and news feed parser

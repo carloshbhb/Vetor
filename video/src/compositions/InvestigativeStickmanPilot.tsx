@@ -7,9 +7,15 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-
-type Costume = 'shirt' | 'detective' | 'reporter';
-type Mood = 'curious' | 'worried' | 'focused' | 'angry' | 'confident';
+import {
+  INVESTIGATIVE_BRAND_LABEL,
+  INVESTIGATIVE_KICKER,
+  resolveInvestigativeScenes,
+  type Costume,
+  type InvestigativeStickmanPilotProps,
+  type InvestigativeStickmanScene,
+  type Mood,
+} from './investigative-stickman-scenes';
 
 const C = {
   ink: '#101820',
@@ -21,45 +27,6 @@ const C = {
   cyan: '#82D8EA',
   gold: '#E8B95D',
 };
-
-const scenes = [
-  {
-    id: 'opening', title: 'O MISTÉRIO DO LEARJET', chapter: '01 / O ACIDENTE',
-    subtitle: 'Uma queda. Muitas perguntas. Uma investigação em andamento.',
-    costume: 'reporter' as Costume, mood: 'worried' as Mood, action: 'point',
-    background: 'night', visual: 'crash',
-  },
-  {
-    id: 'aircraft', title: 'O VOO E A AERONAVE', chapter: '02 / CONTEXTO',
-    subtitle: 'O Learjet 60 N722BD caiu em Greenacres, na Flórida.',
-    costume: 'detective' as Costume, mood: 'focused' as Mood, action: 'inspect',
-    background: 'hangar', visual: 'plane',
-  },
-  {
-    id: 'weather', title: 'O QUE A TRIPULAÇÃO RELATOU', chapter: '03 / ALERTAS',
-    subtitle: 'Relatos mencionaram gelo e turbulência. Isso não determina, por si só, a causa.',
-    costume: 'detective' as Costume, mood: 'worried' as Mood, action: 'think',
-    background: 'storm', visual: 'weather',
-  },
-  {
-    id: 'evidence', title: 'AS PEÇAS DA INVESTIGAÇÃO', chapter: '04 / EVIDÊNCIAS',
-    subtitle: 'Investigadores cruzam registros, destroços e informações da operação.',
-    costume: 'detective' as Costume, mood: 'focused' as Mood, action: 'point',
-    background: 'office', visual: 'board',
-  },
-  {
-    id: 'recorder', title: 'A VOZ DA CABINE', chapter: '05 / GRAVADOR',
-    subtitle: 'O gravador de voz da cabine foi recuperado em 9 de novembro.',
-    costume: 'shirt' as Costume, mood: 'curious' as Mood, action: 'inspect',
-    background: 'lab', visual: 'recorder',
-  },
-  {
-    id: 'closing', title: 'A CAUSA AINDA NÃO FOI DETERMINADA', chapter: '06 / O QUE FALTA',
-    subtitle: 'Separar fatos de hipóteses é essencial. A investigação continua.',
-    costume: 'reporter' as Costume, mood: 'confident' as Mood, action: 'present',
-    background: 'studio', visual: 'solved',
-  },
-];
 
 const Stickman: React.FC<{ costume: Costume; mood: Mood; action: string }> = ({ costume, mood, action }) => {
   const frame = useCurrentFrame();
@@ -164,7 +131,7 @@ const SceneVisual: React.FC<{ visual: string; frame: number }> = ({ visual, fram
   return <div style={{fontSize:48,fontWeight:1000,color:'white'}}>INVESTIGAÇÃO EM ANDAMENTO</div>;
 };
 
-const InvestigativeScene: React.FC<{ scene: typeof scenes[number]; index: number }> = ({ scene, index }) => {
+const InvestigativeScene: React.FC<{ scene: InvestigativeStickmanScene; index: number; total: number; kicker: string; brandLabel: string }> = ({ scene, index, total, kicker, brandLabel }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({frame, fps, config:{damping:18,stiffness:85}});
@@ -180,11 +147,11 @@ const InvestigativeScene: React.FC<{ scene: typeof scenes[number]; index: number
     <AbsoluteFill style={{background:bg,color:'#F7FAFC',fontFamily:'Arial,sans-serif',overflow:'hidden'}}>
       <div style={{position:'absolute',inset:0,opacity:.12,backgroundImage:'linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px)',backgroundSize:'70px 70px'}}/>
       <div style={{position:'absolute',left:54,right:54,top:66,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-        <div style={{fontSize:22,fontWeight:1000,letterSpacing:5,color:'#9EDDF1'}}>VETOR / INVESTIGA</div>
+        <div style={{fontSize:22,fontWeight:1000,letterSpacing:5,color:'#9EDDF1'}}>{brandLabel}</div>
         <div style={{fontSize:18,fontWeight:900,letterSpacing:3,color:'#D8E4EA'}}>{scene.chapter}</div>
       </div>
       <div style={{position:'absolute',left:56,right:56,top:185,opacity:enter,transform:'translateY('+(1-enter)*35+'px)'}}>
-        <div style={{fontSize:21,fontWeight:1000,letterSpacing:5,color:C.gold,marginBottom:20}}>ESPECIAL INVESTIGATIVO</div>
+        <div style={{fontSize:21,fontWeight:1000,letterSpacing:5,color:C.gold,marginBottom:20}}>{kicker}</div>
         <div style={{fontSize:62,lineHeight:1.02,fontWeight:1000,letterSpacing:-2,textShadow:'0 8px 30px #0008'}}>{scene.title}</div>
         <div style={{fontSize:29,lineHeight:1.25,fontWeight:650,color:'#D8E4EA',marginTop:24,maxWidth:900}}>{scene.subtitle}</div>
       </div>
@@ -198,21 +165,26 @@ const InvestigativeScene: React.FC<{ scene: typeof scenes[number]; index: number
       </div>
       <div style={{position:'absolute',left:58,right:58,bottom:52,display:'flex',alignItems:'center',gap:14}}>
         <div style={{height:6,flex:1,background:'#FFFFFF35',borderRadius:6,overflow:'hidden'}}><div style={{height:6,width:(frame/300)*100+'%',background:C.red}}/></div>
-        <div style={{fontSize:17,fontWeight:900,color:'#FFFFFFB8'}}>{String(index+1).padStart(2,'0')} / 06</div>
+        <div style={{fontSize:17,fontWeight:900,color:'#FFFFFFB8'}}>{String(index+1).padStart(2,'0')} / {String(total).padStart(2,'0')}</div>
       </div>
       {isDark && <div style={{position:'absolute',inset:0,pointerEvents:'none',boxShadow:'inset 0 0 180px #0009'}}/>}
     </AbsoluteFill>
   );
 };
 
-export const InvestigativeStickmanPilot: React.FC = () => (
-  <AbsoluteFill style={{background:C.navy}}>
-    {scenes.map((scene,index)=>(
-      <Sequence key={scene.id} from={index*300} durationInFrames={300} premountFor={30}>
-        <InvestigativeScene scene={scene} index={index}/>
-      </Sequence>
-    ))}
-  </AbsoluteFill>
-);
+export const InvestigativeStickmanPilot: React.FC<InvestigativeStickmanPilotProps> = ({ scenes, kicker, brandLabel }) => {
+  const resolvedScenes = resolveInvestigativeScenes({ scenes });
+  const resolvedKicker = kicker || INVESTIGATIVE_KICKER;
+  const resolvedBrandLabel = brandLabel || INVESTIGATIVE_BRAND_LABEL;
+  return (
+    <AbsoluteFill style={{background:C.navy}}>
+      {resolvedScenes.map((scene,index)=>(
+        <Sequence key={scene.id} from={index*300} durationInFrames={300} premountFor={30}>
+          <InvestigativeScene scene={scene} index={index} total={resolvedScenes.length} kicker={resolvedKicker} brandLabel={resolvedBrandLabel}/>
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+};
 
 export default InvestigativeStickmanPilot;
