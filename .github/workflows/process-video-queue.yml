@@ -286,6 +286,10 @@ jobs:
           fi
 
           count="$(jq 'length' <<< "$ids")"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No eligible long-form videos were selected; refusing to report a successful no-upload batch."
+            exit 1
+          fi
           if [ "$count" -gt 5 ]; then
             echo "::error::A long-form batch cannot exceed five videos."
             exit 1
