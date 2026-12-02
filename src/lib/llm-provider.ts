@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
 
-type ProviderKind = 'openrouter' | 'groq' | 'nvidia';
+type ProviderKind = 'openrouter' | 'groq' | 'nvidia' | 'freellmapi';
 
 interface LLMProvider {
   client: OpenAI;
@@ -99,12 +99,56 @@ export function buildLLMProviderOrder(
   hasOpenRouter: boolean,
   hasGroq: boolean,
   hasNvidia: boolean,
+  hasFreeLLMApi = false,
 ): ProviderKind[] {
   return [
     ...(hasOpenRouter ? ['openrouter' as const] : []),
     ...(hasGroq ? ['groq' as const] : []),
     ...(hasNvidia ? ['nvidia' as const] : []),
+    // Keep the established direct-provider chain unchanged; FreeLLMAPI is an
+    // optional final safety net, not a replacement for existing credentials.
+    ...(hasFreeLLMApi ? ['freellmapi' as const] : []),
   ];
+}
+
+/**
+ * FreeLLMAPI exposes the OpenAI-compatible API under /v1. Accept either the
+ * origin or a full /v1 base URL, but reject credentials/query strings and
+ * insecure remote HTTP in production.
+ */
+export function normalizeFreeLLMApiBaseURL(
+  raw: string,
+  requireHttps = process.env.NODE_ENV === 'production',
+): string {
+  const value = raw.trim();
+  if (!value) throw new Error('FREELLMAPI_BASE_URL está vazio.');
+
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error('FREELLMAPI_BASE_URL precisa ser uma URL absoluta.');
+  }
+
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    throw new Error('FREELLMAPI_BASE_URL deve usar HTTP ou HTTPS.');
+  }
+  if (url.username || url.password) {
+    throw new Error('Não coloque credenciais dentro de FREELLMAPI_BASE_URL.');
+  }
+  if (url.search || url.hash) {
+    throw new Error('FREELLMAPI_BASE_URL não pode conter query string ou fragmento.');
+  }
+
+  const hostname = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const isLoopback = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+  if (requireHttps && url.protocol !== 'https:' && !isLoopback) {
+    throw new Error('FREELLMAPI_BASE_URL deve usar HTTPS em produção; HTTP só é permitido para localhost.');
+  }
+
+  const pathname = url.pathname.replace(/\/+$/, '');
+  url.pathname = pathname.endsWith('/v1') ? pathname : pathname + '/v1';
+  return url.toString().replace(/\/+$/, '');
 }
 
 async function getOpenRouterFreeModels(apiKey: string): Promise<string[]> {
@@ -178,7 +222,27 @@ function configuredProviders(): LLMProvider[] {
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
-  const order = buildLLMProviderOrder(Boolean(openRouterKey), Boolean(groqKey), Boolean(nvidiaKey));
+  const freeLlmApiKey = process.env.FREELLMAPI_API_KEY?.trim();
+  const freeLlmApiBaseURLValue = process.env.FREELLMAPI_BASE_URL?.trim();
+  let freeLlmApiBaseURL: string | null = null;
+
+  if (freeLlmApiKey && freeLlmApiBaseURLValue) {
+    try {
+      freeLlmApiBaseURL = normalizeFreeLLMApiBaseURL(freeLlmApiBaseURLValue);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'URL inválida';
+      console.warn('[LLM] FreeLLMAPI desativado: ' + detail);
+    }
+  } else if (freeLlmApiKey || freeLlmApiBaseURLValue) {
+    console.warn('[LLM] FreeLLMAPI exige FREELLMAPI_API_KEY e FREELLMAPI_BASE_URL; integração ignorada até configurar ambos.');
+  }
+
+  const order = buildLLMProviderOrder(
+    Boolean(openRouterKey),
+    Boolean(groqKey),
+    Boolean(nvidiaKey),
+    Boolean(freeLlmApiKey && freeLlmApiBaseURL),
+  );
   const groqModels = buildGroqModelOrder(
     process.env.GROQ_MODEL,
     process.env.GROQ_FALLBACK_MODEL,
@@ -233,6 +297,17 @@ function configuredProviders(): LLMProvider[] {
           }),
         });
       }
+    } else if (provider === 'freellmapi' && freeLlmApiKey && freeLlmApiBaseURL) {
+      providers.push({
+        provider,
+        model: process.env.FREELLMAPI_MODEL?.trim() || 'auto:smart',
+        client: new OpenAI({
+          apiKey: freeLlmApiKey,
+          baseURL: freeLlmApiBaseURL,
+          timeout: 60_000,
+          maxRetries: 0,
+        }),
+      });
     }
   }
 
@@ -243,7 +318,7 @@ function configuredProviders(): LLMProvider[] {
 export function getLLMProvider(): LLMProvider {
   const provider = configuredProviders()[0];
   if (!provider) {
-    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY ou NVIDIA_API_KEY.');
+    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY ou FREELLMAPI_API_KEY + FREELLMAPI_BASE_URL.');
   }
   return provider;
 }
@@ -289,7 +364,7 @@ export async function chatCompletion(params: {
 }): Promise<string> {
   const providers = configuredProviders();
   if (!providers.length) {
-    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY ou NVIDIA_API_KEY.');
+    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY ou FREELLMAPI_API_KEY + FREELLMAPI_BASE_URL.');
   }
 
   const deadline = Date.now() + (params.deadlineMs ?? 220_000);
@@ -333,7 +408,7 @@ export async function chatCompletion(params: {
       const safetyReserve = (reserveForGroq || reserveForNvidia) ? 1_000 : 500;
       const openRouterAttemptsLeft = models.length - modelIndex;
       const configuredTimeout = params.providerTimeouts?.[provider.provider] ?? params.timeoutMs ??
-        (provider.provider === 'openrouter' ? 45_000 : provider.provider === 'groq' ? 15_000 : 35_000);
+        (provider.provider === 'openrouter' ? 45_000 : provider.provider === 'groq' ? 15_000 : provider.provider === 'nvidia' ? 35_000 : 55_000);
       const availableBeforeFallback = remainingMs - reserveForGroq - reserveForNvidia - safetyReserve;
       const allocatedTimeout = provider.provider === 'openrouter'
         ? Math.floor(availableBeforeFallback / openRouterAttemptsLeft)
@@ -442,5 +517,5 @@ export async function chatCompletion(params: {
     }
   }
 
-  throw new Error('[LLM] Todos os modelos OpenRouter gratuitos, Groq e NVIDIA disponíveis falharam ou foram reprovados. Último resultado: ' + lastFailure);
+  throw new Error('[LLM] Todos os modelos OpenRouter gratuitos, Groq, NVIDIA e FreeLLMAPI disponíveis falharam ou foram reprovados. Último resultado: ' + lastFailure);
 }
