@@ -46,8 +46,11 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install application dependencies
-        run: npm ci --onnxruntime-node-install-cuda=skip
+      - name: Verify project npm config for CPU-only ONNX installation
+        run: test "$(npm config get onnxruntime-node-install-cuda)" = "skip"
+
+      - name: Install application dependencies using project npm config
+        run: npm ci
 
       - name: Run editorial quality tests
         run: |
