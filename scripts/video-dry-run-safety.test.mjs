@@ -5,7 +5,7 @@ const worker = readFileSync("video/scripts/process-video.mjs", "utf8");
 const workflow = readFileSync(".github/workflows/queue-linked-video-dry-run.yml", "utf8");
 
 assert.match(worker, /if \(process\.env\.DRY_RUN === 'true'\)/);
-assert.match(worker, /status: 'pending',[\s\S]{0,120}error_message: null,[\s\S]{0,120}publish_at: null/);
+assert.match(worker, /status: 'pending',[\s\S]{0,120}error_message: null,[\s\S]{0,120}publish_at: null,[\s\S]{0,120}publication_mode: originalPublicationMode/);\nassert.match(worker, /DRY_RUN_ORIGINAL_PUBLICATION_MODE/);\nassert.match(worker, /publication_mode: dryRunOriginalMode/);\nassert.match(workflow, /DRY_RUN_ORIGINAL_PUBLICATION_MODE: \\$\\{\\{ steps\\.verify_queue\\.outputs\\.publication_mode \\}\\}/);\nassert.match(workflow, /publication_mode=\\$original_mode/);
 assert.match(worker, /\[DRY_RUN_RENDER_CONFIRMED\]/);
 assert.match(worker, /\[DRY_RUN_COMPLETED\]/);
 assert.match(worker, /if \(dryRun && \(!manualRun \|\| !videoId\)\)/);
