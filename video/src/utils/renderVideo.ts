@@ -1,6 +1,7 @@
 import type { EditorialScene, EditorialSubtitle } from '../compositions/EditorialReview';
 import type { ComparisonSceneData, SubtitleEntry } from '../compositions/ComparisonVideo';
 import { resolveSceneTimings } from './timing';
+import { bindManifestoV3StoryboardToRemotion } from './manifesto-v3-remotion';
 import { planVetorSceneMixes } from '../../scripts/visual-sequence-planner.mjs';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition, ensureBrowser } from '@remotion/renderer';
@@ -37,6 +38,8 @@ interface ReviewVideoData {
   visualTemplateId?: string;
   openingCreativeDirection?: import('../compositions/SceneCreativeTreatment').SceneCreativeDirection;
   closingCreativeDirection?: import('../compositions/SceneCreativeTreatment').SceneCreativeDirection;
+  openingManifestBeats?: import('./manifesto-v3-remotion').ManifestoV3BeatFrame[];
+  closingManifestBeats?: import('./manifesto-v3-remotion').ManifestoV3BeatFrame[];
 }
 
 interface ComparisonVideoData {
@@ -224,6 +227,15 @@ async function main() {
         { defaultHookSeconds: 3, tailSeconds: 8 },
       );
       console.log('[Remotion] Tempos de cena: ' + (timings.exact ? 'exatos da narração' : 'nominais do roteiro (sem tempo exato)') + '.');
+      const manifestoBinding = bindManifestoV3StoryboardToRemotion(
+        rawData.v3Storyboard,
+        timings.scenes,
+        fps,
+        Math.round(timings.hookDuration * fps),
+        Math.round(timings.totalDuration * fps),
+      );
+      console.log('[Remotion] Manifesto V3 beats bound: ' + manifestoBinding.boundBeatCount + '/' + manifestoBinding.sourceBeatCount +
+        ' (opening=' + manifestoBinding.openingManifestBeats.length + ', closing=' + manifestoBinding.closingManifestBeats.length + ').');
 
       videoData = {
         type,
@@ -237,7 +249,9 @@ async function main() {
         category: rawData.category,
         hook: rawData.hook,
         hookDuration: timings.hookDuration,
-        scenes: timings.scenes,
+        scenes: manifestoBinding.scenes,
+        openingManifestBeats: manifestoBinding.openingManifestBeats,
+        closingManifestBeats: manifestoBinding.closingManifestBeats,
         callToAction: rawData.callToAction,
         audioUrl: rawData.audioUrl,
         subtitleEntries: rawData.subtitleEntries,
