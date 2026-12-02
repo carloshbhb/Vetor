@@ -15,7 +15,7 @@ export function computePublishSlot(usedPublishAts = [], now = new Date(), slotsE
     if (hour === '24') hour = '00';
     return {
       year: get('year'), month: get('month'), day: get('day'),
-      hour, minute,
+      hour, minute: get('minute'),
     };
   };
 
