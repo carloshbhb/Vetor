@@ -134,6 +134,7 @@ assert.ok(claimBlock.includes('.in("status", manualOverride ? ["pending", "faile
 assert.ok(claimBlock.includes('.is("youtube_video_id", null)'));
 assert.ok(claimBlock.includes('.is("youtube_url", null)'));
 assert.ok(claimBlock.includes('.contains("media_assets"'));
+assert.ok(claimBlock.includes('const eligibleClaim = manualOverride ? claimQuery : claimQuery.lte("scheduled_at", claimedAt)'));
 assert.ok(claimBlock.includes('status: "processing"'));
 assert.ok(processVideo.includes("queueApi('claim', { id, manualOverride, format })"));
 assert.ok(processVideo.includes("claimVideo(video.id, manualRun, publicationFormat)"));
