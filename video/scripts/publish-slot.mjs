@@ -2,7 +2,7 @@ export function computePublishSlot(usedPublishAts = [], now = new Date(), slotsE
   const slots = String(slotsEnv || '10:00,11:30,13:00,14:30,16:00,17:30,19:00,20:30,21:30,22:30')
     .split(',')
     .map((value) => value.trim())
-    .filter((value) => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value));
+    .filter((value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value));
 
   const brtParts = (date) => {
     const parts = new Intl.DateTimeFormat('en-US', {
