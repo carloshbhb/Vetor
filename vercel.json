@@ -29,5 +29,6 @@
       "fix/landscape-safe-zone-global-clip": false,
       "feat/remotion-consumes-manifesto-v3": false
     }
-  }
+  },
+  "installCommand": "npm install --onnxruntime-node-install-cuda=skip"
 }
