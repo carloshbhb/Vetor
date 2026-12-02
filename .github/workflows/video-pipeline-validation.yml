@@ -11,6 +11,8 @@ on:
       - "src/app/api/cron/generate-video-script/route.ts"
       - "src/lib/script-generator.ts"
       - "scripts/script-generator-budget.test.ts"
+      - "scripts/video-dry-run-safety.test.mjs"
+      - ".github/workflows/queue-linked-video-dry-run.yml"
       - "src/app/api/cron/video-queue-worker/route.ts"
       - "scripts/video-queue-quota.test.ts"
       - "src/lib/trend-product-relevance.ts"
@@ -112,6 +114,9 @@ jobs:
 
       - name: Validate format, affiliate-link and chapter contracts
         run: node video/scripts/video-format.test.mjs
+
+      - name: Validate queue-linked dry-run cannot publish
+        run: node scripts/video-dry-run-safety.test.mjs
 
       - name: Validate worker and renderer JavaScript syntax
         run: |

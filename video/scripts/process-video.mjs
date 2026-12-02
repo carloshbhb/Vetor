@@ -915,6 +915,7 @@ async function processVideo(video) {
   console.log(`   ID: ${video.id}`);
   console.log(`   Hook: ${video.script_hook}`);
 
+  const dryRunOriginalMode = process.env.DRY_RUN === 'true' ? process.env.DRY_RUN_ORIGINAL_PUBLICATION_MODE : undefined;
   await updateVideoStatus(video.id, { status: 'processing', started_at: new Date().toISOString(), error_message: null });
   const publicAudioPath = path.resolve('video/public/tmp', `video-${video.id}.mp3`);
   const videoFormat = resolveVideoFormat(video.media_assets);
@@ -943,7 +944,7 @@ async function processVideo(video) {
       } catch (error) {
         const message = (error instanceof Error ? error.message : String(error)).slice(0, 500);
         console.error('[RESEARCH_FAILED] slug=' + reviewSlug + ' reason=' + message);
-        await updateVideoStatus(video.id, { status: 'pending', error_message: '[RESEARCH_FAILED] ' + message });
+        await updateVideoStatus(video.id, { status: 'pending', error_message: '[RESEARCH_FAILED] ' + message, ...(dryRunOriginalMode ? { publication_mode: dryRunOriginalMode } : {}) });
         return false;
       }
     } else {
@@ -1335,6 +1336,32 @@ async function processVideo(video) {
       runRemotionQualityGate(videoPath, videoData.subtitleEntries, videoFormat, video.id, videoData);
     }
 
+    // Queue-linked QA mode: render and validate the real queued item, but never
+    // contact YouTube or reserve a publication slot. Restore it to pending so a
+    // later authorized publishing run can process it normally.
+    if (process.env.DRY_RUN === 'true') {
+      processingStage = 'finalização do dry-run';
+      const stat = fs.statSync(videoPath);
+      if (stat.size < 10000) throw new Error('[DRY_RUN] MP4 final ausente ou inválido.');
+      const originalPublicationMode = process.env.DRY_RUN_ORIGINAL_PUBLICATION_MODE;
+      if (originalPublicationMode !== 'automatic' && originalPublicationMode !== 'manual') {
+        throw new Error('[DRY_RUN] publication_mode original ausente ou inválido; recusando restaurar a fila com estado incorreto.');
+      }
+      await updateVideoStatus(video.id, {
+        status: 'pending',
+        error_message: null,
+        publish_at: null,
+        publication_mode: originalPublicationMode,
+      });
+      console.log('[DRY_RUN_RENDER_CONFIRMED] queue_id=' + video.id +
+        ' mp4=' + videoPath + ' bytes=' + stat.size +
+        ' format=' + videoFormat + ' storyboard=' + (v3StoryboardPath || 'not-applicable'));
+      if (fs.existsSync(audioDir)) fs.rmSync(audioDir, { recursive: true });
+      if (fs.existsSync(publicAudioPath)) fs.unlinkSync(publicAudioPath);
+      for (const assetPath of temporaryVisualAssets) if (fs.existsSync(assetPath)) fs.unlinkSync(assetPath);
+      return true;
+    }
+
     processingStage = 'upload YouTube';
     console.log('   [4/4] Upload para YouTube...');
 
@@ -1465,6 +1492,7 @@ async function processVideo(video) {
     await updateVideoStatus(video.id, {
       status: 'failed',
       error_message: diagnostic,
+      ...(dryRunOriginalMode ? { publication_mode: dryRunOriginalMode } : {}),
     });
     if (fs.existsSync(publicAudioPath)) fs.unlinkSync(publicAudioPath);
     const failedAudioDir = path.resolve(`/tmp/video-${video.id}`);
@@ -1505,12 +1533,24 @@ async function main() {
     return;
   }
 
-  // Check auth and enforce the local daily cap. Matrix workers skip the shared
-  // comment-retry pass because the workflow executes it once before fan-out.
-  await verifyYouTubeOAuth();
-  if (process.env.SKIP_PENDING_CTA_RETRY !== 'true') await retryPendingCtaComments();
-
+  // A queue-linked dry run is restricted to one explicitly selected manual item.
+  // It does not require YouTube OAuth and cannot upload or consume scheduled quota.
+  const dryRun = process.env.DRY_RUN === 'true';
   const manualRun = process.env.MANUAL_RUN === 'true';
+  const videoId = process.env.VIDEO_ID;
+  if (dryRun && (!manualRun || !videoId)) {
+    throw new Error('[DRY_RUN] Exige MANUAL_RUN=true e VIDEO_ID explícito; lote automático é proibido.');
+  }
+  if (dryRun && !['automatic', 'manual'].includes(process.env.DRY_RUN_ORIGINAL_PUBLICATION_MODE || '')) {
+    throw new Error('[DRY_RUN] Exige publication_mode original válido para restaurar a fila sem alterar a programação.');
+  }
+
+  // Check auth and retry comments only for real publishing runs.
+  if (!dryRun) {
+    await verifyYouTubeOAuth();
+    if (process.env.SKIP_PENDING_CTA_RETRY !== 'true') await retryPendingCtaComments();
+  }
+
   const publicationFormat = process.env.PUBLICATION_FORMAT === 'short' ? 'short' : 'long';
   const quota = await queueApi('quota', { format: publicationFormat });
   if (!manualRun && Number(quota.remaining) <= 0) {
@@ -1521,7 +1561,6 @@ async function main() {
     console.log(`[MANUAL_RUN] Execução manual autorizada; não consome a cota automática de ${quota.dailyLimit}/dia para o formato ${publicationFormat}. Limite deste lote: 5 vídeos. Publicações automáticas hoje: ${quota.completedToday}/${quota.dailyLimit}.`);
   }
 
-  const videoId = process.env.VIDEO_ID;
   if (manualRun && videoId) {
     const manualSelection = await queueApi('markManual', { videoId });
     if (!manualSelection.success) {
@@ -1616,6 +1655,8 @@ async function main() {
   } else if (processedCount === 0) {
     console.error('\n[NO_UPLOADS_THIS_RUN] Nenhum vídeo foi processado; encerrando com erro para não sinalizar sucesso sem upload.');
     process.exitCode = 2;
+  } else if (dryRun) {
+    console.log(`\n[DRY_RUN_COMPLETED] ${processedCount} vídeo(s) renderizado(s) e aprovado(s) no QA; nenhum upload foi realizado.`);
   } else {
     console.log(`\n✅ Processamento concluído sem falhas: ${processedCount} vídeo(s) processado(s); confira as URLs de upload registradas acima.`);
   }
