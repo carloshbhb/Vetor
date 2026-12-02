@@ -30,5 +30,6 @@
       "feat/remotion-consumes-manifesto-v3": false,
       "fix/vercel-skip-onnx-cuda-install": false
     }
-  }
+  },
+  "installCommand": "npm install --onnxruntime-node-install=skip --onnxruntime-node-install-cuda=skip"
 }
