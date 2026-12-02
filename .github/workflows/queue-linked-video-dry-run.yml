@@ -69,6 +69,7 @@ jobs:
           npm ci
 
       - name: Wait for exact Production commit and verify queue item
+        id: verify_queue
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           VETOR_SITE_URL: https://www.vetor.blog
@@ -104,7 +105,13 @@ jobs:
             echo "::error::Item must exist and be pending; no queue mutation was made."
             exit 1
           }
-          echo "Confirmed one pending queue item. No publication action has been called."
+          original_mode="$(jq -r '.video.publication_mode // "automatic"' queue-item.json)"
+          case "$original_mode" in
+            automatic|manual) ;;
+            *) echo "::error::Unknown original publication_mode: $original_mode"; exit 1 ;;
+          esac
+          echo "publication_mode=$original_mode" >> "$GITHUB_OUTPUT"
+          echo "Confirmed one pending queue item (publication_mode=$original_mode). No publication action has been called."
 
       - name: Render and QA the selected queue item (strict dry-run)
         env:
@@ -114,6 +121,7 @@ jobs:
           PUBLICATION_FORMAT: ${{ inputs.format }}
           MANUAL_RUN: "true"
           DRY_RUN: "true"
+          DRY_RUN_ORIGINAL_PUBLICATION_MODE: ${{ steps.verify_queue.outputs.publication_mode }}
           MAX_VIDEOS: "1"
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
