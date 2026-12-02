@@ -66,5 +66,23 @@
     "pg": "^8.23.0",
     "tsx": "^4.23.13",
     "typescript": "^5.0.0"
+  },
+  "allowScripts": {
+    "@google/genai@1.52.0": false,
+    "onnxruntime-node@1.21.0": false,
+    "onnxruntime-node@1.30.0": false,
+    "sharp@0.34.5": false,
+    "sharp@0.35.4": false,
+    "agentdb@3.0.0-alpha.20": false,
+    "better-sqlite3@11.10.0": false,
+    "better-sqlite3@13.0.3": false,
+    "agentic-flow@2.1.3": false,
+    "argon2@0.44.0": false,
+    "esbuild@0.28.2": false,
+    "hnswlib-node@3.0.0": false,
+    "protobufjs@7.6.6": false,
+    "tldjs@2.3.2": false,
+    "unrs-resolver@1.12.2": false,
+    "fsevents@2.3.3": false
   }
 }
