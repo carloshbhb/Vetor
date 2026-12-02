@@ -27,7 +27,8 @@
       "feat/scene-pixel-fx-atmosphere": false,
       "feat/github-actions-remotion-render-farm": false,
       "fix/landscape-safe-zone-global-clip": false,
-      "feat/remotion-consumes-manifesto-v3": false
+      "feat/remotion-consumes-manifesto-v3": false,
+      "fix/vercel-skip-onnx-cuda-install": false
     }
   }
 }
