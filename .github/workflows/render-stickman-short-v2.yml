@@ -1,0 +1,107 @@
+name: Render Stickman Motion Engine V2 Pilot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "video/src/stickman-short/**"
+      - "video/src/Root.tsx"
+      - "video/package.json"
+      - ".github/workflows/render-stickman-short-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stickman-short-v2-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Setup FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+
+      - name: Install video dependencies
+        working-directory: video
+        run: npm ci
+
+      - name: Typecheck video project
+        working-directory: video
+        run: npx tsc --noEmit
+
+      - name: Test stickman timeline and V2 rig
+        working-directory: video
+        run: npm run test:stickman-short
+
+      - name: Prepare Remotion browser
+        working-directory: video
+        run: npx remotion browser ensure --log info
+
+      - name: Render focused acting and face stills
+        working-directory: video
+        run: |
+          mkdir -p out
+          npx remotion still src/Root.tsx StickmanWorkSleepRepeat out/office-face-frame-000.png --frame=0 --log=error
+          npx remotion still src/Root.tsx StickmanWorkSleepRepeat out/bed-face-frame-400.png --frame=400 --log=error
+
+      - name: Render 692-frame vertical pilot
+        working-directory: video
+        run: |
+          mkdir -p out
+          npx remotion render src/Root.tsx StickmanWorkSleepRepeat out/stickman-work-sleep-repeat-v2.mp4 --codec=h264 --log=error
+
+      - name: Validate MP4 metadata
+        working-directory: video
+        run: |
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt \
+            -show_entries format=duration \
+            -of json out/stickman-work-sleep-repeat-v2.mp4 > out/ffprobe.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const probe = JSON.parse(fs.readFileSync('out/ffprobe.json', 'utf8'));
+          const stream = probe.streams?.[0];
+          const duration = Number(probe.format?.duration);
+          const expected = {codec_name: 'h264', width: 1080, height: 1920, r_frame_rate: '30/1', pix_fmt: 'yuv420p'};
+          for (const [key, value] of Object.entries(expected)) {
+            if (stream?.[key] !== value) throw new Error(key + ': expected ' + value + ', got ' + stream?.[key]);
+          }
+          if (!Number.isFinite(duration) || Math.abs(duration - (692 / 30)) > 0.08) {
+            throw new Error('Expected 692 frames / 23.0667 seconds, got ' + duration);
+          }
+          console.log('MP4 verified:', JSON.stringify({ ...expected, duration }));
+          NODE
+
+      - name: Generate 25-frame contact sheet
+        working-directory: video
+        run: |
+          ffmpeg -y -i out/stickman-work-sleep-repeat-v2.mp4 \
+            -vf "select='not(mod(n,28))',scale=270:480,tile=5x5" \
+            -frames:v 1 -q:v 2 out/stickman-work-sleep-repeat-v2-contact-sheet.jpg
+
+      - name: Upload pilot artifact only
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-motion-engine-v2-pilot
+          path: |
+            video/out/stickman-work-sleep-repeat-v2.mp4
+            video/out/stickman-work-sleep-repeat-v2-contact-sheet.jpg
+            video/out/ffprobe.json
+            video/out/office-face-frame-000.png
+            video/out/bed-face-frame-400.png
+          if-no-files-found: error
+          retention-days: 7
