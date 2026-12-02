@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { bindManifestoV3StoryboardToRemotion } from '../src/utils/manifesto-v3-remotion.ts';
+import { bindManifestoV3StoryboardToRemotion, motionPresetForManifestoV3Beat } from '../src/utils/manifesto-v3-remotion.ts';
 
 const storyboard = {
   meta: { manifest_version: 'V3', fps: 30 },
@@ -65,5 +65,10 @@ const invalid = bindManifestoV3StoryboardToRemotion({
 }, scenes, 30, 60, 330);
 assert.equal(invalid.sourceBeatCount, 2);
 assert.equal(invalid.boundBeatCount, 0);
+
+
+assert.equal(motionPresetForManifestoV3Beat({ cameraMotion: 'macro zoom 1.00 to 1.12; cubic ease-out', shotTreatment: 'macro_zoom_callout' }), 'push-in');
+assert.equal(motionPresetForManifestoV3Beat({ cameraMotion: 'foreground 1.00x, midground 0.65x drift', shotTreatment: 'depth_parallax' }), 'float');
+assert.equal(motionPresetForManifestoV3Beat({ cameraMotion: 'connector reveal; progress sweep', shotTreatment: 'process_flow' }), 'pan-right');
 
 console.log('Manifesto V3 -> Remotion frame binding tests passed');
