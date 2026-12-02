@@ -177,7 +177,7 @@ const SceneTransition: React.FC<{ kind: string; accent: string }> = ({ kind, acc
 export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, sceneText, metric, manifestBeats = [] }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  if (!plan) return null;
+  if (!plan) return manifestBeats.length ? <ManifestoV3BeatOverlay beats={manifestBeats} accent={accent} /> : null;
 
   const variant = plan.renderPlan?.renderer === 'three-product' ? null : pickThreeVariant(plan);
   const threeOpacity = interpolate(frame, [0, 10, 26], [0, 0.9, 0.58], { extrapolateRight: 'clamp' });
