@@ -5,6 +5,7 @@ import { StickmanReviewLandscape } from './compositions/StickmanReviewLandscape'
 import { ComparisonVideo, calculateComparisonMetadata } from './compositions/ComparisonVideo';
 import { TemplateShowcase } from './compositions/TemplateShowcase';
 import { MixedCreativePilot } from './compositions/MixedCreativePilot';
+import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat3D';
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 
 // Brand fonts come from public/fonts (no network at render time).
@@ -19,6 +20,14 @@ const ComparisonVideoAny = ComparisonVideo as any;
 export const RemotionRoot = () => {
   return (
     <>
+      <Composition
+        id="StickmanWorkSleepRepeat"
+        component={StickmanWorkSleepRepeat}
+        durationInFrames={692}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="ReviewVideo"
         component={ReviewVideoAny}
