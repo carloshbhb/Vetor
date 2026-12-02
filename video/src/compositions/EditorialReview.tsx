@@ -21,6 +21,7 @@ import {
 } from '../utils/visual-storyboard';
 import { fonts } from '../styles/fonts';
 import { SceneCreativeTreatment, type SceneCreativeDirection } from './SceneCreativeTreatment';
+import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
 import { resolveMediaSource } from '../utils/media-source';
 import { fitHeadlineSize, headlineFromText, toHeadline, truncateHeadline } from '../utils/scene-headline';
 
@@ -37,6 +38,8 @@ export type EditorialScene = {
   visualTemplates?: string[];
   /** Scene-level art direction may combine several independent visual templates. */
   creativeDirection?: SceneCreativeDirection;
+  /** V3 beats mapped to local frames within this scene's Remotion Sequence. */
+  manifestBeats?: ManifestoV3BeatFrame[];
 };
 
 export type EditorialSubtitle = {
@@ -69,6 +72,8 @@ export type EditorialReviewProps = {
   visualTemplateId?: string;
   openingCreativeDirection?: SceneCreativeDirection;
   closingCreativeDirection?: SceneCreativeDirection;
+  openingManifestBeats?: ManifestoV3BeatFrame[];
+  closingManifestBeats?: ManifestoV3BeatFrame[];
 };
 
 const colors = {
@@ -346,6 +351,7 @@ const FeatureScene: React.FC<{
         label={label}
         sceneText={scene.text}
         metric={metric}
+        manifestBeats={scene.manifestBeats || []}
       />
 
       <div
@@ -520,6 +526,7 @@ export const EditorialReview: React.FC<EditorialReviewProps> = (props) => {
           label={props.hook}
           sceneText={props.hook}
           metric={null}
+          manifestBeats={props.openingManifestBeats || []}
         />
       </Sequence>
       {props.scenes.map((scene, index) => {
@@ -556,6 +563,7 @@ export const EditorialReview: React.FC<EditorialReviewProps> = (props) => {
           label="VEREDITO FINAL"
           sceneText={props.callToAction}
           metric={null}
+          manifestBeats={props.closingManifestBeats || []}
         />
       </Sequence>
       <SubtitleOverlay entries={props.subtitleEntries} frame={frame} fps={fps} />
