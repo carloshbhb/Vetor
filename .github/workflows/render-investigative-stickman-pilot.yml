@@ -7,16 +7,24 @@ on:
     paths:
       - "video/src/compositions/InvestigativeStickmanPilot.tsx"
       - "video/src/compositions/investigative-stickman-scenes.ts"
+      - "video/src/compositions/investigative-pilot-content.ts"
+      - "video/src/compositions/__fixtures__/investigative-queue-props.json"
       - "video/src/theme/**"
       - "video/src/Root.tsx"
+      - "video/src/utils/renderVideo.ts"
+      - "video/src/utils/resolve-composition-id.ts"
       - ".github/workflows/render-investigative-stickman-pilot.yml"
   pull_request:
     branches: [main]
     paths:
       - "video/src/compositions/InvestigativeStickmanPilot.tsx"
       - "video/src/compositions/investigative-stickman-scenes.ts"
+      - "video/src/compositions/investigative-pilot-content.ts"
+      - "video/src/compositions/__fixtures__/investigative-queue-props.json"
       - "video/src/theme/**"
       - "video/src/Root.tsx"
+      - "video/src/utils/renderVideo.ts"
+      - "video/src/utils/resolve-composition-id.ts"
       - ".github/workflows/render-investigative-stickman-pilot.yml"
   workflow_dispatch:
 
@@ -89,6 +97,39 @@ jobs:
             throw new Error(`Expected 60 seconds, got ${duration}`);
           }
           console.log('MP4 validated:', JSON.stringify({...expected,duration}));
+          NODE
+
+      - name: Render investigative pilot (queue mode, 15 seconds)
+        working-directory: video
+        env:
+          REMOTION_GL: angle
+        run: |
+          set -euo pipefail
+          npx remotion render src/Root.tsx InvestigativeStickmanPilot out/investigative-stickman-pilot-queue.mp4 \
+            --props=src/compositions/__fixtures__/investigative-queue-props.json \
+            --codec=h264 --pixel-format=yuv420p --log=error
+
+      - name: Validate queue-mode MP4 with ffprobe
+        working-directory: video
+        run: |
+          set -euo pipefail
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt \
+            -show_entries format=duration \
+            -of json out/investigative-stickman-pilot-queue.mp4 > out/ffprobe-queue.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const probe = JSON.parse(fs.readFileSync('out/ffprobe-queue.json', 'utf8'));
+          const stream = probe.streams?.[0];
+          const duration = Number(probe.format?.duration);
+          const expected = {codec_name:'h264', width:1080, height:1920, r_frame_rate:'30/1', pix_fmt:'yuv420p'};
+          for (const [key,value] of Object.entries(expected)) {
+            if (stream?.[key] !== value) throw new Error(`${key}: expected ${value}, got ${stream?.[key]}`);
+          }
+          if (!Number.isFinite(duration) || Math.abs(duration - 15) > 1) {
+            throw new Error(`Expected ~15 seconds, got ${duration}`);
+          }
+          console.log('Queue-mode MP4 validated:', JSON.stringify({...expected,duration}));
           NODE
 
       - name: Generate contact sheet for visual QA
