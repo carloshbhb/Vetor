@@ -70,7 +70,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL }}
           FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
-          FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto:smart' }}
+          FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto' }}
           NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b' }}
           NVIDIA_FALLBACK_MODEL: ${{ vars.NVIDIA_FALLBACK_MODEL || 'nvidia/nemotron-3-super-120b-a12b' }}
           NEXT_PUBLIC_SUPABASE_URL: https://jcfbkwnkruncefrnnwqv.supabase.co
