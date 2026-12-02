@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { productUrl, scheduledAt, bestSellers } = body;
-    const visualStyle = body.visualStyle === 'stickman' ? 'stickman' : 'standard';
+    const visualStyle = ['stickman','investigative'].includes(body.visualStyle) ? body.visualStyle : 'standard';
     const validEngines = new Set(['auto', 'remotion', 'hyperframes', 'lemo-opuscar']);
     const renderEngine = typeof body.renderEngine === 'string' && validEngines.has(body.renderEngine) ? body.renderEngine : 'auto';
     const lemoStyleId = typeof body.lemoStyleId === 'string' ? body.lemoStyleId.trim().toLowerCase() : '';
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     if (body.renderEngine !== undefined && !validEngines.has(body.renderEngine)) {
       return NextResponse.json({ error: 'Motor de renderização inválido.' }, { status: 400 });
     }
-    if (visualStyle === 'stickman' && !['auto', 'remotion'].includes(renderEngine)) {
+    if ((visualStyle === 'stickman' || visualStyle === 'investigative') && !['auto', 'remotion'].includes(renderEngine)) {
       return NextResponse.json({ error: 'O estilo Stickman é exclusivo do Remotion.' }, { status: 400 });
     }
 

@@ -73,7 +73,7 @@ export default function AdminVideosPage() {
   const [saving, setSaving] = useState(false);
   const [workingOn, setWorkingOn] = useState("");
   const [newUrl, setNewUrl] = useState("");
-  const [visualStyle, setVisualStyle] = useState<"standard" | "stickman">("standard");
+  const [visualStyle, setVisualStyle] = useState<"standard" | "stickman" | "investigative">("standard");
   const [renderEngine, setRenderEngine] = useState<RenderEngine>("auto");
   const [lemoStyleId, setLemoStyleId] = useState("");
   const [error, setError] = useState("");
@@ -277,17 +277,18 @@ export default function AdminVideosPage() {
             />
             <select
               value={visualStyle}
-              onChange={(event) => { const next = event.target.value as "standard" | "stickman"; setVisualStyle(next); if (next === "stickman") setRenderEngine("remotion"); }}
+              onChange={(event) => { const next = event.target.value as "standard" | "stickman" | "investigative"; setVisualStyle(next); if (next === "stickman" || next === "investigative") setRenderEngine("remotion"); }}
               aria-label="Estilo visual do vídeo"
               className="rounded-lg border border-border bg-[var(--surface2)] px-3 py-2.5 text-sm"
             >
               <option value="standard">Visual padrão do Vetor</option>
               <option value="stickman">Stickman 2D · vídeo longo 16:9</option>
+              <option value="investigative">Investigativo (vertical 9:16)</option>
             </select>
             <select
               value={renderEngine}
               onChange={(event) => setRenderEngine(event.target.value as RenderEngine)}
-              disabled={visualStyle === "stickman"}
+              disabled={visualStyle === "stickman" || visualStyle === "investigative"}
               aria-label="Motor de renderização"
               className="rounded-lg border border-border bg-[var(--surface2)] px-3 py-2.5 text-sm"
             >
@@ -296,7 +297,7 @@ export default function AdminVideosPage() {
               <option value="hyperframes">HyperFrames</option>
               <option value="lemo-opuscar">Lemo-Opuscar</option>
             </select>
-            <input type="text" value={lemoStyleId} onChange={(event) => setLemoStyleId(event.target.value)} placeholder="Estilo Lemo (ex.: ukiyoe, neon-tubes, dataviz)" aria-label="Estilo Lemo-Opuscar opcional" disabled={visualStyle === "stickman"} className="min-w-[220px] rounded-lg border border-border bg-[var(--surface2)] px-3 py-2.5 text-sm" />
+            <input type="text" value={lemoStyleId} onChange={(event) => setLemoStyleId(event.target.value)} placeholder="Estilo Lemo (ex.: ukiyoe, neon-tubes, dataviz)" aria-label="Estilo Lemo-Opuscar opcional" className="min-w-[220px] rounded-lg border border-border bg-[var(--surface2)] px-3 py-2.5 text-sm" />
             <button type="submit" disabled={saving} className="rounded-lg bg-[var(--amber)] px-4 py-2.5 text-sm font-bold text-black disabled:opacity-50">
               {saving ? "Agendando…" : "Agendar produto"}
             </button>

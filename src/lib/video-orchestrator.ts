@@ -9,7 +9,7 @@ import { scriptToSubtitles, type SubtitleEntry } from './script-generator';
 export interface VideoQueueInput {
   productUrl: string;
   scheduledAt?: string;
-  visualStyle?: 'standard' | 'stickman';
+  visualStyle?: 'standard' | 'stickman' | 'investigative';
   renderEngine?: 'auto' | 'remotion' | 'hyperframes' | 'lemo-opuscar';
 }
 
@@ -80,6 +80,12 @@ export async function createVideoJob(input: VideoQueueInput): Promise<VideoQueue
           mediaAssets.push(
             { type: 'publication_format', format: 'long' },
             { type: 'visual_style', style: 'stickman' },
+          );
+        }
+        if (input.visualStyle === 'investigative') {
+          mediaAssets.push(
+            { type: 'publication_format', format: 'short' },
+            { type: 'visual_style', style: 'investigative' },
           );
         }
         if (input.renderEngine && input.renderEngine !== 'auto') {
