@@ -2,7 +2,7 @@
 
 > **Persistent handoff for every new chat. Read this file first before continuing.**
 > Last verified: 2026-12-02 (America/Sao_Paulo).
-> Current main: 965c88b552dcf5ea1c6ec1e6756752daaed70b80.
+> Main revision checked immediately before this roadmap refresh: 687caac7081d4cd83efc75c2e4661e953233b43c. This documentation commit will advance main again; re-check GitHub HEAD and Production on the next resume.
 > Always report what is complete, what remains unverified, and the next action, including when resuming in a new chat.
 > Never equate a CI fixture, isolated creative pilot, GitHub artifact, or Vercel READY status with a production YouTube upload.
 
@@ -83,6 +83,9 @@
 - Root ONNX GPU downloads remain skipped on the CPU Vercel builder. Do not change the database or runtime behavior to solve npm install.
 - Latest verified code deployment: ID dpl_7u6Yd3YYFasEA6xTfgqaeCcN7Ym5; Production READY; branch main; commit e325ebe7d032a75b0afd225b97874a0d87f9fcbd. The documentation-only follow-up commit a23104cd1625cc3f141a28f01324516cb61bb079 has a new Production deployment dpl_6XxsXWmEWNHgaA3QoN7pthw9dttH which was BUILDING at the last check; verify it before marking the latest deployment state current.
 - Confirmed Production aliases: www.vetor.blog, vetor.blog (redirects to www), vetor-blog.vercel.app, plus main/project aliases.
+- The latest fully READY Production deployment verified before the documentation-only updates is dpl_6XxsXWmEWNHgaA3QoN7pthw9dttH for commit a23104cd1625cc3f141a28f01324516cb61bb079; it carries www.vetor.blog, vetor.blog and vetor-blog.vercel.app aliases.
+- The documentation commit 965c88b552dcf5ea1c6ec1e6756752daaed70b80 was still BUILDING at the last check; the subsequent docs commit 687caac7081d4cd83efc75c2e4661e953233b43c was QUEUED. Neither should be called READY without a fresh state check.
+- Vercel environment inventory was read with decryption disabled: FREELLMAPI_BASE_URL and FREELLMAPI_API_KEY are absent. GitHub connector does not support listing Actions secrets, so their existence is unknown. No persistent VPS/domain was provisioned by this work.
 - Build evidence: npm install passed; the install-scripts warning list disappeared after PR #57; Next.js compiled successfully; all 143 static pages were generated; serverless functions and static assets were collected; deployment completed.
 - Remaining non-blocking warnings include npm custom ONNX config keys (npm 11 does not recognize package-specific flags) and Next ESLint / img usage. These did not block the verified Production build.
 - No Preview deployment was created for PR #55 or PR #57; Preview remains disabled for implementation branches.
