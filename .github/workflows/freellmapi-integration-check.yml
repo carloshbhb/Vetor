@@ -6,7 +6,10 @@ on:
     paths:
       - 'src/lib/llm-provider.ts'
       - 'scripts/llm-provider-routing.test.ts'
+      - 'scripts/freellmapi-live-smoke.mjs'
+      - 'ops/freellmapi/**'
       - '.github/workflows/freellmapi-integration-check.yml'
+      - '.github/workflows/freellmapi-live-smoke.yml'
 
 permissions:
   contents: read
@@ -38,3 +41,5 @@ jobs:
             -e FREELLMAPI_DOMAIN=llm.example.com \
             -e ACME_EMAIL=ops@example.com \
             caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Check live smoke script syntax
+        run: node --check scripts/freellmapi-live-smoke.mjs
