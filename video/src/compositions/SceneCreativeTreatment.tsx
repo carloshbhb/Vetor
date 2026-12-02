@@ -9,6 +9,8 @@ import { HandDrawnMotionLayer, type HandDrawnStyle } from '../motion-graphics/Ha
 import { SHORTS_SAFE_ZONE } from '../utils/shorts-safe-zone';
 import { LANDSCAPE_OVERLAY_SAFE_ZONE } from '../utils/landscape-safe-zone';
 import { fitHeadlineSize, truncateHeadline } from '../utils/scene-headline';
+import { ManifestoV3BeatOverlay } from '../motion-graphics/ManifestoV3BeatOverlay';
+import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
 
 export type SceneCreativeDirection = {
   sceneId: string | number;
@@ -61,6 +63,7 @@ type Props = {
   label: string;
   sceneText: string;
   metric: string | null;
+  manifestBeats?: ManifestoV3BeatFrame[];
 };
 
 function includes(plan: SceneCreativeDirection, id: string) {
@@ -171,7 +174,7 @@ const SceneTransition: React.FC<{ kind: string; accent: string }> = ({ kind, acc
  * It is deliberately an overlay: the existing image gallery, real B-roll, narration,
  * subtitles and validated beat timing remain the underlying production system.
  */
-export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, sceneText, metric }) => {
+export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, sceneText, metric, manifestBeats = [] }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   if (!plan) return null;
@@ -340,6 +343,7 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
       ) : null}
 
       <SceneTransition kind={plan.transitionIn} accent={accent} />
+      <ManifestoV3BeatOverlay beats={manifestBeats} accent={accent} />
     </AbsoluteFill>
   );
 };
