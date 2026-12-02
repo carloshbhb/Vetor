@@ -12,6 +12,9 @@ import {
 import type { EditorialReviewProps, EditorialScene } from "./EditorialReview";
 import { resolveMediaSource } from "../utils/media-source";
 import { CharacterRig, sampleCharacterMotion, type CharacterAction, type CharacterExpression } from "../character-engine/CharacterAnimationEngine";
+import { resolveLemoTheme } from "../theme/lemo-theme";
+import { LemoThemeContext, useLemoTheme } from "../theme/lemo-theme-context";
+import { LemoTreatmentOverlay } from "../theme/LemoTreatmentOverlay";
 
 const C = {
   bg: "#070B12",
@@ -30,9 +33,10 @@ const C = {
 type Pose = "present" | "point" | "think" | "warning" | "celebrate";
 
 const SceneBackdrop: React.FC<{ tone?: "blue" | "warm" | "red" }> = ({ tone = "blue" }) => {
+  const theme = useLemoTheme();
   const tint = tone === "red" ? "rgba(255,107,112,.12)" : tone === "warm" ? "rgba(255,189,102,.12)" : "rgba(66,133,244,.18)";
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: "linear-gradient(125deg,#070B12 0%,#0D1625 58%,#080E18 100%)" }}>
+    <AbsoluteFill style={{ overflow: "hidden", background: "linear-gradient(125deg," + (theme.background ?? "#070B12") + " 0%,#0D1625 58%," + (theme.background ?? "#080E18") + " 100%)" }}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 72% 42%," + tint + " 0%,transparent 46%)" }} />
       <AbsoluteFill style={{ opacity: .16, backgroundImage: "linear-gradient(rgba(138,216,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(138,216,255,.12) 1px,transparent 1px)", backgroundSize: "80px 80px", maskImage: "linear-gradient(90deg,transparent,#000 45%,#000)" }} />
       <div style={{ position: "absolute", width: 760, height: 760, right: -260, top: -350, borderRadius: "50%", border: "1px solid rgba(138,216,255,.12)" }} />
@@ -117,11 +121,14 @@ const ProductHero: React.FC<{ image: string; frame: number; size?: number; crop?
   );
 };
 
-const Eyebrow: React.FC<{ children: React.ReactNode; tone?: "blue" | "warm" | "red" }> = ({ children, tone = "blue" }) => (
-  <div style={{ color: tone === "red" ? C.red : tone === "warm" ? C.amber : C.cyan, fontSize: 18, fontWeight: 950, letterSpacing: 4, textTransform: "uppercase" }}>
-    {children}
-  </div>
-);
+const Eyebrow: React.FC<{ children: React.ReactNode; tone?: "blue" | "warm" | "red" }> = ({ children, tone = "blue" }) => {
+  const theme = useLemoTheme();
+  return (
+    <div style={{ color: tone === "red" ? C.red : tone === "warm" ? C.amber : theme.accent ?? C.cyan, fontSize: 18, fontWeight: 950, letterSpacing: 4, textTransform: "uppercase" }}>
+      {children}
+    </div>
+  );
+};
 
 const MainTitle: React.FC<{ children: React.ReactNode; size?: number; width?: number }> = ({ children, size = 76, width = 780 }) => (
   <div style={{ maxWidth: width, marginTop: 23, color: C.white, fontSize: size, lineHeight: .98, fontWeight: 950, letterSpacing: -3.5 }}>
@@ -130,7 +137,8 @@ const MainTitle: React.FC<{ children: React.ReactNode; size?: number; width?: nu
 );
 
 const Tag: React.FC<{ children: React.ReactNode; tone?: "blue" | "warm" | "red" }> = ({ children, tone = "blue" }) => {
-  const color = tone === "red" ? C.red : tone === "warm" ? C.amber : C.cyan;
+  const theme = useLemoTheme();
+  const color = tone === "red" ? C.red : tone === "warm" ? C.amber : theme.accent ?? C.cyan;
   return (
     <div style={{ display: "inline-flex", padding: "12px 17px", border: "1px solid " + color + "55", borderRadius: 12, background: color + "16", color, fontSize: 19, fontWeight: 900, letterSpacing: 1 }}>
       {children}
@@ -138,19 +146,22 @@ const Tag: React.FC<{ children: React.ReactNode; tone?: "blue" | "warm" | "red" 
   );
 };
 
-const SceneMeta: React.FC<{ category: string; index: number; total: number }> = ({ category, index, total }) => (
-  <>
-    <div style={{ position: "absolute", top: 54, left: 74, color: "rgba(248,251,255,.72)", fontSize: 16, fontWeight: 900, letterSpacing: 3 }}>
-      VETOR / {category.toUpperCase()}
-    </div>
-    <div style={{ position: "absolute", top: 50, right: 76, color: "rgba(248,251,255,.62)", fontSize: 16, fontWeight: 900, letterSpacing: 2 }}>
-      {String(index).padStart(2, "0")} <span style={{ color: "rgba(248,251,255,.32)" }}>/ {String(total).padStart(2, "0")}</span>
-    </div>
-    <div style={{ position: "absolute", top: 89, left: 74, right: 76, height: 2, background: "rgba(255,255,255,.12)" }}>
-      <div style={{ height: "100%", width: ((index + 1) / total) * 100 + "%", background: "linear-gradient(90deg,#1C4FE0,#8AD8FF)" }} />
-    </div>
-  </>
-);
+const SceneMeta: React.FC<{ category: string; index: number; total: number }> = ({ category, index, total }) => {
+  const accent = useLemoTheme().accent ?? "#8AD8FF";
+  return (
+    <>
+      <div style={{ position: "absolute", top: 54, left: 74, color: "rgba(248,251,255,.72)", fontSize: 16, fontWeight: 900, letterSpacing: 3 }}>
+        VETOR / {category.toUpperCase()}
+      </div>
+      <div style={{ position: "absolute", top: 50, right: 76, color: "rgba(248,251,255,.62)", fontSize: 16, fontWeight: 900, letterSpacing: 2 }}>
+        {String(index).padStart(2, "0")} <span style={{ color: "rgba(248,251,255,.32)" }}>/ {String(total).padStart(2, "0")}</span>
+      </div>
+      <div style={{ position: "absolute", top: 89, left: 74, right: 76, height: 2, background: "rgba(255,255,255,.12)" }}>
+        <div style={{ height: "100%", width: ((index + 1) / total) * 100 + "%", background: `linear-gradient(90deg,#1C4FE0,${accent})` }} />
+      </div>
+    </>
+  );
+};
 
 const Entrance: React.FC<{ children: React.ReactNode; duration: number; tone?: "blue" | "warm" | "red" }> = ({ children, duration, tone = "blue" }) => {
   const frame = useCurrentFrame();
@@ -385,6 +396,7 @@ const OpeningAndClosing: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 17, stiffness: 90 } });
+  const theme = useLemoTheme();
   if (!closing) {
     return (
       <Entrance duration={duration}>
@@ -411,7 +423,7 @@ const OpeningAndClosing: React.FC<{
       <SceneMeta category={category} index={9} total={9} />
       <div style={{ position: "absolute", left: 100, top: 240, width: 730 }}>
         <Eyebrow>VEREDITO VETOR</Eyebrow>
-        <div style={{ marginTop: 22, color: C.cyan, fontSize: 142, lineHeight: .9, fontWeight: 1000, letterSpacing: -9 }}>{score.toFixed(1)}<span style={{ fontSize: 72 }}>/10</span></div>
+        <div style={{ marginTop: 22, color: theme.accent ?? C.cyan, fontSize: 142, lineHeight: .9, fontWeight: 1000, letterSpacing: -9 }}>{score.toFixed(1)}<span style={{ fontSize: 72 }}>/10</span></div>
         <MainTitle size={57} width={680}>{title}</MainTitle>
         <div style={{ marginTop: 25, maxWidth: 650, color: C.muted, fontSize: 26, fontWeight: 750, lineHeight: 1.25 }}>{callToAction}</div>
         <div style={{ marginTop: 32, display: "inline-flex", padding: "17px 24px", borderRadius: 14, color: "#fff", background: "linear-gradient(100deg,#1C4FE0,#4285F4)", fontSize: 18, fontWeight: 950, letterSpacing: 1 }}>
@@ -428,8 +440,9 @@ const OpeningAndClosing: React.FC<{
 
 const Caption: React.FC<{ text: string; progress: number }> = ({ text, progress }) => {
   const lift = interpolate(progress, [0, .12], [16, 0], { extrapolateRight: "clamp" });
+  const theme = useLemoTheme();
   return (
-    <div style={{ position: "absolute", left: 250, right: 250, bottom: 38, minHeight: 62, display: "flex", justifyContent: "center", alignItems: "center", padding: "12px 24px", borderRadius: 12, background: "rgba(3,8,16,.84)", border: "1px solid rgba(138,216,255,.25)", opacity: interpolate(progress, [0, .06, .9, 1], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), transform: "translateY(" + lift + "px)" }}>
+    <div style={{ position: "absolute", left: 250, right: 250, bottom: 38, minHeight: 62, display: "flex", justifyContent: "center", alignItems: "center", padding: "12px 24px", borderRadius: 12, background: "rgba(3,8,16,.84)", border: "1px solid " + (theme.accent ?? "rgba(138,216,255,.25)"), opacity: interpolate(progress, [0, .06, .9, 1], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), transform: "translateY(" + lift + "px)" }}>
       <div style={{ color: C.white, textAlign: "center", fontSize: 27, lineHeight: 1.2, fontWeight: 750, textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>{text}</div>
     </div>
   );
@@ -438,31 +451,35 @@ const Caption: React.FC<{ text: string; progress: number }> = ({ text, progress 
 export const StickmanReviewLandscape: React.FC<EditorialReviewProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = resolveLemoTheme(props.lemoStyleId);
   const image = props.productImages?.[0] || props.imageUrl;
   const hookFrames = Math.max(1, Math.round((props.hookDuration ?? 3) * fps));
   const scenesEndFrame = props.scenes.reduce((max, scene) => Math.max(max, scene.endFrame), hookFrames);
   const closingDuration = Math.max(1, Math.ceil(props.totalDuration * fps - scenesEndFrame));
   return (
-    <AbsoluteFill style={{ color: C.white, fontFamily: "Inter,DM Sans,Arial,sans-serif", background: C.bg }}>
-      <Audio src={resolveMediaSource(props.audioUrl)} volume={0.97} />
-      {props.musicUrl ? <Audio src={resolveMediaSource(props.musicUrl)} volume={0.055} /> : null}
-      <Sequence from={0} durationInFrames={hookFrames} premountFor={fps}>
-        <OpeningAndClosing title={props.title} category={props.category} hook={props.hook} image={image} score={props.score} callToAction={props.callToAction} duration={hookFrames} />
-      </Sequence>
-      {props.scenes.map((scene, index) => (
-        <Sequence key={scene.id} from={scene.startFrame} durationInFrames={Math.max(1,scene.endFrame-scene.startFrame)} premountFor={fps}>
-          <FeatureScene scene={scene} index={index} count={props.scenes.length} category={props.category} image={props.productImages?.[index % Math.max(1,props.productImages.length)] || image} />
+    <AbsoluteFill style={{ color: C.white, fontFamily: "Inter,DM Sans,Arial,sans-serif", background: theme.background ?? C.bg }}>
+      <LemoThemeContext.Provider value={theme}>
+        <Audio src={resolveMediaSource(props.audioUrl)} volume={0.97} />
+        {props.musicUrl ? <Audio src={resolveMediaSource(props.musicUrl)} volume={0.055} /> : null}
+        <Sequence from={0} durationInFrames={hookFrames} premountFor={fps}>
+          <OpeningAndClosing title={props.title} category={props.category} hook={props.hook} image={image} score={props.score} callToAction={props.callToAction} duration={hookFrames} />
         </Sequence>
-      ))}
-      <Sequence from={scenesEndFrame} durationInFrames={closingDuration} premountFor={fps}>
-        <OpeningAndClosing closing title={props.title} hook={props.hook} category={props.category} image={image} score={props.score} callToAction={props.callToAction} duration={closingDuration} />
-      </Sequence>
-      {props.subtitleEntries.map((entry, index) => {
-        const time = frame / fps;
-        if (time < entry.start || time >= entry.end) return null;
-        const progress = (time - entry.start) / Math.max(.01, entry.end - entry.start);
-        return <Caption key={index} text={entry.text} progress={progress} />;
-      })}
+        {props.scenes.map((scene, index) => (
+          <Sequence key={scene.id} from={scene.startFrame} durationInFrames={Math.max(1,scene.endFrame-scene.startFrame)} premountFor={fps}>
+            <FeatureScene scene={scene} index={index} count={props.scenes.length} category={props.category} image={props.productImages?.[index % Math.max(1,props.productImages.length)] || image} />
+          </Sequence>
+        ))}
+        <Sequence from={scenesEndFrame} durationInFrames={closingDuration} premountFor={fps}>
+          <OpeningAndClosing closing title={props.title} hook={props.hook} category={props.category} image={image} score={props.score} callToAction={props.callToAction} duration={closingDuration} />
+        </Sequence>
+        {props.subtitleEntries.map((entry, index) => {
+          const time = frame / fps;
+          if (time < entry.start || time >= entry.end) return null;
+          const progress = (time - entry.start) / Math.max(.01, entry.end - entry.start);
+          return <Caption key={index} text={entry.text} progress={progress} />;
+        })}
+      </LemoThemeContext.Provider>
+      <LemoTreatmentOverlay treatment={theme.treatment} accent={theme.accent ?? C.cyan} />
     </AbsoluteFill>
   );
 };

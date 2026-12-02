@@ -938,6 +938,11 @@ export function resolveLemoStyle(value) {
  * (ex.: `stickman`), e um valor que não normaliza (ex.: `stickman` ou um slug
  * removido do catálogo) não anula os demais candidatos — cada candidato é
  * normalizado individualmente e o primeiro id válido vence.
+ *
+ * Precedência intencional: o fallback de estilo do roteiro (`scriptStyleFallback`)
+ * agora vence um `visual_style` válido — mudança deliberada em relação ao antigo
+ * `.find()` de primeira correspondência, em que o `visual_style` que aparecia
+ * antes no array prevalecia sobre o fallback do roteiro.
  */
 export function resolveLemoStyleIdFromAssets(mediaAssets, scriptStyleFallback = "") {
   const assets = Array.isArray(mediaAssets) ? mediaAssets : [];

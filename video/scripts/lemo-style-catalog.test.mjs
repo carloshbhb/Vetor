@@ -47,4 +47,8 @@ assert.equal(resolveLemoStyleIdFromAssets([{ type: "visual_style", style: "neon-
 assert.equal(resolveLemoStyleIdFromAssets(null, "ukiyoe"), "ukiyoe");
 assert.equal(resolveLemoStyleIdFromAssets(undefined, ""), null);
 assert.equal(resolveLemoStyleIdFromAssets("not-an-array", "ukiyoe"), "ukiyoe");
+
+// Precedence contract: lemo_style asset > script fallback > visual_style asset.
+assert.equal(resolveLemoStyleIdFromAssets([{ type: 'visual_style', style: 'neon-tubes' }], 'ukiyoe'), 'ukiyoe');
+assert.equal(resolveLemoStyleIdFromAssets([{ type: 'lemo_style', style: 'dataviz' }, { type: 'visual_style', style: 'neon-tubes' }], 'ukiyoe'), 'dataviz');
 console.log("[lemo-style-catalog] 99 styles, 15 visual families, aliases and image-generation flags passed.");
