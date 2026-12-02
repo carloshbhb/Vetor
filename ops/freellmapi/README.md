@@ -76,7 +76,7 @@ From the Vetor checkout, put the values in a protected local `.env.local`, then 
 
 ## Operations
 
-- Keep Docker and the upstream image updated; pin a release tag instead of `latest` if you need controlled upgrades.
+- Keep the pinned `v0.16.55` image until an upgrade has been reviewed; update the tag deliberately, then repeat the models and JSON-chat smoke tests.
 - Back up the named `freellmapi-data` volume and the `.env` encryption key together.
 - Never expose port 3001 on a public interface.
 - Keep the public VPS firewall limited to 22 (or your SSH port), 80 and 443.
