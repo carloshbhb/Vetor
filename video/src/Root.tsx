@@ -7,6 +7,7 @@ import { TemplateShowcase } from './compositions/TemplateShowcase';
 import { MixedCreativePilot } from './compositions/MixedCreativePilot';
 import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat3D';
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
+import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 
 // Brand fonts come from public/fonts (no network at render time).
 import './styles/loadFonts';
@@ -115,6 +116,14 @@ export const RemotionRoot = () => {
         height={1080}
         calculateMetadata={calculateCharacterPilotMetadata}
         defaultProps={{ audioUrl: '', audioDurationSeconds: 75 }}
+      />
+      <Composition
+        id="InvestigativeStickmanPilot"
+        component={InvestigativeStickmanPilot}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
       />
       <Composition
         id="StickmanReviewLandscape"
