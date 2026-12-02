@@ -1,6 +1,6 @@
 # FreeLLMAPI gateway for Vetor
 
-This stack runs the upstream FreeLLMAPI Docker image on a persistent VPS and exposes only the two routes required by the Vetor backend. It does not run in Vercel Functions.
+This stack runs the upstream FreeLLMAPI Docker image on a persistent VPS and exposes only the two routes required by the Vetor backend. It does not run in Vercel Functions. The Compose manifest pins the reviewed upstream image to `v0.16.55`; upgrade the tag deliberately after checking release notes and rerunning the gateway smoke tests.
 
 ## Requirements
 
@@ -81,3 +81,9 @@ From the Vetor checkout, put the values in a protected local `.env.local`, then 
 - Never expose port 3001 on a public interface.
 - Keep the public VPS firewall limited to 22 (or your SSH port), 80 and 443.
 - Free provider quotas and availability change; keep the direct OpenRouter/Groq/NVIDIA routes in Vetor as primary fallbacks.
+
+## Version and operational risk
+
+- The Docker image is pinned to `ghcr.io/tashfeenahmed/freellmapi:v0.16.55`, the latest tagged container image verified on 2026-12-01. Do not change it to `:latest` in production. Review the upstream release page before upgrades and validate `/v1/models` plus a JSON chat completion afterwards.
+- Upstream describes FreeLLMAPI as intended for personal experimentation. Treat it as an **optional best-effort fallback**, not a provider with an SLA or a dependency that can block the direct OpenRouter/Groq/NVIDIA routes.
+- The gateway requires a persistent VPS, a dedicated DNS record, ports 80/443 for Caddy and an encryption key/SQLite volume backup. It is deliberately not deployed in Vercel Functions or as an ephemeral sandbox.
