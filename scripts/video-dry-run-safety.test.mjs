@@ -22,6 +22,10 @@ assert.match(workflow, /MANUAL_RUN: "true"/);
 assert.match(workflow, /MAX_VIDEOS: "1"/);
 assert.match(workflow, /deploymentCommit == \$sha/);
 assert.match(workflow, /queue-linked-dry-run-/);
-assert.doesNotMatch(workflow, /youtube\.com\/watch|youtu\.be\//, "dry-run workflow must not verify or publish a YouTube URL");
+// These URL strings are deliberately present only in a negative log guard:
+// their presence causes the workflow to fail if an upload somehow occurs.
+assert.match(workflow, /grep -Fq "youtube\.com\/watch"/);
+assert.match(workflow, /grep -Fq "youtu\.be\//);
+assert.doesNotMatch(workflow, /uploadToYouTube\s*\(/, "workflow must not invoke the YouTube upload helper");
 
 console.log("Queue-linked dry-run safety contract passed.");
