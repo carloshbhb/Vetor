@@ -6,12 +6,16 @@ on:
       - feat/stickman-investigative-pilot
     paths:
       - "video/src/compositions/InvestigativeStickmanPilot.tsx"
+      - "video/src/compositions/investigative-stickman-scenes.ts"
+      - "video/src/theme/**"
       - "video/src/Root.tsx"
       - ".github/workflows/render-investigative-stickman-pilot.yml"
   pull_request:
     branches: [main]
     paths:
       - "video/src/compositions/InvestigativeStickmanPilot.tsx"
+      - "video/src/compositions/investigative-stickman-scenes.ts"
+      - "video/src/theme/**"
       - "video/src/Root.tsx"
       - ".github/workflows/render-investigative-stickman-pilot.yml"
   workflow_dispatch:
