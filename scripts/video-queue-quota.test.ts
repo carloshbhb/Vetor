@@ -121,6 +121,10 @@ assert.match(shortsBatchWorkflow, /queueFromSocialListShorts/);
 assert.match(shortsBatchWorkflow, /queueFromProductCatalog/);
 assert.match(shortsBatchWorkflow, /reserve-publish-slots\.mjs/);
 assert.match(shortsBatchWorkflow, /SKIP_PENDING_CTA_RETRY: "true"/);
+assert.match(shortsBatchWorkflow, /No eligible Shorts were queued/);
+assert.match(workflow, /No eligible long-form videos were selected/);
+assert.match(shortsBatchWorkflow, /RENDER_RESULT" != "success"/);
+assert.match(workflow, /RENDER_RESULT" != "success"/);
 
 const claimStart = route.indexOf('if (action === "claim")');
 const claimEnd = route.indexOf('if (action === "next")', claimStart);
