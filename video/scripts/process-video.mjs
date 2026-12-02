@@ -1645,6 +1645,8 @@ async function main() {
   } else if (processedCount === 0) {
     console.error('\n[NO_UPLOADS_THIS_RUN] Nenhum vídeo foi processado; encerrando com erro para não sinalizar sucesso sem upload.');
     process.exitCode = 2;
+  } else if (dryRun) {
+    console.log(`\n[DRY_RUN_COMPLETED] ${processedCount} vídeo(s) renderizado(s) e aprovado(s) no QA; nenhum upload foi realizado.`);
   } else {
     console.log(`\n✅ Processamento concluído sem falhas: ${processedCount} vídeo(s) processado(s); confira as URLs de upload registradas acima.`);
   }
