@@ -27,8 +27,9 @@
       "feat/scene-pixel-fx-atmosphere": false,
       "feat/github-actions-remotion-render-farm": false,
       "fix/landscape-safe-zone-global-clip": false,
-      "feat/remotion-consumes-manifesto-v3": false
+      "feat/remotion-consumes-manifesto-v3": false,
+      "fix/vercel-onnx-dual-runtime-flags": false
     }
   },
-  "installCommand": "npm install --onnxruntime-node-install=skip"
+  "installCommand": "npm install --onnxruntime-node-install=skip --onnxruntime-node-install-cuda=skip"
 }
