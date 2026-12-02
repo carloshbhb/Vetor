@@ -300,7 +300,7 @@ function configuredProviders(): LLMProvider[] {
     } else if (provider === 'freellmapi' && freeLlmApiKey && freeLlmApiBaseURL) {
       providers.push({
         provider,
-        model: process.env.FREELLMAPI_MODEL?.trim() || 'auto:smart',
+        model: process.env.FREELLMAPI_MODEL?.trim() || 'auto',
         client: new OpenAI({
           apiKey: freeLlmApiKey,
           baseURL: freeLlmApiBaseURL,
