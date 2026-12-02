@@ -3,6 +3,7 @@ import type { ComparisonSceneData, SubtitleEntry } from '../compositions/Compari
 import { resolveSceneTimings } from './timing';
 import { bindManifestoV3StoryboardToRemotion } from './manifesto-v3-remotion';
 import { planVetorSceneMixes } from '../../scripts/visual-sequence-planner.mjs';
+import { buildReviewVideoPayload } from '../../scripts/review-video-payload.mjs';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition, ensureBrowser } from '@remotion/renderer';
 import path from 'path';
@@ -36,6 +37,7 @@ interface ReviewVideoData {
   reviewUrl?: string;
   musicUrl?: string;
   visualTemplateId?: string;
+  lemoStyleId?: string;
   openingCreativeDirection?: import('../compositions/SceneCreativeTreatment').SceneCreativeDirection;
   closingCreativeDirection?: import('../compositions/SceneCreativeTreatment').SceneCreativeDirection;
   openingManifestBeats?: import('./manifesto-v3-remotion').ManifestoV3BeatFrame[];
@@ -237,32 +239,13 @@ async function main() {
       console.log('[Remotion] Manifesto V3 beats bound: ' + manifestoBinding.boundBeatCount + '/' + manifestoBinding.sourceBeatCount +
         ' (opening=' + manifestoBinding.openingManifestBeats.length + ', closing=' + manifestoBinding.closingManifestBeats.length + ').');
 
-      videoData = {
+      videoData = buildReviewVideoPayload({
+        rawData,
         type,
-        templateId: typeof rawData.templateId === 'string' ? rawData.templateId : undefined,
-        visualTemplateId: typeof rawData.visualTemplateId === 'string' ? rawData.visualTemplateId : undefined,
-        openingCreativeDirection: rawData.openingCreativeDirection,
-        closingCreativeDirection: rawData.closingCreativeDirection,
-        title: rawData.title,
-        imageUrl: rawData.imageUrl,
-        score: rawData.score,
-        category: rawData.category,
-        hook: rawData.hook,
-        hookDuration: timings.hookDuration,
-        scenes: manifestoBinding.scenes,
-        openingManifestBeats: manifestoBinding.openingManifestBeats,
-        closingManifestBeats: manifestoBinding.closingManifestBeats,
-        callToAction: rawData.callToAction,
-        audioUrl: rawData.audioUrl,
-        subtitleEntries: rawData.subtitleEntries,
-        reviewUrl: typeof rawData.reviewUrl === 'string' ? rawData.reviewUrl : 'https://www.vetor.blog/reviews/',
-        productImages: rawData.productImages || [rawData.imageUrl],
-        productModelUrl: typeof rawData.productModelUrl === 'string' ? rawData.productModelUrl : undefined,
-        brollVideos: rawData.brollVideos || [],
-        musicUrl: typeof rawData.musicUrl === 'string' && rawData.musicUrl ? rawData.musicUrl : undefined,
-        totalDuration: timings.totalDuration,
+        timings,
+        manifestoBinding,
         fps,
-      };
+      }) as ReviewVideoData;
     } else {
       const scenesWithFrames = calculateComparisonFrameTimings(rawData.scenes, fps, hookFrames);
       const category = String(rawData.category || "Comparativos");

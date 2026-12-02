@@ -931,6 +931,32 @@ export function resolveLemoStyle(value) {
   return { ...style, attribution: "Lemo-Opuscar style index; Vetor-authored render treatment" };
 }
 
+/**
+ * Resolve o estilo Lemo a partir dos media_assets do job.
+ *
+ * A ordem importa: o asset dedicado `lemo_style` vence o `visual_style`
+ * (ex.: `stickman`), e um valor que não normaliza (ex.: `stickman` ou um slug
+ * removido do catálogo) não anula os demais candidatos — cada candidato é
+ * normalizado individualmente e o primeiro id válido vence.
+ */
+export function resolveLemoStyleIdFromAssets(mediaAssets, scriptStyleFallback = "") {
+  const assets = Array.isArray(mediaAssets) ? mediaAssets : [];
+  const markerValue = (type) => {
+    const marker = assets.find((asset) => asset && asset.type === type);
+    return marker?.style || marker?.profile || "";
+  };
+  const candidates = [
+    markerValue("lemo_style"),
+    scriptStyleFallback,
+    markerValue("visual_style"),
+  ];
+  for (const candidate of candidates) {
+    const id = normalizeLemoStyleId(candidate);
+    if (id) return id;
+  }
+  return null;
+}
+
 export function listLemoStyles() {
   return LEMO_STYLE_CATALOG.map(({ id, name, category, family, imageGenerationRequired }) => ({
     id, name, category, family, imageGenerationRequired,
