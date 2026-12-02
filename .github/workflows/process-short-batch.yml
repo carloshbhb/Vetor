@@ -287,8 +287,8 @@ jobs:
             echo "::error::Shorts batch preparation failed."
             exit 1
           fi
-          if [ "$RENDER_RESULT" = "failure" ] || [ "$RENDER_RESULT" = "cancelled" ]; then
-            echo "::error::One or more Shorts matrix workers failed; inspect each worker artifact."
+          if [ "$RENDER_RESULT" != "success" ]; then
+            echo "::error::Shorts matrix did not complete successfully (result=$RENDER_RESULT); inspect each worker artifact."
             exit 1
           fi
-          echo "Shorts batch completed; render result=$RENDER_RESULT (a skipped render means no eligible item was queued)."
+          echo "Shorts batch completed with all selected matrix workers successful."
