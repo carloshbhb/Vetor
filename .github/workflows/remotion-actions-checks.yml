@@ -64,10 +64,8 @@ jobs:
             package-lock.json
             video/package-lock.json
 
-      - name: Install dependencies without CUDA download
-        run: |
-          npm ci --onnxruntime-node-install-cuda=skip
-          npm ci --prefix video --onnxruntime-node-install-cuda=skip
+      - name: Install root test dependencies without CUDA download
+        run: npm ci --onnxruntime-node-install-cuda=skip
 
       - name: Run queue, matrix and publication-slot regression tests
         run: |
