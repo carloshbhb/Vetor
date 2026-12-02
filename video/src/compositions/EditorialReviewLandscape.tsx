@@ -16,6 +16,8 @@ import { resolveMediaSource } from '../utils/media-source';
 import { createSceneVisualPlan, extractPrimaryMetric, type SceneVisualPlan } from '../utils/visual-storyboard';
 import { fitHeadlineSize, headlineFromText, toHeadline } from '../utils/scene-headline';
 import { SceneCreativeTreatment } from './SceneCreativeTreatment';
+import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
+import { motionPresetForManifestoV3Beat } from '../utils/manifesto-v3-remotion';
 import { SceneProductStage3D, type ProductModelProfile, type ProductShot } from '../motion-graphics/SceneProductStage3D';
 import {
   LANDSCAPE_BROLL_BOX,
@@ -170,6 +172,8 @@ const LongFeature: React.FC<{
   productModelUrl?: string;
 }> = ({ scene, index, count, category, imageUrl, brollUrl, visual, productModelUrl }) => {
   const frame = useCurrentFrame();
+  const activeManifestBeat = scene.manifestBeats?.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
+  const effectiveMotion = activeManifestBeat ? motionPresetForManifestoV3Beat(activeManifestBeat) : visual.motion;
   const duration = Math.max(1, scene.endFrame - scene.startFrame);
   const progress = Math.max(0, Math.min(1, frame / duration));
   const phaseFrames = Math.max(1, duration / 3);
@@ -314,6 +318,7 @@ const LongFeature: React.FC<{
         label={title}
         sceneText={scene.text}
         metric={metric}
+        manifestBeats={scene.manifestBeats || []}
       />
 
       <div style={{ position: 'absolute', left: LANDSCAPE_SCENE_FOOTER.left, right: LANDSCAPE_SCENE_FOOTER.right, bottom: LANDSCAPE_SCENE_FOOTER.progressBottom, display: 'flex', alignItems: 'center', gap: 18, color: palette.muted }}>
@@ -433,6 +438,7 @@ export const EditorialReviewLandscape: React.FC<EditorialReviewProps> = (props) 
             label={props.hook}
             sceneText={props.hook}
             metric={null}
+            manifestBeats={props.openingManifestBeats || []}
           />
         </Sequence>
         {props.scenes.map((scene, index) => (
@@ -457,6 +463,7 @@ export const EditorialReviewLandscape: React.FC<EditorialReviewProps> = (props) 
             label="VEREDITO FINAL"
             sceneText={props.callToAction}
             metric={null}
+            manifestBeats={props.closingManifestBeats || []}
           />
         </Sequence>
         </AbsoluteFill>

@@ -26,7 +26,8 @@
       "fix/editorial-quality-*": false,
       "feat/scene-pixel-fx-atmosphere": false,
       "feat/github-actions-remotion-render-farm": false,
-      "fix/landscape-safe-zone-global-clip": false
+      "fix/landscape-safe-zone-global-clip": false,
+      "feat/remotion-consumes-manifesto-v3": false
     }
   }
 }

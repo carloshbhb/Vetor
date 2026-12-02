@@ -88,6 +88,7 @@ jobs:
         working-directory: video
         run: |
           node --import tsx scripts/visual-storyboard.test.mjs
+          node --import tsx scripts/manifesto-v3-remotion.test.mjs
           node --import tsx scripts/character-engine.test.mjs
           node --import tsx scripts/shorts-safe-zone-layout.test.mjs
           node --import tsx scripts/landscape-safe-zone-layout.test.mjs
@@ -219,10 +220,12 @@ jobs:
               "assets": {"realProductImage": true, "galleryCutaway": false, "lifestyleFootage": false, "brollAvailable": false, "dataMustComeFromScene": true},
               "artDirection": "CI smoke: restrained verdict with product hero and kinetic accent"
             },
+            "openingManifestBeats": [{ "beatId": "smoke-v3-hook", "startFrame": 6, "endFrame": 60, "renderEngine": "remotion_2d_kinetic", "shotTreatment": "kinetic_typography", "postfxPreset": null, "weatherFx": null, "onScreenText": "O DETALHE MUDA A DECISÃO", "highlightToken": "DETALHE", "cameraMotion": "staggered reveal", "narration": "O detalhe que muda a decisão.", "segmentKind": "hook" }],
             "hook": "O detalhe que muda a decisão",
             "hookDuration": 1,
             "scenes": [
               {"id": 1, "text": "Tela e desempenho para o uso cotidiano.", "duration": 4, "visualCue": "Tela e desempenho", "brollKeywords": [], "startFrame": 30, "endFrame": 150,
+                "manifestBeats": [{ "beatId": "smoke-v3-hero", "startFrame": 0, "endFrame": 55, "renderEngine": "pixelfx_weather", "shotTreatment": "hero_callout", "postfxPreset": null, "weatherFx": "rain_light", "onScreenText": "TELA E DESEMPENHO", "highlightToken": "DESEMPENHO", "cameraMotion": "push-in 1.00x to 1.08x", "narration": "Tela e desempenho para o uso cotidiano.", "segmentKind": "scene" }],
                 "creativeDirection": {
                   "sceneId": 1, "narrativeBeat": "specification", "primaryTemplate": "hologram-hud",
                   "supportTemplates": ["data-storytelling", "premium-product-3d"],
@@ -278,10 +281,12 @@ jobs:
               "assets": {"realProductImage": true, "galleryCutaway": false, "lifestyleFootage": false, "brollAvailable": false, "dataMustComeFromScene": true},
               "artDirection": "CI smoke: restrained verdict with product hero and kinetic accent"
             },
+            "openingManifestBeats": [{ "beatId": "smoke-v3-hook", "startFrame": 6, "endFrame": 26, "renderEngine": "remotion_2d_kinetic", "shotTreatment": "kinetic_typography", "postfxPreset": null, "weatherFx": null, "onScreenText": "O DETALHE MUDA A DECISÃO", "highlightToken": "DETALHE", "cameraMotion": "staggered reveal", "narration": "O detalhe que muda a decisão.", "segmentKind": "hook" }],
             "hook": "O detalhe que muda a decisão",
             "hookDuration": 2,
             "scenes": [
               {"id": 1, "text": "Tela ampla e autonomia para a rotina. Compare as especificações e limitações com seu perfil de uso antes de decidir.", "duration": 9, "visualCue": "Tela e desempenho", "brollKeywords": [], "startFrame": 60, "endFrame": 330,
+                "manifestBeats": [{ "beatId": "smoke-v3-depth", "startFrame": 0, "endFrame": 55, "renderEngine": "remotion_3d_postfx", "shotTreatment": "depth_parallax", "postfxPreset": "subtle_bloom_vignette", "weatherFx": null, "onScreenText": "TELA AMPLA E AUTONOMIA", "highlightToken": "AUTONOMIA", "cameraMotion": "foreground 1.00x, midground 0.65x", "narration": "Tela ampla e autonomia para a rotina.", "segmentKind": "scene" }],
                 "creativeDirection": {
                   "sceneId": 1, "narrativeBeat": "specification", "primaryTemplate": "hologram-hud",
                   "supportTemplates": ["data-storytelling", "premium-product-3d"],

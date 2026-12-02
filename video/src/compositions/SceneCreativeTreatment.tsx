@@ -9,6 +9,8 @@ import { HandDrawnMotionLayer, type HandDrawnStyle } from '../motion-graphics/Ha
 import { SHORTS_SAFE_ZONE } from '../utils/shorts-safe-zone';
 import { LANDSCAPE_OVERLAY_SAFE_ZONE } from '../utils/landscape-safe-zone';
 import { fitHeadlineSize, truncateHeadline } from '../utils/scene-headline';
+import { ManifestoV3BeatOverlay } from '../motion-graphics/ManifestoV3BeatOverlay';
+import type { ManifestoV3BeatFrame } from '../utils/manifesto-v3-remotion';
 
 export type SceneCreativeDirection = {
   sceneId: string | number;
@@ -61,6 +63,7 @@ type Props = {
   label: string;
   sceneText: string;
   metric: string | null;
+  manifestBeats?: ManifestoV3BeatFrame[];
 };
 
 function includes(plan: SceneCreativeDirection, id: string) {
@@ -171,11 +174,26 @@ const SceneTransition: React.FC<{ kind: string; accent: string }> = ({ kind, acc
  * It is deliberately an overlay: the existing image gallery, real B-roll, narration,
  * subtitles and validated beat timing remain the underlying production system.
  */
-export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, sceneText, metric }) => {
+export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, sceneText, metric, manifestBeats = [] }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  if (!plan) return null;
+  if (!plan) {
+    if (!manifestBeats.length) return null;
+    const landscapeFallback = width > height;
+    const fallbackZone = landscapeFallback ? LANDSCAPE_OVERLAY_SAFE_ZONE : SHORTS_SAFE_ZONE;
+    const fallbackClip = 'inset(' + fallbackZone.top + 'px ' +
+      (width - fallbackZone.right) + 'px ' +
+      (height - fallbackZone.bottom) + 'px ' +
+      fallbackZone.left + 'px)';
+    return (
+      <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden', clipPath: fallbackClip }}>
+        <ManifestoV3BeatOverlay beats={manifestBeats} accent={accent} />
+      </AbsoluteFill>
+    );
+  }
 
+  const activeManifestBeat = manifestBeats.find((beat) => frame >= beat.startFrame && frame < beat.endFrame);
+  const manifestoPostFx: ScenePostProcessingEffect | null = activeManifestBeat?.postfxPreset === 'subtle_bloom_vignette' ? 'soft-glow' : null;
   const variant = plan.renderPlan?.renderer === 'three-product' ? null : pickThreeVariant(plan);
   const threeOpacity = interpolate(frame, [0, 10, 26], [0, 0.9, 0.58], { extrapolateRight: 'clamp' });
   const entrance = spring({ frame, fps, config: { damping: 13, stiffness: 180, mass: 0.65 } });
@@ -232,7 +250,7 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
         <PixelFxOverlay effectId={plan.pixelFxEffectId} />
       ) : null}
 
-      <ScenePostProcessing effect={plan.postProcessingEffectId || null} accent={accent} />
+      <ScenePostProcessing effect={manifestoPostFx || plan.postProcessingEffectId || null} accent={accent} />
       <HandDrawnMotionLayer style={plan.handDrawnStyle || 'none'} accent={accent} seed={Number(plan.sceneId) || 1} />
 
       {plan.renderPlan?.renderer === 'motion-graphics' ? (
@@ -340,6 +358,7 @@ export const SceneCreativeTreatment: React.FC<Props> = ({ plan, accent, label, s
       ) : null}
 
       <SceneTransition kind={plan.transitionIn} accent={accent} />
+      <ManifestoV3BeatOverlay beats={manifestBeats} accent={accent} />
     </AbsoluteFill>
   );
 };
