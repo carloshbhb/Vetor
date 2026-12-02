@@ -39,7 +39,7 @@ jobs:
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL }}
       FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
-      FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto:smart' }}
+      FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto' }}
       ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
       ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
       ML_TRACKING_ID: carloshbhb
