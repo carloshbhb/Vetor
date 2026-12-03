@@ -1,7 +1,7 @@
 # Vetor video engine — implementation roadmap and restart point
 
 > **Persistent handoff for every new chat. Read this file first before continuing.**
-> Last verified: 2026-12-02 (America/Sao_Paulo).
+> Last updated: 2026-12-03 (America/Sao_Paulo).
 > Main revision checked immediately before this roadmap refresh: 687caac7081d4cd83efc75c2e4661e953233b43c. This documentation commit will advance main again; re-check GitHub HEAD and Production on the next resume.
 > Always report what is complete, what remains unverified, and the next action, including when resuming in a new chat.
 > Never equate a CI fixture, isolated creative pilot, GitHub artifact, or Vercel READY status with a production YouTube upload.
@@ -22,7 +22,7 @@
 - Edge TTS only, voice pt-BR-FranciscaNeural.
 - Do not use OpenArt.
 - Manual generation must not consume scheduled quotas.
-- Preserve the operating targets: 15 Shorts/day in three sequential batches of five; 10 long videos/day in two batches of five.
+- Preserve the operating targets: 15 Shorts/day in three sequential batches of five; 15 long videos/day in three independent batches of five.
 - No automatic YouTube upload during engineering/QA tests unless the user explicitly asks for a publishing run. A GitHub Actions artifact is not a YouTube publication.
 
 ## Current phase dashboard
@@ -36,7 +36,16 @@
 | 5. Distributed rendering and performance | Partial | GitHub Actions worker matrix and Remotion render paths are in place; fixture and isolated pilots render. | Benchmark current full-length queue videos, profile assets/audio/scenes, record render wall time and worker time, and optimize without lowering quality. Historical reference: 266.1s video took 596.1s to render. |
 | 6. Safe zones and audiovisual QA | Safe-zone regression fixed; smoke QA and isolated pilot QA pass | PR #50 fixed landscape safe-zone clipping by placing the stationary clip outside moving camera content. PR #51 smoke tests pass Remotion QA, artifact QA, visual exposure/diversity QA in portrait and landscape. PR #52 stickman metadata/contact-sheet and Redmi pilot QA passed. | Need full-length, queue-generated, news-driven video with retained MP4, contact sheet, audio-sync and visual QA, followed by human review. |
 | 7. YouTube delivery, affiliate URLs and CTA | Code/configuration present; production upload not proven | YouTube OAuth Production checks, upload path, metadata/chapters, affiliate/review links and CTA-comment retry logic exist. | Need one controlled queue item to return a real YouTube video ID/URL, verify thumbnail/title/description, purchase and review URLs, and confirm CTA comment publication. |
-| 8. Autonomous operations and performance feedback | Schedules configured; operating loop partial | Campaign schedules for 15 Shorts and 10 long per day are configured; workflows support batched workers and manual bypass. | Need successful real post-merge scheduled batches, failure/retry metrics, no duplicate publication, analytics for views/retention/clicks, and template-level feedback-based creative selection. |
+| 8. Autonomous operations and performance feedback | Schedules configured; operating loop partial | Campaign schedules for 15 Shorts and 15 long per day are configured; workflows support batched workers and manual bypass. | Need successful real post-merge scheduled batches, failure/retry metrics, no duplicate publication, analytics for views/retention/clicks, and template-level feedback-based creative selection. |
+
+## Production target update — 2026-12-03
+
+- Daily output target: 15 Shorts + 15 long-form videos (30 unique queue items), with independent quotas and duplicate guards.
+- Long-form runs three independent batches of five at 08:00, 13:00 and 18:00 America/Sao_Paulo; Shorts retain three sequential batches of five from the 08:00 campaign.
+- Publication slots are format-specific and non-overlapping: long-form on half-hour marks and Shorts on the hour, distributed across the day. The 13:00 and evening audience peaks are represented.
+- Each queue item receives its own script and separately generated narration. Edge TTS remains the approved Brazilian Portuguese neural voice (pt-BR-FranciscaNeural); voice consistency does not imply audio reuse.
+- Topic discovery continues through fresh Google Trends Brazil topics and related news. Product recommendations remain gated by direct topic/category relevance; unrelated products must be skipped.
+- Treat this change as code/configuration until CI passes, main-branch Production is READY, and a real campaign returns confirmed YouTube IDs. A queued row or successful render alone is not proof of publication.
 
 ## Merged work and evidence
 

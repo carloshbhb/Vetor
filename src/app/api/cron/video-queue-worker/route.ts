@@ -10,7 +10,7 @@ import { scoreTrendProductRelevance } from "@/lib/trend-product-relevance";
 export const runtime = "nodejs";
 export const maxDuration = 15;
 
-const DAILY_PUBLICATION_LIMITS = { short: 15, long: 10 } as const;
+const DAILY_PUBLICATION_LIMITS = { short: 15, long: 15 } as const;
 
 function getDailyPublicationLimit(format: "short" | "long"): number {
   return DAILY_PUBLICATION_LIMITS[format];
