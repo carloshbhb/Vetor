@@ -5,7 +5,7 @@ import { StickmanReviewLandscape } from './compositions/StickmanReviewLandscape'
 import { ComparisonVideo, calculateComparisonMetadata } from './compositions/ComparisonVideo';
 import { TemplateShowcase } from './compositions/TemplateShowcase';
 import { MixedCreativePilot } from './compositions/MixedCreativePilot';
-import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat3D';
+import { StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat';
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
