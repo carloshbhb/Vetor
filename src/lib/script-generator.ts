@@ -320,13 +320,14 @@ export function getVideoScriptGenerationBudget() {
     // dedicated Gemini window before the final self-hosted gateway fallback.
     deadlineMs: 220000,
     maxOpenRouterModels: 1,
+    maxModelsByProvider: { groq: 2, nvidia: 2 },
     maxAttemptsPerModel: 1 as const,
     maxAttemptsByProvider: { google: 2 },
     providerTimeouts: {
-      openrouter: 20000,
-      groq: 20000,
-      nvidia: 60000,
-      google: 65000,
+      openrouter: 18000,
+      groq: 16000,
+      nvidia: 30000,
+      google: 60000,
       freellmapi: 25000,
     },
   };
