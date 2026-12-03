@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import {
   buildLLMProviderOrder,
+  limitProviderModelCounts,
   buildGroqModelOrder,
   chatCompletion,
   buildOpenRouterFreeModelOrder,
@@ -173,6 +174,28 @@ assert.deepEqual(
   ["google"],
   "the existing Google AI credential can independently serve as the only configured provider"
 );
+
+const providerCandidates = [
+  { provider: "groq", model: "openai/gpt-oss-120b" },
+  { provider: "groq", model: "openai/gpt-oss-20b" },
+  { provider: "groq", model: "qwen/qwen3.8-27b" },
+  { provider: "nvidia", model: "nvidia/nemotron-3.5-lightning-30b-a3b" },
+  { provider: "nvidia", model: "nvidia/nemotron-3-ultra-550b-a55b" },
+  { provider: "nvidia", model: "z-ai/glm-5.3-flash" },
+  { provider: "google", model: "gemini-2.5-flash" },
+] as const;
+assert.deepEqual(
+  limitProviderModelCounts(providerCandidates as any, { groq: 2, nvidia: 2 }).map((provider) => provider.model),
+  [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "gemini-2.5-flash",
+  ],
+  "per-request limits cap Groq and NVIDIA fan-out without dropping later providers"
+);
+assert.equal(limitProviderModelCounts(providerCandidates as any, { groq: 0 }).filter((p) => p.provider === "groq").length, 0);
 
 assert.equal(
   normalizeFreeLLMApiBaseURL("https://llm.example.com"),
