@@ -519,7 +519,7 @@ export async function chatCompletion(params: {
             });
             const payload = await response.json().catch(() => ({})) as Record<string, any>;
             if (!response.ok) {
-              const detail = String(payload?.error?.message || 'resposta sem detalhe').replace(/\\s+/g, ' ').slice(0, 180);
+              const detail = String(payload?.error?.message || 'resposta sem detalhe').replace(/\s+/g, ' ').slice(0, 180);
               throw Object.assign(new Error('Google AI HTTP ' + response.status + ': ' + detail), { status: response.status });
             }
             const parts = payload?.candidates?.[0]?.content?.parts;
