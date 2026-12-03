@@ -5,7 +5,7 @@ run-name: Run 15 Shorts now — forced manual campaign
 # The previous run was stuck pending with no jobs; the existing reusable batch
 # workflow still applies queue dedupe, shared slot locks and YouTube QA gates.
 concurrency:
-  group: vetor-daily-shorts-production
+  group: vetor-manual-shorts-standalone
   cancel-in-progress: true
 
 on:
@@ -16,9 +16,35 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
+  cancel_stale_pending:
+    name: Cancel the stale pending Shorts launcher
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Cancel the prior run that is stuck pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: "47119652805"
+        run: |
+          set -euo pipefail
+          code="$(curl -sS --max-time 20 -o cancel-response.json -w '%{http_code}' \
+            -X POST "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/cancel" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28")"
+          if [ "$code" != "202" ] && [ "$code" != "204" ]; then
+            cat cancel-response.json || true
+            echo "::error::Could not cancel stale pending Shorts run ${RUN_ID} (HTTP=$code)."
+            exit 1
+          fi
+          echo "Stale Shorts run ${RUN_ID} cancellation accepted."
+
   validate:
+    needs: cancel_stale_pending
+    if: needs.cancel_stale_pending.result == 'success'
     name: Validate Shorts renderer, scripts and queue
     runs-on: ubuntu-latest
     timeout-minutes: 55
