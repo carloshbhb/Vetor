@@ -11,6 +11,9 @@ on:
       - "src/app/api/cron/generate-video-script/route.ts"
       - "src/lib/script-generator.ts"
       - "scripts/script-generator-budget.test.ts"
+      - "src/lib/llm-provider.ts"
+      - "scripts/llm-provider-routing.test.ts"
+      - "scripts/google-gemini-provider.test.ts"
       - "scripts/video-dry-run-safety.test.mjs"
       - ".github/workflows/queue-linked-video-dry-run.yml"
       - "src/app/api/cron/video-queue-worker/route.ts"
@@ -18,6 +21,7 @@ on:
       - "src/lib/trend-product-relevance.ts"
       - "src/lib/llm-provider.ts"
       - "scripts/llm-provider-routing.test.ts"
+      - "scripts/google-gemini-provider.test.ts"
       - "scripts/trend-product-relevance.test.ts"
       - ".github/workflows/process-video-queue.yml"
       - ".github/workflows/publish-daily-shorts.yml"
@@ -110,6 +114,12 @@ jobs:
           npx tsx scripts/video-queue-quota.test.ts
           python video/scripts/fetch-trending-news.py --self-test
           python video/audio-analysis/analyze_audio.test.py
+
+      - name: Validate provider routing and Gemini JSON fallback
+        run: |
+          npx tsx scripts/llm-provider-routing.test.ts
+          npx tsx scripts/google-gemini-provider.test.ts
+          npx tsx scripts/script-generator-budget.test.ts
 
       - name: Validate trend-to-product relevance
         run: npx tsx scripts/trend-product-relevance.test.ts
