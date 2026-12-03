@@ -1,5 +1,5 @@
 name: Process Video Queue
-run-name: Publish 10 long videos — two daily batches of five parallel workers
+run-name: Publish 15 long videos — three daily batches of five parallel workers
 
 concurrency:
   group: vetor-production-video-queue
@@ -11,10 +11,11 @@ on:
     paths:
       - ".ops/run-manual-video-generation"
       - ".ops/run-manual-long-video-batch-2"
-  # 08:00 and 20:00 Sao Paulo (UTC-03): independent batches capped at five long videos.
+  # 08:00, 13:00 and 18:00 Sao Paulo (UTC-03): three independent batches of five long videos.
   schedule:
     - cron: "0 11 * * *"
-    - cron: "0 23 * * *"
+    - cron: "0 16 * * *"
+    - cron: "0 21 * * *"
   workflow_dispatch:
     inputs:
       run_mode:
@@ -298,7 +299,7 @@ jobs:
           echo "Selected $count long video(s): $ids"
 
           if [ "$count" -gt 0 ]; then
-            VIDEO_IDS_JSON="$ids" PUBLISH_SLOT_MIN_LEAD_MINUTES=120 node video/scripts/reserve-publish-slots.mjs
+            PUBLISH_SLOTS="08:30,09:30,10:30,11:30,12:30,13:30,14:30,15:30,16:30,17:30,18:30,19:30,20:30,21:30,22:30" VIDEO_IDS_JSON="$ids" PUBLISH_SLOT_MIN_LEAD_MINUTES=30 node video/scripts/reserve-publish-slots.mjs
           fi
 
           echo "video_ids=$ids" >> "$GITHUB_OUTPUT"
@@ -330,7 +331,7 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
         video_id: ${{ fromJSON(needs.prepare.outputs.video_ids || '[]') }}
     steps:
@@ -390,6 +391,7 @@ jobs:
           MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'run-manual-video-generation') || contains(github.event.head_commit.message, 'run-manual-long-video-batch-2'))) }}
           MAX_VIDEOS: "1"
           PUBLICATION_FORMAT: long
+          PUBLISH_SLOTS: "08:30,09:30,10:30,11:30,12:30,13:30,14:30,15:30,16:30,17:30,18:30,19:30,20:30,21:30,22:30"
           SKIP_PENDING_CTA_RETRY: "true"
           REMOTION_CONCURRENCY: "2"
           EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '+5%' }}
