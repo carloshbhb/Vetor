@@ -19,17 +19,13 @@ const BrandOverlay: React.FC = () => {
   </AbsoluteFill>;
 };
 
-const Fit: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ position: "absolute", inset: 0, transform: "scale(.62)", transformOrigin: "center center" }}>{children}</div>
-);
-
 export const KineticTypographyPilot: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#080C14", overflow: "hidden" }}>
-    <Sequence from={0} durationInFrames={90}><Fit><KineticSlam text="OLHE" /></Fit></Sequence>
-    <Sequence from={90} durationInFrames={105}><Fit><KineticWave text="O RITMO" /></Fit></Sequence>
-    <Sequence from={195} durationInFrames={105}><Fit><KineticSplit text="QUEBRA" /></Fit></Sequence>
-    <Sequence from={300} durationInFrames={90}><Fit><KineticZoom words={["IDEIA", "IMPACTO", "VETOR"]} /></Fit></Sequence>
-    <Sequence from={390} durationInFrames={60}><Fit><KineticSlam text="VETOR" /></Fit></Sequence>
+    <Sequence from={0} durationInFrames={90}><KineticSlam text="OLHE" /></Sequence>
+    <Sequence from={90} durationInFrames={105}><KineticWave text="O RITMO" /></Sequence>
+    <Sequence from={195} durationInFrames={105}><KineticSplit text="QUEBRA" /></Sequence>
+    <Sequence from={300} durationInFrames={90}><KineticZoom words={["IDEIA", "IMPACTO", "VETOR"]} /></Sequence>
+    <Sequence from={390} durationInFrames={60}><KineticSlam text="VETOR" /></Sequence>
     <BrandOverlay />
   </AbsoluteFill>
 );
