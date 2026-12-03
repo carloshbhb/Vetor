@@ -136,13 +136,19 @@ jobs:
                   : "";
               const valid = response.ok && text.trim().length >= 50 &&
                 /Galaxy Fit3/i.test(text) && /GPS/i.test(text);
-              results.push({ model, valid, status: response.status });
+              const dailyFreeLimitExceeded = response.status === 429 &&
+                /free-models-per-day/i.test(String(body.error?.message || ""));
+              results.push({ model, valid, status: response.status, dailyFreeLimitExceeded });
               console.log(`[${valid ? "PASS" : "REVIEW"}] ${model}: HTTP ${response.status}; finish=${body.choices?.[0]?.finish_reason || "n/a"}; contentType=${typeof rawContent}`);
               if (text.trim()) {
                 console.log(`  Sample: ${text.trim().replace(/\s+/g, " ").slice(0, 220)}`);
               }
               if (!response.ok && body.error?.message) {
                 console.log(`  Reason: ${String(body.error.message).slice(0, 350)}`);
+              }
+              if (dailyFreeLimitExceeded) {
+                console.log("[SKIP] The account daily free-model quota is exhausted. Authentication and catalog are valid; the application must continue through Groq/NVIDIA/Gemini fallbacks.");
+                break;
               }
             } catch (error) {
               results.push({ model, valid: false, status: "network" });
@@ -153,7 +159,13 @@ jobs:
           const passed = results.filter(result => result.valid);
           console.log(`Free model smoke result: ${passed.length}/${results.length} returned a usable Portuguese response.`);
           if (passed.length === 0) {
-            console.error("No curated free model returned a usable answer. The application should fall back to Groq, then NVIDIA.");
+            const accountDailyLimitOnly = results.length > 0 &&
+              results.every(result => result.dailyFreeLimitExceeded === true);
+            if (accountDailyLimitOnly) {
+              console.log("[SKIP] OpenRouter free generation is unavailable until the account quota resets; this is not an authentication/configuration failure.");
+              process.exit(0);
+            }
+            console.error("No curated free model returned a usable answer and the failure was not the known daily free-model quota. The application must fall back to Groq, then NVIDIA.");
             process.exit(13);
           }
           NODE
