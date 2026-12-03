@@ -299,7 +299,7 @@ const BedroomScene: React.FC<{
   );
 };
 
-const EndCardScene: React.FC = () => {
+export const EndCardScene: React.FC = () => {
   const frame = useCurrentFrame();
   const rotation = frame * 0.5;
   const click = spring({ frame: Math.max(0, frame - 45), fps: 30, config: { damping: 7, stiffness: 240, mass: 0.55 } });

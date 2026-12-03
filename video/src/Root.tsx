@@ -6,6 +6,7 @@ import { ComparisonVideo, calculateComparisonMetadata } from './compositions/Com
 import { TemplateShowcase } from './compositions/TemplateShowcase';
 import { MixedCreativePilot } from './compositions/MixedCreativePilot';
 import { StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat';
+import { StickmanCityEscape } from './stickman-short/StickmanCityEscape';
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
@@ -26,6 +27,14 @@ export const RemotionRoot = () => {
         id="StickmanWorkSleepRepeat"
         component={StickmanWorkSleepRepeat}
         durationInFrames={692}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="StickmanCityEscape"
+        component={StickmanCityEscape}
+        durationInFrames={660}
         fps={30}
         width={1080}
         height={1920}

@@ -6,11 +6,12 @@ export type StickmanPose =
   | "sit_typing"
   | "standing_bag"
   | "walking_tired"
+  | "running"
   | "lying_bed"
   | "subscribe_jump"
   | "subscribe_thumbs_up";
 
-export type StickmanExpression = "tired" | "relieved" | "exhausted" | "happy";
+export type StickmanExpression = "tired" | "relieved" | "exhausted" | "happy" | "scared";
 export type MouthShape = "rest" | "A" | "E" | "O" | "M" | "sigh";
 
 type CartoonStickman2DProps = {
@@ -73,6 +74,7 @@ const Head2D: React.FC<{
   const tired = expression === "tired" || expression === "exhausted";
   const relieved = expression === "relieved";
   const happy = expression === "happy";
+  const scared = expression === "scared";
 
   return (
     <g transform={`rotate(${tilt})`}>
@@ -85,7 +87,12 @@ const Head2D: React.FC<{
       />
 
       {/* Eyebrows */}
-      {happy ? (
+      {scared ? (
+        <>
+          <path d="M-42 -36 Q-26 -56 -8 -42" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+          <path d="M8 -42 Q26 -56 42 -36" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+        </>
+      ) : happy ? (
         <>
           <path d="M-38 -36 Q-22 -48 -8 -36" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
           <path d="M8 -36 Q22 -48 38 -36" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
@@ -105,10 +112,10 @@ const Head2D: React.FC<{
         </>
       ) : (
         <>
-          <ellipse cx="-22" cy="-12" rx="15" ry="18" fill="#FFFFFF" stroke={INK} strokeWidth="4.5" />
-          <ellipse cx="22" cy="-12" rx="15" ry="18" fill="#FFFFFF" stroke={INK} strokeWidth="4.5" />
-          <circle cx="-19" cy="-10" r="4.5" fill={INK} />
-          <circle cx="25" cy="-10" r="4.5" fill={INK} />
+          <ellipse cx="-22" cy="-12" rx={scared ? 18 : 15} ry={scared ? 22 : 18} fill="#FFFFFF" stroke={INK} strokeWidth="4.5" />
+          <ellipse cx="22" cy="-12" rx={scared ? 18 : 15} ry={scared ? 22 : 18} fill="#FFFFFF" stroke={INK} strokeWidth="4.5" />
+          <circle cx={scared ? -28 : -19} cy={scared ? -8 : -10} r={scared ? 4 : 4.5} fill={INK} />
+          <circle cx={scared ? 16 : 25} cy={scared ? -8 : -10} r={scared ? 4 : 4.5} fill={INK} />
           {tired ? (
             <>
               {/* Heavy eyelids + under-eye bags */}
@@ -118,12 +125,24 @@ const Head2D: React.FC<{
               <path d="M11 12 Q22 19 33 12" fill="none" stroke="#94A3B8" strokeWidth="3.5" strokeLinecap="round" />
             </>
           ) : null}
+          {scared ? (
+            <>
+              <path d="M-34 16 Q-24 22 -14 16" fill="none" stroke="#94A3B8" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M14 16 Q24 22 34 16" fill="none" stroke="#94A3B8" strokeWidth="3.5" strokeLinecap="round" />
+            </>
+          ) : null}
         </>
       )}
 
       {/* Mouth / Lip-Sync Visemes */}
       {mouth === "rest" && (
-        happy ? (
+        scared ? (
+          <g>
+            <ellipse cx="0" cy="33" rx="20" ry="16" fill="#7F1D1D" stroke={INK} strokeWidth="4.5" />
+            <path d="M-14 24 H14 V30 H-14 Z" fill="#FFFFFF" />
+            <ellipse cx="0" cy="43" rx="8" ry="4" fill="#FB7185" />
+          </g>
+        ) : happy ? (
           <path d="M-26 24 Q0 46 26 24" fill="none" stroke={INK} strokeWidth="5.5" strokeLinecap="round" />
         ) : (
           <path d="M-20 34 Q0 24 20 34" fill="none" stroke={INK} strokeWidth="5.5" strokeLinecap="round" />
@@ -151,6 +170,14 @@ const Head2D: React.FC<{
       {mouth === "sigh" && (
         <ellipse cx="0" cy="33" rx="18" ry="11" fill="#7F1D1D" stroke={INK} strokeWidth="4.5" />
       )}
+
+      {/* Cold sweat */}
+      {scared ? (
+        <g>
+          <path d="M64 -52 C64 -64 72 -72 72 -84 C72 -72 80 -64 80 -52 A8 8 0 0 1 64 -52 Z" fill="#7DD3FC" stroke={INK} strokeWidth="3.5" />
+          <path d="M-80 -34 C-80 -44 -74 -50 -74 -60 C-74 -50 -68 -44 -68 -34 A6 6 0 0 1 -80 -34 Z" fill="#7DD3FC" stroke={INK} strokeWidth="3" />
+        </g>
+      ) : null}
     </g>
   );
 };
@@ -175,7 +202,8 @@ export const CartoonStickman2D: React.FC<CartoonStickman2DProps> = ({
   const mouth = resolveMouthShape(frame, activeWords, forcedMouth);
 
   const breathe = Math.sin(frame * 0.1) * 2.5;
-  const walkCycle = Math.sin(frame * 0.24);
+  const isRunning = pose === "running";
+  const walkCycle = Math.sin(frame * (isRunning ? 0.58 : 0.24));
   const typingL = Math.sin(frame * 0.75) * 8;
   const typingR = Math.cos(frame * 0.75) * 8;
 
@@ -187,21 +215,26 @@ export const CartoonStickman2D: React.FC<CartoonStickman2DProps> = ({
   const jumpOffsetY = pose === "subscribe_jump" ? interpolate(jumpSpring, [0, 1], [-120, 0]) : 0;
 
   const isLying = pose === "lying_bed";
-  const bodyRotation = isLying ? -90 : 0;
-  const legStride = pose === "walking_tired" ? walkCycle * 26 : 0;
-  const armSwing = pose === "walking_tired" ? walkCycle * 18 : 0;
+  const legStride = pose === "walking_tired" ? walkCycle * 26 : isRunning ? walkCycle * 44 : 0;
+  const armSwing = pose === "walking_tired" ? walkCycle * 18 : isRunning ? walkCycle * 32 : 0;
   const headTilt =
     pose === "sit_typing"
       ? 7 + Math.sin(frame * 0.08) * 2
       : pose === "walking_tired"
         ? 10 + Math.abs(walkCycle) * 3
-        : 0;
+        : isRunning
+          ? -5 + Math.abs(walkCycle) * 2
+          : 0;
 
   const shirtFill = hasWorkClothes ? SHIRT : "#FFFFFF";
   const shirtShadow = hasWorkClothes ? SHIRT_SHADOW : SKIN_SHADOW;
 
   return (
-    <g transform={`translate(${x} ${y + jumpOffsetY}) scale(${flipX ? -scale : scale} ${scale}) rotate(${bodyRotation})`}>
+    <g
+      transform={`translate(${x} ${y + jumpOffsetY}) scale(${flipX ? -scale : scale} ${scale})${
+        isLying ? " rotate(-90)" : isRunning ? " rotate(12 0 85)" : ""
+      }`}
+    >
       {/* Legs */}
       {pose === "sit_typing" ? (
         <g>
@@ -209,6 +242,29 @@ export const CartoonStickman2D: React.FC<CartoonStickman2DProps> = ({
           <path d="M12 85 L-56 98 L-68 198" fill="none" stroke={PANTS_SHADOW} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
           <ellipse cx="-92" cy="202" rx="22" ry="11" fill={INK} />
           <ellipse cx="-74" cy="205" rx="22" ry="11" fill={INK} />
+        </g>
+      ) : isRunning ? (
+        <g>
+          {/* Back leg */}
+          <path
+            d={`M-10 85 L${-30 - legStride * 0.5} 145 L${-16 - legStride} 208`}
+            fill="none"
+            stroke={PANTS_SHADOW}
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <ellipse cx={-20 - legStride} cy="213" rx="24" ry="10" fill={INK} />
+          {/* Front leg */}
+          <path
+            d={`M12 85 L${30 + legStride * 0.5} 145 L${46 + legStride} 208`}
+            fill="none"
+            stroke={PANTS}
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <ellipse cx={42 + legStride} cy="213" rx="24" ry="10" fill={INK} />
         </g>
       ) : (
         <g>
@@ -285,6 +341,28 @@ export const CartoonStickman2D: React.FC<CartoonStickman2DProps> = ({
             <rect x="-14" y="-12" width="28" height="28" rx="8" fill={SKIN} stroke={INK} strokeWidth="5" />
             <path d="M-4 -12 V-30 C-4 -36 6 -36 6 -30 V-12" fill={SKIN} stroke={INK} strokeWidth="5" strokeLinecap="round" />
           </g>
+        </g>
+      ) : isRunning ? (
+        <g transform={`translate(0 ${breathe})`}>
+          <path
+            d={`M-28 0 L${-52 - armSwing * 0.25} 34 L${-34 - armSwing} 64`}
+            fill="none"
+            stroke={INK}
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx={-34 - armSwing} cy="68" r="12" fill={SKIN} stroke={INK} strokeWidth="5" />
+          <path
+            d={`M28 0 L${52 + armSwing * 0.25} 34 L${34 + armSwing} 64`}
+            fill="none"
+            stroke={INK}
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx={34 + armSwing} cy="68" r="12" fill={SKIN} stroke={INK} strokeWidth="5" />
+          {hasBriefcase ? <Briefcase x={34 + armSwing} y={100} rotate={armSwing * 0.3} /> : null}
         </g>
       ) : (
         <g transform={`translate(0 ${breathe})`}>

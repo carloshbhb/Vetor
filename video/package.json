@@ -18,7 +18,8 @@
     "pilot:creative:render": "node scripts/creative-direction-pilot.mjs --render-only",
     "test:creative-direction": "node scripts/creative-direction-pilot.test.mjs",
     "test:stickman-short": "tsx src/stickman-short/timeline.test.ts && tsx src/stickman-short/timeline-v2.test.ts",
-    "render:stickman-short": "remotion render src/Root.tsx StickmanWorkSleepRepeat out/stickman-work-sleep-repeat.mp4"
+    "render:stickman-short": "remotion render src/Root.tsx StickmanWorkSleepRepeat out/stickman-work-sleep-repeat.mp4",
+    "render:stickman-city": "remotion render src/Root.tsx StickmanCityEscape out/stickman-city-escape.mp4"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
