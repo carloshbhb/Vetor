@@ -19,7 +19,7 @@ const keys = [
 ] as const;
 const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 const originalFetch = globalThis.fetch;
-const observed: Array<{ url: string; body: Record<string, any> }> = [];
+const observed: Array<{ url: string; headers: Headers; body: Record<string, any> }> = [];
 let attempt = 0;
 
 async function main(): Promise<void> {
@@ -31,7 +31,7 @@ async function main(): Promise<void> {
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       const body = JSON.parse(String(init?.body || "{}")) as Record<string, any>;
-      observed.push({ url, body });
+      observed.push({ url, headers: new Headers(init?.headers), body });
       attempt += 1;
       const content = attempt === 1 ? '{"ok":false}' : '{"ok":true}';
       return new Response(JSON.stringify({
@@ -60,7 +60,8 @@ async function main(): Promise<void> {
     assert.equal(output, '{"ok":true}', "the valid correction response must be returned");
     assert.equal(observed.length, 2, "Gemini gets one bounded correction attempt after a rejected response");
     assert.ok(observed[0].url.startsWith("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"));
-    assert.ok(observed[0].url.includes("key=gemini-test-key"), "the API key is passed using the Gemini API query contract");
+    assert.ok(!observed[0].url.includes("gemini-test-key"), "the API key must not be exposed in request URLs");
+    assert.equal(observed[0].headers.get("x-goog-api-key"), "gemini-test-key", "the API key is sent through the recommended auth header");
     assert.equal(observed[0].body.systemInstruction.parts[0].text, "Return only a JSON object.");
     assert.equal(observed[0].body.contents[0].parts[0].text, "Return { ok: true } as JSON.");
     assert.equal(observed[0].body.generationConfig.responseMimeType, "application/json");
