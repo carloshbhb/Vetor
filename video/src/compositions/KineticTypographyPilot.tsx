@@ -7,7 +7,7 @@ import { KineticZoom } from "../vendor/kinetic-titles/KineticZoom";
 
 const BrandOverlay: React.FC = () => {
   const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
+  const { height } = useVideoConfig();
   const progress = Math.min(1, frame / 450);
   return <AbsoluteFill style={{ pointerEvents: "none" }}>
     <div style={{ position: "absolute", top: 82, left: 64, color: "#8AB4F8", fontSize: 24, fontWeight: 800, letterSpacing: 7 }}>VETOR / MOTION LAB</div>
@@ -28,7 +28,8 @@ export const KineticTypographyPilot: React.FC = () => (
     <Sequence from={0} durationInFrames={90}><Fit><KineticSlam text="OLHE" /></Fit></Sequence>
     <Sequence from={90} durationInFrames={105}><Fit><KineticWave text="O RITMO" /></Fit></Sequence>
     <Sequence from={195} durationInFrames={105}><Fit><KineticSplit text="QUEBRA" /></Fit></Sequence>
-    <Sequence from={300} durationInFrames={150}><Fit><KineticZoom words={["IDEIA", "IMPACTO", "VETOR"]} /></Fit></Sequence>
+    <Sequence from={300} durationInFrames={90}><Fit><KineticZoom words={["IDEIA", "IMPACTO", "VETOR"]} /></Fit></Sequence>
+    <Sequence from={390} durationInFrames={60}><Fit><KineticSlam text="VETOR" /></Fit></Sequence>
     <BrandOverlay />
   </AbsoluteFill>
 );
