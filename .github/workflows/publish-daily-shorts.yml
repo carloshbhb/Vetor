@@ -3,7 +3,8 @@ run-name: Publish 15 Shorts — 3 sequential batches × 5 parallel workers
 
 concurrency:
   group: vetor-daily-shorts-production
-  cancel-in-progress: false
+  # The dedicated manual marker takes over the Shorts group, replacing a stale pending run.
+  cancel-in-progress: ${{ github.event_name == 'push' && github.event.head_commit.message == 'run-manual-shorts-generation' }}
 
 on:
   # A one-shot marker commit supports a manual end-to-end run outside the daily quota.
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - ".ops/run-manual-video-generation"
+      - ".ops/run-manual-shorts-generation"
   # 08:00 Sao Paulo (UTC-03): three sequential batches, each refreshed with current news.
   schedule:
     - cron: "0 11 * * *"
@@ -21,7 +23,7 @@ permissions:
 
 jobs:
   validate:
-    if: ${{ github.event_name != 'push' || github.event.head_commit.message == 'run-manual-video-generation' }}
+    if: ${{ github.event_name != 'push' || github.event.head_commit.message == 'run-manual-video-generation' || github.event.head_commit.message == 'run-manual-shorts-generation' }}
     name: Validate Remotion, QA and queue contracts once
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -116,7 +118,7 @@ jobs:
     uses: ./.github/workflows/process-short-batch.yml
     with:
       batch: 1
-      manual_run: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'run-manual-video-generation') }}
+      manual_run: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.event.head_commit.message == 'run-manual-video-generation' || github.event.head_commit.message == 'run-manual-shorts-generation')) }}
     secrets: inherit
 
   batch_2:
@@ -142,7 +144,7 @@ jobs:
   campaign_summary:
     name: Verify all three batches
     needs: [validate, batch_1, batch_2, batch_3]
-    if: ${{ always() && (github.event_name != 'push' || github.event.head_commit.message == 'run-manual-video-generation') }}
+    if: ${{ always() && (github.event_name != 'push' || github.event.head_commit.message == 'run-manual-video-generation' || github.event.head_commit.message == 'run-manual-shorts-generation') }}
     runs-on: ubuntu-latest
     steps:
       - name: Fail the campaign if validation or any batch failed
