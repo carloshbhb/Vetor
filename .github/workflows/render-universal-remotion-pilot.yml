@@ -41,6 +41,10 @@ jobs:
       - name: Render investigative stickman pilot through generic runtime
         run: |
           npm run templates:render -- --template InvestigativeStickmanPilot --props ./pilots/universal-template-pilot.json --out ./out/universal-remotion-template-pilot.mp4
+      - name: Install FFmpeg for media validation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Validate MP4 stream and audio
         run: |
           ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt -show_entries format=duration,size -of json out/universal-remotion-template-pilot.mp4
