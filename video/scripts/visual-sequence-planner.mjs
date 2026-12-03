@@ -220,10 +220,6 @@ export function buildSceneRenderPlan({
       if (referenceModelAvailable) {
         fallbackReason = "Modelo 3D paramétrico construído para o REDMI Pad 2 Pro a partir das dimensões oficiais da Xiaomi e imagens públicas. Não é CAD OEM nem digitalização física; detalhes cosméticos são aproximações.";
       }
-      if (primaryTemplate === "exploded-teardown" && !verifiedComponents.length) {
-        const schematicWarning = "Sem lista de componentes documentados: a separação é apenas esquemática e não representa uma desmontagem técnica.";
-        fallbackReason = fallbackReason ? fallbackReason + " " + schematicWarning : schematicWarning;
-      }
     } else {
       renderer = "layered-2d";
       productRepresentation = "verified-product-photo";
@@ -234,7 +230,13 @@ export function buildSceneRenderPlan({
         ? "Modelo 3D encontrado, mas sem revisão e integridade aprovadas; usar fotografia real do produto com parallax 2.5D."
         : "Sem geometria específica aprovada para este produto; usar fotografia real com parallax 2.5D em vez de um arquétipo genérico.";
     }
-  } else if (primaryTemplate === "lifestyle-demo") {
+  }
+  if (primaryTemplate === "exploded-teardown" && !verifiedComponents.length) {
+    const schematicWarning = "Sem lista de componentes documentados: qualquer separação é apenas esquemática e não representa uma desmontagem técnica.";
+    fallbackReason = fallbackReason ? fallbackReason + " " + schematicWarning : schematicWarning;
+  }
+
+  if (primaryTemplate === "lifestyle-demo") {
     if (hasBroll) {
       renderer = "cinematic-footage";
       shotType = "full-bleed-lifestyle-action";
