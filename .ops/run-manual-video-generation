@@ -1,2 +1,7 @@
-Manual production campaign requested on 2026-12-03. Run after 15-Shorts/15-long quota and format-specific publish slots are deployed to Production. Starts the 15 Shorts campaign in three sequential batches of five and the first five-item long-form batch. Manual mode bypasses automatic daily quota accounting; normal fresh-news discovery, script generation, unique Edge TTS narration, Remotion render, visual QA, duplicate protection and YouTube upload checks remain mandatory. Additional long-form batches are triggered separately via the long-batch marker.
-Campaign trigger timestamp: 2026-12-03T12:47:26.221Z
+Manual production campaign resumed after PR #65 was merged and Production READY was confirmed.
+Target: 15 Shorts in three sequential batches of five, plus the first batch of five long-form videos.
+Manual mode must bypass automatic daily quota accounting without disabling deduplication.
+The batch preparation step must invoke retryManualFailed once per format, then fill only the remaining five-item slots with fresh trend/news matches and relevant Mercado Livre products.
+Each item requires a unique script and Edge TTS narration, Remotion render, visual QA, safe-zone QA for portrait, and confirmed YouTube upload. Never retry upload or insert side effects.
+Campaign start: 2026-12-03T13:36:00-03:00
+Production commit with PR #65 fix: 485f32194db8b981bbcca10748163bd9048e1ff3
