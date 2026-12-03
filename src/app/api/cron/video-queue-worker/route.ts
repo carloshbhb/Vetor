@@ -1922,7 +1922,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, videos: data || [] });
     }
 
-    return NextResponse.json({ success: false, error: "Ação inválida. Use quota, queueFromSocialList, queueFromProductCatalog, queueFromComparatives, retryRemotionTimeouts, retryQuotaFailures, claim, next, get, update, pendingComments ou recent." }, { status: 400 });
+    return NextResponse.json({ success: false, error: "Ação inválida. Use quota, queueFromSocialList, queueFromProductCatalog, queueFromComparatives, retryManualFailed, retrySafeFailed, retryRemotionTimeouts, retryQuotaFailures, claim, next, get, update, pendingComments ou recent." }, { status: 400 });
   } catch (error: unknown) {
     const message = formatVideoQueueError(error);
     console.error(`[video-queue-worker] failed: action=${action} ${message}`);
