@@ -163,6 +163,17 @@ assert.deepEqual(
   "FreeLLMAPI can serve as the only configured inference gateway"
 );
 
+assert.deepEqual(
+  buildLLMProviderOrder(true, true, true, true, true),
+  ["openrouter", "groq", "nvidia", "google", "freellmapi"],
+  "Google Gemini is a native JSON fallback before the final FreeLLMAPI gateway"
+);
+assert.deepEqual(
+  buildLLMProviderOrder(false, false, false, false, true),
+  ["google"],
+  "the existing Google AI credential can independently serve as the only configured provider"
+);
+
 assert.equal(
   normalizeFreeLLMApiBaseURL("https://llm.example.com"),
   "https://llm.example.com/v1",
@@ -195,6 +206,10 @@ assert.throws(
 );
 
 const llmProviderSource = readFileSync("src/lib/llm-provider.ts", "utf8");
+assert.ok(!llmProviderSource.includes("deepseek-ai/deepseek-v4.1-flash"), "the NVIDIA model returning HTTP 410 must not be retried");
+assert.ok(llmProviderSource.includes("GOOGLE_AI_API_KEY"), "the existing Google AI credential must be included in provider discovery");
+assert.ok(llmProviderSource.includes("responseMimeType: 'application/json'"), "Gemini must request JSON output explicitly");
+assert.ok(llmProviderSource.includes("index > providerIndex"), "timeout is reserved only for fallback providers that have not yet been attempted");
 assert.match(llmProviderSource, /'nvidia\/nemotron-3\.5-lightning-30b-a3b'/);
 assert.doesNotMatch(llmProviderSource, /'nvidia\/llama-3\.1-nemotron-ultra-253b-v1'/);
 
