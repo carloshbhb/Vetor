@@ -24,6 +24,7 @@ on:
       - "scripts/google-gemini-provider.test.ts"
       - "scripts/trend-product-relevance.test.ts"
       - ".github/workflows/process-video-queue.yml"
+      - ".github/workflows/process-short-batch.yml"
       - ".github/workflows/publish-daily-shorts.yml"
       - ".github/workflows/video-pipeline-validation.yml"
   workflow_dispatch:
@@ -53,6 +54,7 @@ on:
       - "scripts/script-generator-budget.test.ts"
       - "src/app/api/cron/video-queue-worker/route.ts"
       - ".github/workflows/process-video-queue.yml"
+      - ".github/workflows/process-short-batch.yml"
       - ".github/workflows/publish-daily-shorts.yml"
       - ".github/workflows/video-pipeline-validation.yml"
 
