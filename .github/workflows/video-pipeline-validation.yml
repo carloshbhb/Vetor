@@ -186,7 +186,7 @@ jobs:
           set -euo pipefail
           ids="$(npx remotion compositions src/Root.tsx --quiet)"
           echo "Detected Remotion compositions: $ids"
-          for expected in ReviewVideo LongReviewVideo ComparisonVideo TemplateShowcase StickmanReviewLandscape CharacterEnginePilot; do
+          for expected in ReviewVideo LongReviewVideo ComparisonVideo TemplateShowcase StickmanReviewLandscape CharacterEnginePilot StoryEngineVetorPilot; do
             if ! grep -qw "$expected" <<< "$ids"; then
               echo "::error::Missing Remotion composition: $expected"
               exit 1
