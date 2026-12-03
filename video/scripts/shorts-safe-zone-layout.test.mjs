@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   COMPARISON_BROLL_STAGE,
   SHORTS_ACCENT_BAND,
@@ -46,6 +47,14 @@ test('comparison B-roll compensates for GradientBackground padding', () => {
     },
     SHORTS_STAGE,
   );
+});
+
+test('BeatStage applies the safe-stage clip to the actual B-roll layer', () => {
+  const source = readFileSync(new URL('../src/components/BeatStage.tsx', import.meta.url), 'utf8');
+  assert.match(source, /getBrollStageLayout\(width, height\)/);
+  assert.match(source, /data-testid="broll-safe-stage"/);
+  assert.match(source, /overflow: 'hidden'/);
+  assert.match(source, /<OffthreadVideo/);
 });
 
 test('B-roll is clipped to the central Shorts stage while landscape stays full-frame', () => {
