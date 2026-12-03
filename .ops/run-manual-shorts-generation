@@ -1,0 +1,3 @@
+Manual Shorts-only production campaign requested on 2026-12-03 after correcting the stale pending concurrency group.
+Run exactly 15 Shorts in three sequential batches of five. Manual mode bypasses automatic Shorts quota only; retain queue deduplication, per-item one-shot manual failure recovery, news/product relevance, unique script and Edge TTS narration, Remotion render, portrait safe-zone QA, visual QA, and confirmed YouTube upload. Do not trigger long-form workflow from this marker.
+Production code commit: 485f32194db8b981bbcca10748163bd9048e1ff3
