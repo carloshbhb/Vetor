@@ -1,5 +1,5 @@
 import React from 'react';
-import { interpolate, useVideoConfig } from 'remotion';
+import { Easing, interpolate, spring, useVideoConfig } from 'remotion';
 import { theme } from '../styles/theme';
 import { fonts } from '../styles/fonts';
 import { selectCaptionWindow } from '../utils/caption-window';
@@ -26,24 +26,18 @@ type KineticCaptionProps = {
 };
 
 const HIGHLIGHT = '#FFD43B';
-const OUTLINE =
-  '0 0 0 #000, 3px 0 0 #050912, -3px 0 0 #050912, 0 3px 0 #050912, 0 -3px 0 #050912, 2px 2px 0 #050912, -2px 2px 0 #050912, 2px -2px 0 #050912, -2px -2px 0 #050912, 0 6px 14px rgba(0,0,0,.55)';
+const EDITORIAL_SHADOW =
+  '0 4px 18px rgba(0,0,0,0.88), 0 1px 3px rgba(0,0,0,0.95)';
+const EXPO_OUT = Easing.bezier(0.16, 1, 0.3, 1);
 
-/**
- * URLs and model codes are single tokens. Insert zero-width break opportunities after
- * punctuation so the browser wraps at `/`, `.` or `-` instead of splitting a word in half.
- * `overflow-wrap: break-word` still handles tokens that have no punctuation at all.
- */
 const withBreakOpportunities = (word: string) =>
   word.replace(/([/._\-?&=#])/g, '$1\u200B');
 
 /**
- * Word-highlight captions.
- *
- * Portrait (Shorts): large outlined text on a soft dark panel inside a fixed band
- * (1236..1486) below the media stage, so a long cue can never grow into the image.
- * With `maxVisibleWords` the cue becomes a rolling window of stable height; the word
- * being spoken pops in yellow. Without it the legacy full-cue panel is kept.
+ * Modern editorial kinetic captions:
+ * - Portrait (Shorts): clean floating typography with soft drop shadow (no heavy dark box
+ *   or thick 9-way outline) and spring-driven active-word emphasis.
+ * - Landscape: subtle frosted glass pill that stays unobtrusive at the bottom safe band.
  */
 export const KineticCaption: React.FC<KineticCaptionProps> = ({
   text,
@@ -91,23 +85,31 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
   const fontSize = windowed
     ? landscape
       ? windowChars > 64 ? 28 : 34
-      : windowChars > 44 ? 44 : windowChars > 30 ? 50 : 54
+      : windowChars > 34 ? 48 : windowChars > 22 ? 56 : 62
     : landscape
       ? tokens.length > 12 ? 29 : 34
-      : tokens.length > 8 ? 50 : 56;
+      : tokens.length > 8 ? 48 : 56;
 
   let chunkOpacity = 1;
+  let chunkSlideY = 0;
   if (windowed) {
     if (timed && activeIndex >= 0) {
       const chunkStart = (timedWords as CaptionWord[])[start].start;
-      chunkOpacity = interpolate(((time as number) - chunkStart) * fps, [0, 3], [0.35, 1], {
+      const chunkFrame = Math.max(0, ((time as number) - chunkStart) * fps);
+      chunkOpacity = interpolate(chunkFrame, [0, 5], [0.25, 1], {
+        easing: EXPO_OUT,
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      });
+      chunkSlideY = interpolate(chunkFrame, [0, 7], [10, 0], {
+        easing: EXPO_OUT,
         extrapolateLeft: 'clamp',
         extrapolateRight: 'clamp',
       });
     } else {
-      // Without word timings, approximate the age of the chunk from cue progress.
       const chunkAge = progress * Math.max(1, allTokens.length) - start;
-      chunkOpacity = interpolate(chunkAge, [0, 0.5], [0.35, 1], {
+      chunkOpacity = interpolate(chunkAge, [0, 0.5], [0.25, 1], {
+        easing: EXPO_OUT,
         extrapolateLeft: 'clamp',
         extrapolateRight: 'clamp',
       });
@@ -127,6 +129,7 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
         right: landscape ? LANDSCAPE_CAPTION_BAND.right : 170,
         zIndex: 100,
         opacity: opacity * chunkOpacity,
+        transform: `translateY(${chunkSlideY}px)`,
         display: 'flex',
         justifyContent: 'center',
         alignItems: windowed ? 'center' : undefined,
@@ -136,10 +139,15 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
     >
       <div
         style={{
-          background: landscape ? 'rgba(7, 12, 24, 0.95)' : 'rgba(5, 9, 18, 0.62)',
-          border: landscape ? '2px solid rgba(66, 133, 244, 0.9)' : 'none',
-          borderRadius: landscape ? 18 : 30,
-          padding: landscape ? '14px 22px' : '20px 28px 24px',
+          background: landscape
+            ? 'rgba(8, 12, 20, 0.68)'
+            : windowed
+              ? 'transparent'
+              : 'rgba(8, 12, 20, 0.42)',
+          backdropFilter: landscape ? 'blur(12px)' : undefined,
+          border: landscape ? '1px solid rgba(255, 255, 255, 0.14)' : 'none',
+          borderRadius: landscape ? 16 : 24,
+          padding: landscape ? '14px 24px' : windowed ? '8px 12px' : '16px 24px',
           width: '100%',
           height: windowed ? '100%' : undefined,
           maxWidth: landscape ? LANDSCAPE_CAPTION_BAND.maxWidth : 840,
@@ -151,7 +159,7 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
           textAlign: 'center',
           overflowWrap: 'break-word',
           wordBreak: 'normal',
-          boxShadow: landscape ? '0 12px 38px rgba(0,0,0,0.48), 0 0 24px rgba(37,99,235,0.20)' : '0 18px 50px rgba(0,0,0,.35)',
+          boxShadow: landscape ? '0 12px 36px rgba(0, 0, 0, 0.42)' : 'none',
         }}
       >
         <div
@@ -161,36 +169,48 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
             justifyContent: 'center',
             width: '100%',
             minWidth: 0,
-            columnGap: landscape ? 8 : 20,
+            columnGap: landscape ? 9 : 16,
             rowGap: landscape ? 5 : 8,
             fontSize,
-            fontWeight: landscape ? 850 : 900,
+            fontWeight: landscape ? 750 : 850,
             color: theme.text,
-            fontFamily: fonts.body,
-            lineHeight: windowed ? 1.12 : 1.16,
-            letterSpacing: landscape ? 0 : -1,
+            fontFamily: fonts.heading,
+            lineHeight: windowed ? 1.1 : 1.15,
+            letterSpacing: landscape ? -0.2 : -1.2,
             overflowWrap: 'break-word',
             wordBreak: 'normal',
-            textShadow: landscape ? '0 2px 8px rgba(0,0,0,0.65)' : OUTLINE,
+            textShadow: landscape ? '0 2px 10px rgba(0,0,0,0.6)' : EDITORIAL_SHADOW,
           }}
         >
           {tokens.map((word, index) => {
             const tokenIndex = start + index;
             const isActive = index === activeVisibleIndex;
             const isPast = index < activeVisibleIndex;
+            const isUpcoming = activeVisibleIndex >= 0 && index > activeVisibleIndex;
+
             let pop = 1;
+            let liftY = 0;
             if (isActive && timed && !landscape) {
-              const startedAgo = ((time as number) - (timedWords as CaptionWord[])[tokenIndex].start) * fps;
-              pop = interpolate(startedAgo, [0, 3, 8], [1, 1.08, 1.04], {
-                extrapolateLeft: 'clamp',
-                extrapolateRight: 'clamp',
+              const startedAgo = Math.max(
+                0,
+                ((time as number) - (timedWords as CaptionWord[])[tokenIndex].start) * fps,
+              );
+              const springPop = spring({
+                frame: startedAgo,
+                fps,
+                config: { damping: 14, stiffness: 260, mass: 0.55 },
               });
+              pop = interpolate(springPop, [0, 1], [1.0, 1.07]);
+              liftY = interpolate(springPop, [0, 1], [0, -2]);
             } else if (isActive) {
               pop = 1.04;
             }
-            // A long unbreakable token (URL, model code) fills the whole caption width.
-            // Scaling it would push the text past the safe-zone edge, so keep it at 1.
-            if (word.length > 32) pop = 1;
+
+            if (word.length > 32) {
+              pop = 1;
+              liftY = 0;
+            }
+
             if (landscape) {
               return (
                 <span
@@ -203,10 +223,10 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
                     overflowWrap: 'break-word',
                     wordBreak: 'normal',
                     whiteSpace: 'normal',
-                    color: isActive ? '#FFFFFF' : isPast ? '#BFDBFE' : '#E5E7EB',
-                    background: isActive ? '#2563EB' : 'transparent',
-                    borderRadius: 7,
-                    padding: isActive ? '1px 5px' : '1px 0',
+                    color: isActive ? '#FFFFFF' : isPast ? 'rgba(247, 250, 255, 0.88)' : 'rgba(247, 250, 255, 0.62)',
+                    background: isActive ? 'rgba(66, 133, 244, 0.85)' : 'transparent',
+                    borderRadius: 8,
+                    padding: isActive ? '2px 8px' : '2px 0',
                     transform: `scale(${pop})`,
                     transformOrigin: 'center',
                   }}
@@ -215,6 +235,7 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
                 </span>
               );
             }
+
             return (
               <span
                 key={tokenIndex}
@@ -226,8 +247,12 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
                   overflowWrap: 'break-word',
                   wordBreak: 'normal',
                   whiteSpace: 'normal',
-                  color: isActive ? HIGHLIGHT : '#FFFFFF',
-                  transform: `scale(${pop})`,
+                  color: isActive
+                    ? HIGHLIGHT
+                    : isUpcoming
+                      ? 'rgba(247, 250, 255, 0.68)'
+                      : '#FFFFFF',
+                  transform: `translateY(${liftY}px) scale(${pop})`,
                   transformOrigin: 'center bottom',
                 }}
               >
