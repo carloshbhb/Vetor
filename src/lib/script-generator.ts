@@ -316,15 +316,18 @@ function isDistinctScriptResponse(content: string, product: ProductInfo): boolea
 
 export function getVideoScriptGenerationBudget() {
   return {
-    // The route allows 240 seconds. Bound each provider so two free OpenRouter
-    // attempts still leave time for Groq and NVIDIA before the request deadline.
-    deadlineMs: 195000,
-    maxOpenRouterModels: 2,
+    // One verified OpenRouter model, then bounded direct providers. Reserve a
+    // dedicated Gemini window before the final self-hosted gateway fallback.
+    deadlineMs: 220000,
+    maxOpenRouterModels: 1,
     maxAttemptsPerModel: 1 as const,
+    maxAttemptsByProvider: { google: 2 },
     providerTimeouts: {
-      openrouter: 25000,
-      groq: 25000,
-      nvidia: 105000,
+      openrouter: 20000,
+      groq: 20000,
+      nvidia: 60000,
+      google: 65000,
+      freellmapi: 25000,
     },
   };
 }
