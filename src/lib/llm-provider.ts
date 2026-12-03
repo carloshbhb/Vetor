@@ -377,7 +377,6 @@ export async function chatCompletion(params: {
   const deadline = Date.now() + (params.deadlineMs ?? 220_000);
   const groqConfigured = providers.some((provider) => provider.provider === 'groq');
   const nvidiaConfigured = providers.some((provider) => provider.provider === 'nvidia');
-  const googleConfigured = providers.some((provider) => provider.provider === 'google');
   const groqBudgetMs = params.providerTimeouts?.groq ?? params.timeoutMs ?? 15_000;
   const nvidiaBudgetMs = params.providerTimeouts?.nvidia ?? params.timeoutMs ?? 35_000;
   const googleBudgetMs = params.providerTimeouts?.google ?? params.timeoutMs ?? 55_000;
@@ -424,6 +423,7 @@ export async function chatCompletion(params: {
       const reserveForFreeLLMApi = hasLaterProvider('freellmapi') ? freeLlmApiBudgetMs : 0;
       const safetyReserve = (reserveForGroq || reserveForNvidia || reserveForGoogle || reserveForFreeLLMApi) ? 1_000 : 500;
       const openRouterAttemptsLeft = models.length - modelIndex;
+      const providerAttempts = Math.max(1, Math.min(2, Math.floor(params.maxAttemptsByProvider?.[provider.provider] ?? requestedAttempts)));
       const configuredTimeout = params.providerTimeouts?.[provider.provider] ?? params.timeoutMs ??
         (provider.provider === 'openrouter' ? 45_000 : provider.provider === 'groq' ? 15_000 : provider.provider === 'nvidia' ? 35_000 : provider.provider === 'google' ? 55_000 : 30_000);
       const availableBeforeFallback = remainingMs - reserveForGroq - reserveForNvidia - reserveForGoogle - reserveForFreeLLMApi - safetyReserve;
@@ -437,12 +437,14 @@ export async function chatCompletion(params: {
               ? remainingMs - reserveForFreeLLMApi - safetyReserve
               : remainingMs - safetyReserve;
       const requestTimeoutMs = Math.floor(Math.min(configuredTimeout, allocatedTimeout));
-      if (requestTimeoutMs < 2_000) {
+      const perAttemptTimeoutMs = provider.provider === 'google'
+        ? Math.floor(requestTimeoutMs / providerAttempts)
+        : requestTimeoutMs;
+      if (perAttemptTimeoutMs < 2_000) {
         console.warn('[LLM] Tempo insuficiente para ' + provider.provider + '/' + model + '; preservando a janela do próximo fallback.');
         break;
       }
 
-      const providerAttempts = Math.max(1, Math.min(2, Math.floor(params.maxAttemptsByProvider?.[provider.provider] ?? requestedAttempts)));
       for (let attempt = 0; attempt < providerAttempts; attempt += 1) {
         if (provider.provider === 'groq' && !(await waitForGroqRequestSlot(model, deadline))) {
           lastFailure = 'Groq/' + model + ' sem janela de tokens disponível antes do limite desta geração';
@@ -450,7 +452,7 @@ export async function chatCompletion(params: {
           break;
         }
         const requestRemainingMs = deadline - Date.now();
-        const timeoutMs = Math.floor(Math.min(requestTimeoutMs, requestRemainingMs - safetyReserve));
+        const timeoutMs = Math.floor(Math.min(perAttemptTimeoutMs, requestRemainingMs - safetyReserve));
         if (timeoutMs < 2_000) break;
 
         try {
