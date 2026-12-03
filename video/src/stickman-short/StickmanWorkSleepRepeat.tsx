@@ -391,9 +391,12 @@ const BedWakeSigh: React.FC = () => {
 };
 
 const DEFAULT_FOLEY_CUES: StickmanAudioCue[] = [
-  { id: "clock-whoosh", from: 75, durationInFrames: 15, file: "sfx/whoosh.mp3", volume: 0.35 },
-  { id: "door-whoosh", from: 165, durationInFrames: 18, file: "sfx/whoosh.mp3", volume: 0.42 },
-  { id: "subscribe-pop", from: 645, durationInFrames: 18, file: "sfx/pop.mp3", volume: 0.55 },
+  { id: "clock-tick", from: 75, durationInFrames: 15, file: "sfx/tick.mp3", volume: 0.5 },
+  { id: "door-slam", from: 165, durationInFrames: 18, file: "sfx/impact.mp3", volume: 0.6 },
+  { id: "wakeup-riser", from: 425, durationInFrames: 25, file: "sfx/riser.mp3", volume: 0.32 },
+  { id: "endcard-whoosh", from: 600, durationInFrames: 18, file: "sfx/whoosh.mp3", volume: 0.4 },
+  { id: "subscribe-click", from: 645, durationInFrames: 12, file: "sfx/click.mp3", volume: 0.65 },
+  { id: "subscribe-pop", from: 652, durationInFrames: 15, file: "sfx/pop.mp3", volume: 0.55 },
 ];
 
 export const StickmanWorkSleepRepeat: React.FC<{
