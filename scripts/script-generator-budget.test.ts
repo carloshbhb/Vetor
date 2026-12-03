@@ -3,15 +3,20 @@ import { getVideoScriptGenerationBudget, isReusableCachedVideoScript } from "../
 import { isValidComparisonVideoScriptResponse } from "../src/lib/script-generator";
 
 const budget = getVideoScriptGenerationBudget();
-assert.equal(budget.deadlineMs, 195_000);
-assert.equal(budget.maxOpenRouterModels, 2);
+assert.equal(budget.deadlineMs, 220_000);
+assert.equal(budget.maxOpenRouterModels, 1);
 assert.equal(budget.maxAttemptsPerModel, 1);
-assert.equal(budget.providerTimeouts.openrouter, 25_000);
-assert.equal(budget.providerTimeouts.groq, 25_000);
-assert.equal(budget.providerTimeouts.nvidia, 105_000);
+assert.equal(budget.providerTimeouts.openrouter, 18_000);
+assert.equal(budget.providerTimeouts.groq, 16_000);
+assert.equal(budget.providerTimeouts.nvidia, 30_000);
+assert.equal(budget.providerTimeouts.google, 60_000);
+assert.equal(budget.providerTimeouts.freellmapi, 25_000);
+assert.equal(budget.maxAttemptsByProvider.google, 2);
+assert.equal(budget.maxModelsByProvider.groq, 2);
+assert.equal(budget.maxModelsByProvider.nvidia, 2);
 assert.ok(
   budget.deadlineMs < 240_000 && budget.deadlineMs > 120_000,
-  "the bounded OpenRouter, Groq and NVIDIA fallbacks must fit inside the 240-second Vercel route limit"
+  "the bounded OpenRouter, Groq, NVIDIA, Gemini and FreeLLMAPI fallbacks must fit inside the 240-second Vercel route limit"
 );
 
 const longCacheFixture = {

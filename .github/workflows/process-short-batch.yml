@@ -83,54 +83,84 @@ jobs:
             exit 1
           fi
 
-          # Re-query trends for every batch; no stale topic list is shared across batches.
-          python video/scripts/fetch-trending-news.py --output trends.json
-          topic_count="$(jq 'length' trends.json)"
-          echo "Batch ${{ inputs.batch }}: fresh topics with related news=$topic_count"
+          if [ "$MANUAL_RUN" = "true" ]; then
+            retry_payload="$(jq -cn '{action:"retryManualFailed",format:"short",limit:5,manualOverride:true}')"
+            retry_code="$(curl -sS --max-time 60 -o shorts-manual-retries.json -w '%{http_code}' \
+              -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
+              -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$retry_payload")"
+            if [ "$retry_code" != "200" ] || ! jq -e '.success == true' shorts-manual-retries.json >/dev/null; then
+              cat shorts-manual-retries.json 2>/dev/null || true
+              echo "::error::Manual failed-item recovery did not complete."
+              exit 1
+            fi
+            echo "Manual Shorts retries restored: $(jq -r '.retried // 0' shorts-manual-retries.json)"
+          fi
+
+          # Count pending/recovered items first; trending feed fills only remaining slots.
+          peek_payload="$(jq -cn --argjson manual "$manual_json" '{action:"next",limit:5,format:"short",manualOverride:$manual}')"
+          peek_code="$(curl -sS --max-time 30 -o shorts-peek.json -w '%{http_code}' \
+            -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
+            -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$peek_payload")"
+          if [ "$peek_code" != "200" ] || ! jq -e '.success == true' shorts-peek.json >/dev/null; then
+            cat shorts-peek.json 2>/dev/null || true
+            echo "::error::Could not inspect pending Shorts before refill."
+            exit 1
+          fi
+          pending_count="$(jq -r '(.videos // []) | length' shorts-peek.json)"
+          slots_needed=$((5 - pending_count))
+          if [ "$slots_needed" -lt 0 ]; then slots_needed=0; fi
+          echo "Shorts batch ${{ inputs.batch }}: existing/recovered=$pending_count; refill_slots=$slots_needed"
 
           queued_now=0
-          if [ "$topic_count" -gt 0 ]; then
-            payload="$(jq -cn --argjson topics "$(cat trends.json)" --argjson manual "$manual_json" \
-              '{action:"queueTrendingShorts",format:"short",limit:5,trendTopics:$topics,manualOverride:$manual}')"
-            code="$(curl -sS --max-time 60 -o shorts-trending.json -w '%{http_code}' \
-              -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-              -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$payload")"
-            if [ "$code" = "200" ] && jq -e '.success == true' shorts-trending.json >/dev/null; then
-              queued_now="$(jq -r '.queued // 0' shorts-trending.json)"
-            else
-              echo "::warning::News matching failed; falling back to eligible Mercado Livre products."
-              cat shorts-trending.json 2>/dev/null || true
-            fi
-          fi
+          if [ "$slots_needed" -gt 0 ]; then
+            # Re-query trends for every batch; no stale topic list is shared across batches.
+            python video/scripts/fetch-trending-news.py --output trends.json
+            topic_count="$(jq 'length' trends.json)"
+            echo "Batch ${{ inputs.batch }}: fresh topics with related news=$topic_count"
 
-          if [ "$queued_now" -lt 5 ]; then
-            remaining=$((5 - queued_now))
-            social_payload="$(jq -cn --argjson limit "$remaining" --argjson manual "$manual_json" \
-              '{action:"queueFromSocialListShorts",limit:$limit,manualOverride:$manual}')"
-            social_code="$(curl -sS --max-time 60 -o shorts-social.json -w '%{http_code}' \
-              -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-              -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$social_payload")"
-            if [ "$social_code" = "200" ] && jq -e '.success == true' shorts-social.json >/dev/null; then
-              social_queued="$(jq -r '.queued // 0' shorts-social.json)"
-              queued_now=$((queued_now + social_queued))
-            else
-              echo "::warning::Social List fallback did not complete (HTTP=$social_code)."
-              cat shorts-social.json 2>/dev/null || true
+            if [ "$topic_count" -gt 0 ]; then
+              payload="$(jq -cn --argjson topics "$(cat trends.json)" --argjson limit "$slots_needed" --argjson manual "$manual_json" \
+                '{action:"queueTrendingShorts",format:"short",limit:$limit,trendTopics:$topics,manualOverride:$manual}')"
+              code="$(curl -sS --max-time 60 -o shorts-trending.json -w '%{http_code}' \
+                -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
+                -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$payload")"
+              if [ "$code" = "200" ] && jq -e '.success == true' shorts-trending.json >/dev/null; then
+                queued_now="$(jq -r '.queued // 0' shorts-trending.json)"
+              else
+                echo "::warning::News matching failed; falling back to eligible Mercado Livre products."
+                cat shorts-trending.json 2>/dev/null || true
+              fi
             fi
-          fi
 
-          if [ "$queued_now" -lt 5 ]; then
-            remaining=$((5 - queued_now))
-            catalog_payload="$(jq -cn --argjson limit "$remaining" --argjson manual "$manual_json" \
-              '{action:"queueFromProductCatalog",limit:$limit,format:"short",manualOverride:$manual}')"
-            catalog_code="$(curl -sS --max-time 60 -o shorts-catalog.json -w '%{http_code}' \
-              -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
-              -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$catalog_payload")"
-            if [ "$catalog_code" = "200" ] && jq -e '.success == true' shorts-catalog.json >/dev/null; then
-              echo "Verified product catalog fallback queued: $(jq -r '.queued // 0' shorts-catalog.json)"
-            else
-              echo "::warning::Catalog fallback unavailable (HTTP=$catalog_code)."
-              cat shorts-catalog.json 2>/dev/null || true
+            if [ "$queued_now" -lt "$slots_needed" ]; then
+              remaining=$((slots_needed - queued_now))
+              social_payload="$(jq -cn --argjson limit "$remaining" --argjson manual "$manual_json" \
+                '{action:"queueFromSocialListShorts",limit:$limit,manualOverride:$manual}')"
+              social_code="$(curl -sS --max-time 60 -o shorts-social.json -w '%{http_code}' \
+                -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
+                -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$social_payload")"
+              if [ "$social_code" = "200" ] && jq -e '.success == true' shorts-social.json >/dev/null; then
+                social_queued="$(jq -r '.queued // 0' shorts-social.json)"
+                queued_now=$((queued_now + social_queued))
+              else
+                echo "::warning::Social List fallback did not complete (HTTP=$social_code)."
+                cat shorts-social.json 2>/dev/null || true
+              fi
+            fi
+
+            if [ "$queued_now" -lt "$slots_needed" ]; then
+              remaining=$((slots_needed - queued_now))
+              catalog_payload="$(jq -cn --argjson limit "$remaining" --argjson manual "$manual_json" \
+                '{action:"queueFromProductCatalog",limit:$limit,format:"short",manualOverride:$manual}')"
+              catalog_code="$(curl -sS --max-time 60 -o shorts-catalog.json -w '%{http_code}' \
+                -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
+                -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$catalog_payload")"
+              if [ "$catalog_code" = "200" ] && jq -e '.success == true' shorts-catalog.json >/dev/null; then
+                echo "Verified product catalog fallback queued: $(jq -r '.queued // 0' shorts-catalog.json)"
+              else
+                echo "::warning::Catalog fallback unavailable (HTTP=$catalog_code)."
+                cat shorts-catalog.json 2>/dev/null || true
+              fi
             fi
           fi
 

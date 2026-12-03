@@ -78,8 +78,25 @@ assert.ok(route.includes('.eq("publication_mode", manualOverride ? "manual" : "a
 assert.ok(route.includes('if (action === "markManual")'));
 assert.ok(route.includes('.in("status", ["pending", "failed"])'));
 assert.ok(route.includes('quotaImpact: "none"'));
-assert.equal(route.split('.contains("media_assets", JSON.stringify').length - 1, 12,
+assert.equal(route.split('.contains("media_assets", JSON.stringify').length - 1, 13,
   "all JSONB media_assets filters serialize the array marker explicitly");
+
+const manualRetryStart = route.indexOf('if (action === "retryManualFailed")');
+const manualRetryEnd = route.indexOf('if (action === "retrySafeFailed")', manualRetryStart);
+assert.ok(manualRetryStart >= 0 && manualRetryEnd > manualRetryStart);
+const manualRetryBlock = route.slice(manualRetryStart, manualRetryEnd);
+assert.match(manualRetryBlock, /body\.manualOverride !== true/);
+assert.match(manualRetryBlock, /\.eq\("publication_mode", "manual"\)/);
+assert.match(manualRetryBlock, /manual-failed-retry/);
+assert.match(manualRetryBlock, /Number\(retryMarker\?\.attempt \|\| 0\) >= 1/);
+assert.match(manualRetryBlock, /activeKeys/);
+assert.match(manualRetryBlock, /completed/);
+assert.match(manualRetryBlock, /isSafeMercadoLivreAffiliateUrl/);
+assert.match(manualRetryBlock, /item\.youtube_video_id|youtube_video_id/);
+assert.match(workflow, /action:"retryManualFailed",format:"long",limit:5,manualOverride:true/);
+assert.match(shortsBatchWorkflow, /action:"retryManualFailed",format:"short",limit:5,manualOverride:true/);
+assert.match(shortsBatchWorkflow, /slots_needed=\$\(\(5 - pending_count\)\)/);
+assert.match(shortsBatchWorkflow, /--argjson limit "\$slots_needed"/);
 
 const retryStart = route.indexOf('if (action === "retrySafeFailed")');
 const retryEnd = route.indexOf('if (action === "retryRemotionTimeouts")', retryStart);

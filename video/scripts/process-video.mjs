@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { computePublishSlot } from './publish-slot.mjs';
+import { getQueueApiMaxAttempts, getQueueApiRetryDelayMs, isRetryableQueueApiFailure } from './queue-api-retry.mjs';
 import { buildCaptionEntries, buildNarrationTimings, buildTimedCaptionEntries, buildCtaComment, buildVideoDescription, buildVideoTitle, resolveVideoFormat, stripSpokenUrls, validateSpokenScriptBudget } from './video-format.mjs';
 import { renderWithHyperFrames } from '../hyperframes/render-video.mjs';
 import { resolveRenderEngine, withRenderEngineSelection, shouldFallbackToRemotion } from './render-engine-router.mjs';
@@ -77,20 +78,42 @@ async function insertCtaComment(youtube, videoId, text, channelId) {
 
 async function queueApi(action, payload = {}) {
   if (!CRON_SECRET) throw new Error('CRON_SECRET ausente: o worker precisa acessar a fila autenticada do Vetor.');
-  const response = await fetch(`${SITE_URL}/api/cron/video-queue-worker/`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${CRON_SECRET}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ action, ...payload }),
-    signal: AbortSignal.timeout(30000),
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || result.success !== true) {
-    throw new Error(`Queue API failure (HTTP ${response.status}): ${result.error || 'invalid response'}`);
+  const maxAttempts = getQueueApiMaxAttempts(action);
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(`${SITE_URL}/api/cron/video-queue-worker/`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${CRON_SECRET}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ action, ...payload }),
+        signal: AbortSignal.timeout(45000),
+      });
+    } catch (error) {
+      const errorName = error && typeof error === 'object' ? String(error.name || '') : '';
+      if (!isRetryableQueueApiFailure(action, { errorName }) || attempt === maxAttempts) throw error;
+      const delayMs = getQueueApiRetryDelayMs(attempt);
+      console.warn(`[QUEUE_API_RETRY] action=${action} attempt=${attempt}/${maxAttempts} network=${errorName || 'unknown'} wait=${delayMs}ms`);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      continue;
+    }
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success !== true) {
+      const error = new Error(`Queue API failure (HTTP ${response.status}): ${result.error || 'invalid response'}`);
+      if (!isRetryableQueueApiFailure(action, { status: response.status }) || attempt === maxAttempts) throw error;
+      const delayMs = getQueueApiRetryDelayMs(attempt);
+      console.warn(`[QUEUE_API_RETRY] action=${action} attempt=${attempt}/${maxAttempts} HTTP=${response.status} wait=${delayMs}ms`);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      continue;
+    }
+    return result;
   }
-  return result;
+
+  throw new Error('Queue API retry attempts exhausted for action=' + action);
 }
 
 async function getPendingVideos(

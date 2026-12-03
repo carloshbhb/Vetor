@@ -12,7 +12,7 @@ import {
 import type { SceneBeat, SceneMotionPreset } from '../utils/visual-storyboard';
 import { fonts } from '../styles/fonts';
 import { resolveMediaSource } from '../utils/media-source';
-import { SHORTS_STAGE } from '../utils/shorts-safe-zone';
+import { getBrollStageLayout, SHORTS_STAGE } from '../utils/shorts-safe-zone';
 import { SceneProductStage3D, type ProductModelProfile, type ProductShot } from '../motion-graphics/SceneProductStage3D';
 import type { SceneCreativeDirection } from '../compositions/SceneCreativeTreatment';
 
@@ -74,7 +74,7 @@ const ProductBox: React.FC<{
 
 export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, metric, metricLabel, accent, motion, creativeDirection, productModelUrl, productModelLabel, brollLabel }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const length = Math.max(1, beat.endFrame - beat.startFrame);
   const progress = Math.min(1, Math.max(0, frame / length));
   const main = images[0];
@@ -222,26 +222,45 @@ export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, me
       : motion === 'pan-right'
         ? interpolate(progress, [0, 1], [-22, 22])
         : Math.sin(progress * Math.PI * 2) * 10;
+    const stage = getBrollStageLayout(width, height);
+    const portrait = height > width;
     return (
       <AbsoluteFill style={{ overflow: 'hidden', background: '#080C14' }}>
-        <OffthreadVideo
-          src={resolveMediaSource(brollUrl)}
-          muted
-          delayRenderTimeoutInMilliseconds={90000}
-          delayRenderRetries={1}
+        <div
+          data-testid="broll-safe-stage"
           style={{
-            position: 'absolute', inset: 0, width: '100%', height: '100%',
-            objectFit: 'cover',
-            transform: 'translateX(' + footageDrift + 'px) scale(' + footageScale + ')',
-            filter: 'saturate(1.06) contrast(1.04)',
+            position: 'absolute',
+            left: stage.left,
+            top: stage.top,
+            width: stage.width,
+            height: stage.height,
+            overflow: 'hidden',
+            borderRadius: stage.borderRadius,
+            background: '#080C14',
+            border: portrait ? '2px solid rgba(112,196,255,.24)' : 'none',
+            boxShadow: portrait ? '0 24px 70px rgba(0,0,0,.4)' : 'none',
           }}
-        />
-        <AbsoluteFill style={{ background: 'linear-gradient(180deg,rgba(4,9,17,.22),transparent 35%,rgba(4,9,17,.58))' }} />
-        <div style={{
-          position: 'absolute', left: 74, bottom: 72, padding: '12px 18px',
-          borderLeft: '4px solid ' + accent, background: 'rgba(5,12,22,.72)',
-          color: '#F7FAFF', fontSize: 20, fontWeight: 900, letterSpacing: 2,
-        }}>{brollLabel || 'CENA DE USO REAL'}</div>
+        >
+          <OffthreadVideo
+            src={resolveMediaSource(brollUrl)}
+            muted
+            delayRenderTimeoutInMilliseconds={90000}
+            delayRenderRetries={1}
+            style={{
+              position: 'absolute', inset: 0, width: '100%', height: '100%',
+              objectFit: 'cover',
+              transform: 'translateX(' + footageDrift + 'px) scale(' + footageScale + ')',
+              filter: 'saturate(1.06) contrast(1.04)',
+            }}
+          />
+          <AbsoluteFill style={{ background: 'linear-gradient(180deg,rgba(4,9,17,.22),transparent 35%,rgba(4,9,17,.58))' }} />
+          <div style={{
+            position: 'absolute', left: 24, right: 24, bottom: 22, padding: '12px 18px',
+            borderLeft: '4px solid ' + accent, background: 'rgba(5,12,22,.78)',
+            color: '#F7FAFF', fontSize: portrait ? 18 : 20, fontWeight: 900, letterSpacing: 2,
+            maxWidth: 'calc(100% - 48px)',
+          }}>{brollLabel || 'CENA DE USO REAL'}</div>
+        </div>
       </AbsoluteFill>
     );
   }

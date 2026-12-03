@@ -11,6 +11,9 @@ on:
       - "src/app/api/cron/generate-video-script/route.ts"
       - "src/lib/script-generator.ts"
       - "scripts/script-generator-budget.test.ts"
+      - "src/lib/llm-provider.ts"
+      - "scripts/llm-provider-routing.test.ts"
+      - "scripts/google-gemini-provider.test.ts"
       - "scripts/video-dry-run-safety.test.mjs"
       - ".github/workflows/queue-linked-video-dry-run.yml"
       - "src/app/api/cron/video-queue-worker/route.ts"
@@ -18,8 +21,10 @@ on:
       - "src/lib/trend-product-relevance.ts"
       - "src/lib/llm-provider.ts"
       - "scripts/llm-provider-routing.test.ts"
+      - "scripts/google-gemini-provider.test.ts"
       - "scripts/trend-product-relevance.test.ts"
       - ".github/workflows/process-video-queue.yml"
+      - ".github/workflows/process-short-batch.yml"
       - ".github/workflows/publish-daily-shorts.yml"
       - ".github/workflows/video-pipeline-validation.yml"
   workflow_dispatch:
@@ -49,6 +54,7 @@ on:
       - "scripts/script-generator-budget.test.ts"
       - "src/app/api/cron/video-queue-worker/route.ts"
       - ".github/workflows/process-video-queue.yml"
+      - ".github/workflows/process-short-batch.yml"
       - ".github/workflows/publish-daily-shorts.yml"
       - ".github/workflows/video-pipeline-validation.yml"
 
@@ -72,7 +78,12 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: video/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            video/package-lock.json
+
+      - name: Install application dependencies for root TypeScript tests
+        run: npm ci
 
       - name: Install FFmpeg
         run: |
@@ -111,6 +122,12 @@ jobs:
           python video/scripts/fetch-trending-news.py --self-test
           python video/audio-analysis/analyze_audio.test.py
 
+      - name: Validate provider routing and Gemini JSON fallback
+        run: |
+          npx tsx scripts/llm-provider-routing.test.ts
+          npx tsx scripts/google-gemini-provider.test.ts
+          npx tsx scripts/script-generator-budget.test.ts
+
       - name: Validate trend-to-product relevance
         run: npx tsx scripts/trend-product-relevance.test.ts
 
@@ -123,6 +140,8 @@ jobs:
       - name: Validate worker and renderer JavaScript syntax
         run: |
           node --check video/scripts/process-video.mjs
+          node --check video/scripts/queue-api-retry.mjs
+          node video/scripts/queue-api-retry.test.mjs
           node --check video/scripts/video-format.mjs
           node --check video/scripts/render-lemo-opuscar.mjs
           node --check video/scripts/render-engine-router.mjs
