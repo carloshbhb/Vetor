@@ -94,6 +94,21 @@ export function rankOpenRouterFreeModels(catalog: OpenRouterCatalogModel[]): str
   return OPENROUTER_FREE_MODEL_PRIORITY.filter((id) => available.has(id));
 }
 
+export function limitProviderModelCounts<T extends { provider: ProviderKind }>(
+  providers: T[],
+  limits: Partial<Record<ProviderKind, number>> = {},
+): T[] {
+  const used = new Map<ProviderKind, number>();
+  return providers.filter((provider) => {
+    const limit = limits[provider.provider];
+    if (limit === undefined) return true;
+    const count = used.get(provider.provider) || 0;
+    if (count >= Math.max(0, Math.floor(limit))) return false;
+    used.set(provider.provider, count + 1);
+    return true;
+  });
+}
+
 export function buildLLMProviderOrder(
   hasOpenRouter: boolean,
   hasGroq: boolean,
@@ -368,8 +383,9 @@ export async function chatCompletion(params: {
   maxOpenRouterModels?: number;
   providerTimeouts?: Partial<Record<ProviderKind, number>>;
   maxAttemptsByProvider?: Partial<Record<ProviderKind, number>>;
+  maxModelsByProvider?: Partial<Record<ProviderKind, number>>;
 }): Promise<string> {
-  const providers = configuredProviders();
+  const providers = limitProviderModelCounts(configuredProviders(), params.maxModelsByProvider);
   if (!providers.length) {
     throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY, GOOGLE_AI_API_KEY ou FREELLMAPI_API_KEY + FREELLMAPI_BASE_URL.');
   }
@@ -428,9 +444,9 @@ export async function chatCompletion(params: {
       const allocatedTimeout = provider.provider === 'openrouter'
         ? Math.floor(availableBeforeFallback / openRouterAttemptsLeft)
         : provider.provider === 'groq'
-          ? remainingMs - reserveForNvidia - reserveForGoogle - reserveForFreeLLMApi - safetyReserve
+          ? remainingMs - reserveForGroq - reserveForNvidia - reserveForGoogle - reserveForFreeLLMApi - safetyReserve
           : provider.provider === 'nvidia'
-            ? remainingMs - reserveForGoogle - reserveForFreeLLMApi - safetyReserve
+            ? remainingMs - reserveForNvidia - reserveForGoogle - reserveForFreeLLMApi - safetyReserve
             : provider.provider === 'google'
               ? remainingMs - reserveForFreeLLMApi - safetyReserve
               : remainingMs - safetyReserve;
