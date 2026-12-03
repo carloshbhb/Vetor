@@ -1448,6 +1448,103 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, queued: queued.length, videos: queued });
     }
 
+    if (action === "retryManualFailed") {
+      if (body.manualOverride !== true) {
+        return NextResponse.json({ success: false, error: "manual_override_required" }, { status: 403 });
+      }
+      const format: "short" | "long" = body.format === "short" ? "short" : "long";
+      const limit = Math.min(Math.max(Number(body.limit || 5), 1), 5);
+      const [
+        { data: failed, error: failedError },
+        { data: existing, error: existingError },
+      ] = await Promise.all([
+        supabase.from("video_queue")
+          .select("id,product_title,affiliate_url,shortened_affiliate_url,product_url,product_image_url,youtube_video_id,youtube_url,media_assets,publication_mode,updated_at")
+          .eq("publication_mode", "manual").eq("status", "failed")
+          .is("youtube_video_id", null).is("youtube_url", null)
+          .order("updated_at", { ascending: true }).limit(100),
+        supabase.from("video_queue")
+          .select("id,product_title,affiliate_url,product_url,media_assets,status,youtube_video_id,youtube_url")
+          .in("status", ["pending", "processing", "completed"])
+          .contains("media_assets", JSON.stringify([{ type: "publication_format", format }]))
+          .limit(5000),
+      ]);
+      if (failedError) throw failedError;
+      if (existingError) throw existingError;
+
+      const activeKeys = new Set<string>();
+      for (const row of existing || []) {
+        if (getPublicationFormat(row.media_assets) !== format) continue;
+        const marker = socialListMarker(row.media_assets);
+        const itemId = marker?.itemId || normalizeMercadoLivreItemId(row.product_url) ||
+          normalizeMercadoLivreItemId(row.affiliate_url);
+        if (itemId) activeKeys.add("item:" + itemId);
+        const titleKey = normalizeVideoProductTitle(row.product_title);
+        if (titleKey) activeKeys.add("title:" + titleKey);
+      }
+
+      const retried = [];
+      const seenKeys = new Set<string>();
+      for (const item of failed || []) {
+        if (getPublicationFormat(item.media_assets) !== format) continue;
+        const assets = Array.isArray(item.media_assets) ? item.media_assets : [];
+        const retryMarker = assets.find((asset: any) => asset?.type === "manual-failed-retry");
+        if (Number(retryMarker?.attempt || 0) >= 1) continue;
+
+        const marker = socialListMarker(assets);
+        const itemId = marker?.itemId || normalizeMercadoLivreItemId(item.product_url) ||
+          normalizeMercadoLivreItemId(item.affiliate_url);
+        const titleKey = normalizeVideoProductTitle(item.product_title);
+        const key = itemId ? "item:" + itemId : titleKey ? "title:" + titleKey : "";
+        if (!key || seenKeys.has(key) || activeKeys.has(key) ||
+            (titleKey && activeKeys.has("title:" + titleKey))) continue;
+        seenKeys.add(key);
+
+        const purchaseUrl = String(item.shortened_affiliate_url || item.affiliate_url || "").trim();
+        const imageUrl = String(item.product_image_url || "").trim();
+        if (!isSafeMercadoLivreAffiliateUrl(purchaseUrl)) continue;
+        let image: URL | null = null;
+        try { image = new URL(imageUrl); } catch {}
+        if (!image || image.protocol !== "https:" || image.hostname.endsWith("vetor.blog") ||
+            /\/og\.png(?:$|\?)/i.test(image.pathname)) continue;
+
+        const now = new Date().toISOString();
+        const nextAssets = [
+          ...assets.filter((asset: any) => asset?.type !== "manual-failed-retry"),
+          { type: "manual-failed-retry", attempt: 1, requestedAt: now, format },
+        ];
+        const { data, error } = await supabase.from("video_queue")
+          .update({
+            status: "pending",
+            error_message: null,
+            started_at: null,
+            scheduled_at: now,
+            updated_at: now,
+            publication_mode: "manual",
+            media_assets: nextAssets,
+          })
+          .eq("id", item.id).eq("publication_mode", "manual").eq("status", "failed")
+          .is("youtube_video_id", null).is("youtube_url", null)
+          .select("id,product_title,status,media_assets")
+          .maybeSingle();
+        if (error) throw error;
+        if (data) {
+          retried.push(data);
+          activeKeys.add(key);
+          if (titleKey) activeKeys.add("title:" + titleKey);
+        }
+        if (retried.length >= limit) break;
+      }
+
+      return NextResponse.json({
+        success: true,
+        retried: retried.length,
+        videos: retried,
+        format,
+        policy: "one manual retry per failed queue item; duplicate product/formats and existing active/completed rows are skipped; requires safe Mercado Livre purchase URL, external HTTPS image, and no confirmed YouTube upload",
+      });
+    }
+
     if (action === "retrySafeFailed") {
       const limit = Math.min(Math.max(Number(body.limit || 5), 1), 5);
       const retryBefore = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
