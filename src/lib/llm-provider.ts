@@ -375,8 +375,6 @@ export async function chatCompletion(params: {
   }
 
   const deadline = Date.now() + (params.deadlineMs ?? 220_000);
-  const groqConfigured = providers.some((provider) => provider.provider === 'groq');
-  const nvidiaConfigured = providers.some((provider) => provider.provider === 'nvidia');
   const groqBudgetMs = params.providerTimeouts?.groq ?? params.timeoutMs ?? 15_000;
   const nvidiaBudgetMs = params.providerTimeouts?.nvidia ?? params.timeoutMs ?? 35_000;
   const googleBudgetMs = params.providerTimeouts?.google ?? params.timeoutMs ?? 55_000;
@@ -500,7 +498,7 @@ export async function chatCompletion(params: {
             const apiKey = process.env.GOOGLE_AI_API_KEY?.trim();
             if (!apiKey) throw new Error('GOOGLE_AI_API_KEY ausente durante a geração.');
             const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-              encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+              encodeURIComponent(model) + ':generateContent';
             const generationConfig: Record<string, unknown> = {
               temperature: params.temperature ?? 0.6,
               maxOutputTokens: params.maxTokens ?? 3_000,
@@ -508,7 +506,10 @@ export async function chatCompletion(params: {
             };
             const response = await fetch(endpoint, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
               body: JSON.stringify({
                 systemInstruction: { parts: [{ text: params.systemPrompt }] },
                 contents: [{ role: 'user', parts: [{ text: attempt === 0 ? params.userPrompt : correctionPrompt(params.userPrompt) }] }],
