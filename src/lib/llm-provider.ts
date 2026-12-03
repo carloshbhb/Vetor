@@ -1,9 +1,9 @@
 import OpenAI from 'openai';
 
-type ProviderKind = 'openrouter' | 'groq' | 'nvidia' | 'freellmapi';
+type ProviderKind = 'openrouter' | 'groq' | 'nvidia' | 'google' | 'freellmapi';
 
 interface LLMProvider {
-  client: OpenAI;
+  client: OpenAI | null;
   model: string;
   provider: ProviderKind;
 }
@@ -30,10 +30,9 @@ const OPENROUTER_FREE_CATALOG_TIMEOUT_MS = 3_500;
 const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
 const DEFAULT_GROQ_FALLBACK_MODEL = 'openai/gpt-oss-20b';
 const DEFAULT_GROQ_SECONDARY_FALLBACK_MODEL = 'qwen/qwen3.8-27b';
-const DEFAULT_NVIDIA_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
+const DEFAULT_NVIDIA_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
 const DEFAULT_NVIDIA_FALLBACK_MODELS = [
-  'nvidia/nemotron-3.5-lightning-30b-a3b',
-  'deepseek-ai/deepseek-v4.1-flash',
+  'nvidia/nemotron-3-ultra-550b-a55b',
   'z-ai/glm-5.3-flash',
 ];
 
@@ -100,13 +99,15 @@ export function buildLLMProviderOrder(
   hasGroq: boolean,
   hasNvidia: boolean,
   hasFreeLLMApi = false,
+  hasGoogle = false,
 ): ProviderKind[] {
   return [
     ...(hasOpenRouter ? ['openrouter' as const] : []),
     ...(hasGroq ? ['groq' as const] : []),
     ...(hasNvidia ? ['nvidia' as const] : []),
-    // Keep the established direct-provider chain unchanged; FreeLLMAPI is an
-    // optional final safety net, not a replacement for existing credentials.
+    // Use the existing Google AI key as a native JSON-capable fallback before
+    // the final OpenAI-compatible FreeLLMAPI gateway.
+    ...(hasGoogle ? ['google' as const] : []),
     ...(hasFreeLLMApi ? ['freellmapi' as const] : []),
   ];
 }
@@ -222,6 +223,8 @@ function configuredProviders(): LLMProvider[] {
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
+  const googleAiKey = process.env.GOOGLE_AI_API_KEY?.trim();
+  const googleModel = process.env.GEMINI_SCRIPT_MODEL?.trim() || process.env.GEMINI_RESEARCH_MODEL?.trim() || 'gemini-2.5-flash';
   const freeLlmApiKey = process.env.FREELLMAPI_API_KEY?.trim();
   const freeLlmApiBaseURLValue = process.env.FREELLMAPI_BASE_URL?.trim();
   let freeLlmApiBaseURL: string | null = null;
@@ -242,6 +245,7 @@ function configuredProviders(): LLMProvider[] {
     Boolean(groqKey),
     Boolean(nvidiaKey),
     Boolean(freeLlmApiKey && freeLlmApiBaseURL),
+    Boolean(googleAiKey),
   );
   const groqModels = buildGroqModelOrder(
     process.env.GROQ_MODEL,
@@ -297,6 +301,8 @@ function configuredProviders(): LLMProvider[] {
           }),
         });
       }
+    } else if (provider === 'google' && googleAiKey) {
+      providers.push({ provider, model: googleModel, client: null });
     } else if (provider === 'freellmapi' && freeLlmApiKey && freeLlmApiBaseURL) {
       providers.push({
         provider,
@@ -318,7 +324,7 @@ function configuredProviders(): LLMProvider[] {
 export function getLLMProvider(): LLMProvider {
   const provider = configuredProviders()[0];
   if (!provider) {
-    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY ou FREELLMAPI_API_KEY + FREELLMAPI_BASE_URL.');
+    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY, GOOGLE_AI_API_KEY ou FREELLMAPI_API_KEY + FREELLMAPI_BASE_URL.');
   }
   return provider;
 }
@@ -361,18 +367,21 @@ export async function chatCompletion(params: {
   maxAttemptsPerModel?: number;
   maxOpenRouterModels?: number;
   providerTimeouts?: Partial<Record<ProviderKind, number>>;
+  maxAttemptsByProvider?: Partial<Record<ProviderKind, number>>;
 }): Promise<string> {
   const providers = configuredProviders();
   if (!providers.length) {
-    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY ou FREELLMAPI_API_KEY + FREELLMAPI_BASE_URL.');
+    throw new Error('[LLM] Nenhuma credencial de IA configurada. Configure OPENROUTER_API_KEY, GROQ_API_KEY, NVIDIA_API_KEY, GOOGLE_AI_API_KEY ou FREELLMAPI_API_KEY + FREELLMAPI_BASE_URL.');
   }
 
   const deadline = Date.now() + (params.deadlineMs ?? 220_000);
   const groqConfigured = providers.some((provider) => provider.provider === 'groq');
   const nvidiaConfigured = providers.some((provider) => provider.provider === 'nvidia');
+  const googleConfigured = providers.some((provider) => provider.provider === 'google');
   const groqBudgetMs = params.providerTimeouts?.groq ?? params.timeoutMs ?? 15_000;
   const nvidiaBudgetMs = params.providerTimeouts?.nvidia ?? params.timeoutMs ?? 35_000;
-  const freeLlmApiBudgetMs = params.providerTimeouts?.freellmapi ?? params.timeoutMs ?? 55_000;
+  const googleBudgetMs = params.providerTimeouts?.google ?? params.timeoutMs ?? 55_000;
+  const freeLlmApiBudgetMs = params.providerTimeouts?.freellmapi ?? params.timeoutMs ?? 30_000;
   const maxOpenRouterModels = Math.max(1, Math.min(8, Math.floor(params.maxOpenRouterModels ?? 8)));
   const requestedAttempts = Math.max(1, Math.min(2, Math.floor(params.maxAttemptsPerModel ?? 1)));
   let lastFailure = 'nenhum provedor respondeu';
@@ -404,31 +413,37 @@ export async function chatCompletion(params: {
       const remainingMs = deadline - Date.now();
       if (remainingMs < 2_500) break;
 
-      const reserveForGroq = groqConfigured && provider.provider !== 'groq' ? groqBudgetMs : 0;
-      const reserveForNvidia = nvidiaConfigured && provider.provider !== 'nvidia' ? nvidiaBudgetMs : 0;
-      const freeLLMApiConfigured = providers.some((item) => item.provider === 'freellmapi');
-      const reserveForFreeLLMApi = freeLLMApiConfigured && provider.provider !== 'freellmapi'
-        ? freeLlmApiBudgetMs
-        : 0;
-      const safetyReserve = (reserveForGroq || reserveForNvidia || reserveForFreeLLMApi) ? 1_000 : 500;
+      // Reserve time only for providers that are still ahead in this ordered chain.
+      // Reserving an already-failed provider used to steal time from NVIDIA/Google.
+      const hasLaterProvider = (kind: ProviderKind) => providers.some((candidate, index) =>
+        index > providerIndex && candidate.provider === kind
+      );
+      const reserveForGroq = hasLaterProvider('groq') ? groqBudgetMs : 0;
+      const reserveForNvidia = hasLaterProvider('nvidia') ? nvidiaBudgetMs : 0;
+      const reserveForGoogle = hasLaterProvider('google') ? googleBudgetMs : 0;
+      const reserveForFreeLLMApi = hasLaterProvider('freellmapi') ? freeLlmApiBudgetMs : 0;
+      const safetyReserve = (reserveForGroq || reserveForNvidia || reserveForGoogle || reserveForFreeLLMApi) ? 1_000 : 500;
       const openRouterAttemptsLeft = models.length - modelIndex;
       const configuredTimeout = params.providerTimeouts?.[provider.provider] ?? params.timeoutMs ??
-        (provider.provider === 'openrouter' ? 45_000 : provider.provider === 'groq' ? 15_000 : provider.provider === 'nvidia' ? 35_000 : 55_000);
-      const availableBeforeFallback = remainingMs - reserveForGroq - reserveForNvidia - reserveForFreeLLMApi - safetyReserve;
+        (provider.provider === 'openrouter' ? 45_000 : provider.provider === 'groq' ? 15_000 : provider.provider === 'nvidia' ? 35_000 : provider.provider === 'google' ? 55_000 : 30_000);
+      const availableBeforeFallback = remainingMs - reserveForGroq - reserveForNvidia - reserveForGoogle - reserveForFreeLLMApi - safetyReserve;
       const allocatedTimeout = provider.provider === 'openrouter'
         ? Math.floor(availableBeforeFallback / openRouterAttemptsLeft)
         : provider.provider === 'groq'
-          ? remainingMs - reserveForNvidia - reserveForFreeLLMApi - safetyReserve
+          ? remainingMs - reserveForNvidia - reserveForGoogle - reserveForFreeLLMApi - safetyReserve
           : provider.provider === 'nvidia'
-            ? remainingMs - reserveForFreeLLMApi - safetyReserve
-            : remainingMs - safetyReserve;
+            ? remainingMs - reserveForGoogle - reserveForFreeLLMApi - safetyReserve
+            : provider.provider === 'google'
+              ? remainingMs - reserveForFreeLLMApi - safetyReserve
+              : remainingMs - safetyReserve;
       const requestTimeoutMs = Math.floor(Math.min(configuredTimeout, allocatedTimeout));
       if (requestTimeoutMs < 2_000) {
         console.warn('[LLM] Tempo insuficiente para ' + provider.provider + '/' + model + '; preservando a janela do próximo fallback.');
         break;
       }
 
-      for (let attempt = 0; attempt < requestedAttempts; attempt += 1) {
+      const providerAttempts = Math.max(1, Math.min(2, Math.floor(params.maxAttemptsByProvider?.[provider.provider] ?? requestedAttempts)));
+      for (let attempt = 0; attempt < providerAttempts; attempt += 1) {
         if (provider.provider === 'groq' && !(await waitForGroqRequestSlot(model, deadline))) {
           lastFailure = 'Groq/' + model + ' sem janela de tokens disponível antes do limite desta geração';
           console.warn('[LLM] ' + lastFailure + '; tentando o próximo fallback.');
@@ -479,7 +494,37 @@ export async function chatCompletion(params: {
           let content = '';
           let servedModel = model;
 
-          if (provider.provider === 'nvidia' && model.includes('nemotron-3.5-lightning')) {
+          if (provider.provider === 'google') {
+            const apiKey = process.env.GOOGLE_AI_API_KEY?.trim();
+            if (!apiKey) throw new Error('GOOGLE_AI_API_KEY ausente durante a geração.');
+            const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+              encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+            const generationConfig: Record<string, unknown> = {
+              temperature: params.temperature ?? 0.6,
+              maxOutputTokens: params.maxTokens ?? 3_000,
+              ...(params.responseFormat ? { responseMimeType: 'application/json' } : {}),
+            };
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: params.systemPrompt }] },
+                contents: [{ role: 'user', parts: [{ text: attempt === 0 ? params.userPrompt : correctionPrompt(params.userPrompt) }] }],
+                generationConfig,
+              }),
+              signal: AbortSignal.timeout(timeoutMs),
+              cache: 'no-store',
+            });
+            const payload = await response.json().catch(() => ({})) as Record<string, any>;
+            if (!response.ok) {
+              const detail = String(payload?.error?.message || 'resposta sem detalhe').replace(/\\s+/g, ' ').slice(0, 180);
+              throw Object.assign(new Error('Google AI HTTP ' + response.status + ': ' + detail), { status: response.status });
+            }
+            const parts = payload?.candidates?.[0]?.content?.parts;
+            content = extractText(Array.isArray(parts) ? parts : []);
+            servedModel = model;
+          } else if (provider.provider === 'nvidia' && model.includes('nemotron-3.5-lightning')) {
+            if (!provider.client) throw new Error('Cliente OpenAI-compatible não configurado para ' + provider.provider + '.');
             const stream = await provider.client.chat.completions.create({
               ...createParams,
               stream: true,
@@ -491,6 +536,7 @@ export async function chatCompletion(params: {
               if (typeof delta === 'string') content += delta;
             }
           } else {
+            if (!provider.client) throw new Error('Cliente OpenAI-compatible não configurado para ' + provider.provider + '.');
             const response = await provider.client.chat.completions.create(createParams as any, requestOptions);
             content = extractText(response.choices[0]?.message?.content);
             servedModel = response.model || model;
@@ -505,7 +551,7 @@ export async function chatCompletion(params: {
           if (params.validateResponse && !params.validateResponse(content)) {
             lastFailure = provider.provider + '/' + servedModel + ' reprovado pelo validador de qualidade';
             console.warn('[LLM] ' + lastFailure + '; conteúdo recusado e fallback acionado.');
-            if (attempt + 1 < requestedAttempts && deadline - Date.now() > safetyReserve + 2_000) continue;
+            if (attempt + 1 < providerAttempts && deadline - Date.now() > safetyReserve + 2_000) continue;
             break;
           }
 
@@ -526,5 +572,5 @@ export async function chatCompletion(params: {
     }
   }
 
-  throw new Error('[LLM] Todos os modelos OpenRouter gratuitos, Groq, NVIDIA e FreeLLMAPI disponíveis falharam ou foram reprovados. Último resultado: ' + lastFailure);
+  throw new Error('[LLM] Todos os modelos OpenRouter gratuitos, Groq, NVIDIA, Google Gemini e FreeLLMAPI disponíveis falharam ou foram reprovados. Último resultado: ' + lastFailure);
 }
