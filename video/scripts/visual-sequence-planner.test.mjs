@@ -42,6 +42,36 @@ assert.equal(plan[3].postProcessingEffectId, "soft-glow");
 assert.equal(plan[5].postProcessingEffectId, "chromatic-edge");
 assert.ok(plan.every((item) => ["scribble", "underline", "orbit", "none"].includes(item.handDrawnStyle)));
 
+// Product category alone is not evidence that a generic primitive matches the SKU.
+const unverifiedProduct3D = planVetorSceneMixes({
+  scenes: [{ id: "phone-detail", text: "Tela e acabamento do smartphone", visualCue: "Detalhes externos" }],
+  title: "Smartphone XYZ",
+  category: "Smartphones",
+  manualTemplateId: "premium-product-3d",
+});
+assert.equal(unverifiedProduct3D[0].renderPlan.renderer, "layered-2d");
+assert.equal(unverifiedProduct3D[0].renderPlan.productRepresentation, "verified-product-photo");
+assert.equal(unverifiedProduct3D[0].renderPlan.visualFidelity, "verified-media-2.5d");
+assert.match(unverifiedProduct3D[0].renderPlan.fallbackReason, /arquétipo genérico/);
+
+const verifiedProduct3D = planVetorSceneMixes({
+  scenes: [{ id: "phone-detail", text: "Tela e acabamento do smartphone", visualCue: "Detalhes externos" }],
+  title: "Smartphone XYZ",
+  category: "Smartphones",
+  manualTemplateId: "premium-product-3d",
+  verified3DModel: {
+    verified: true,
+    integrityVerified: true,
+    url: "https://assets.example.test/model.glb",
+    sha256: "a".repeat(64),
+    verifiedBy: "visual-qa",
+    verifiedAt: "2026-12-01T12:00:00.000Z",
+  },
+});
+assert.equal(verifiedProduct3D[0].renderPlan.renderer, "three-product");
+assert.equal(verifiedProduct3D[0].renderPlan.productRepresentation, "verified-gltf-model");
+assert.equal(verifiedProduct3D[0].renderPlan.visualFidelity, "verified-3d-asset");
+
 const aiDirected = planVetorSceneMixes({
   scenes: [{
     id: 99,
