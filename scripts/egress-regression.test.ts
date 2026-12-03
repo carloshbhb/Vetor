@@ -173,7 +173,7 @@ assert.match(queueFromSocialList[0], /isSafeMercadoLivreAffiliateUrl/);
 assert.match(videoQueueWorker, /function formatVideoQueueError\(error: unknown\)/);
 assert.match(videoQueueWorker, /from\("ml_social_list_items"\)/, 'video discovery is driven by the Mercado Livre Social List');
 assert.match(videoQueueWorker, /function isLikelySameVideoProductTitle/);
-assert.match(videoQueueWorker, /DAILY_PUBLICATION_LIMITS = \{ short: 15, long: 10 \} as const/);
+assert.match(videoQueueWorker, /DAILY_PUBLICATION_LIMITS = \{ short: 15, long: 15 \} as const/);
 assert.match(videoQueueWorker, /if \(getPublicationFormat\(item\.media_assets\) !== "long"\)/);
 assert.match(videoQueueWorker, /\.eq\("publication_mode", manualOverride \? "manual" : "automatic"\)/);
 assert.match(contentPipeline, /buildGeneratedReviewContent/);
