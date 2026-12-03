@@ -62,6 +62,17 @@ export const COMPARISON_BROLL_STAGE = {
   height: SHORTS_STAGE.height,
 } as const;
 
+/**
+ * A scene's B-roll must be clipped to this rectangle in portrait output.
+ * Landscape review footage deliberately remains full-frame.
+ */
+export function getBrollStageLayout(width: number, height: number) {
+  if (width >= height) {
+    return { left: 0, top: 0, width, height, borderRadius: 0 };
+  }
+  return { ...SHORTS_STAGE, borderRadius: 44 };
+}
+
 export function isInsideShortsSafeZone(
   rect: { left: number; top: number; width: number; height: number },
   parentOffset = { left: 0, top: 0 },
