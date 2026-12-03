@@ -233,7 +233,20 @@ jobs:
               fi
             }
 
-            # Only safe failed long-form rows without a confirmed YouTube upload are restored.
+            if [ "$MANUAL_RUN" = "true" ]; then
+              retry_manual_payload="$(jq -cn '{action:"retryManualFailed",format:"long",limit:5,manualOverride:true}')"
+              retry_manual_code="$(curl -sS --max-time 60 -o retry-manual-failed.json -w '%{http_code}' \
+                -X POST "$VETOR_SITE_URL/api/cron/video-queue-worker/" \
+                -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d "$retry_manual_payload")"
+              if [ "$retry_manual_code" != "200" ] || ! jq -e '.success == true' retry-manual-failed.json >/dev/null; then
+                cat retry-manual-failed.json 2>/dev/null || true
+                echo "::error::Manual long-form failed-item recovery did not complete."
+                exit 1
+              fi
+              echo "Manual long-form retries restored: $(jq -r '.retried // 0' retry-manual-failed.json)"
+            fi
+
+            # Only safe failed automatic long-form rows without a confirmed YouTube upload are restored.
             call_api "retrySafeFailed" 5 retry-safe-failed.json
             echo "Safe long-form retries restored: $(jq -r '.retried // 0' retry-safe-failed.json)"
 
