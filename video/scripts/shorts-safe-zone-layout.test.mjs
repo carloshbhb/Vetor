@@ -9,6 +9,7 @@ import {
   SHORTS_SAFE_ZONE,
   SHORTS_STAGE,
   isInsideShortsSafeZone,
+  getBrollStageLayout,
 } from '../src/utils/shorts-safe-zone.ts';
 
 test('editorial review stage stays inside the YouTube Shorts safe area', () => {
@@ -45,6 +46,17 @@ test('comparison B-roll compensates for GradientBackground padding', () => {
     },
     SHORTS_STAGE,
   );
+});
+
+test('B-roll is clipped to the central Shorts stage while landscape stays full-frame', () => {
+  const portrait = getBrollStageLayout(1080, 1920);
+  assert.deepEqual(portrait, { ...SHORTS_STAGE, borderRadius: 44 });
+  assert.equal(isInsideShortsSafeZone(portrait), true);
+  assert.equal(portrait.left + portrait.width, 860);
+  assert.equal(portrait.top + portrait.height, 1200);
+
+  const landscape = getBrollStageLayout(1920, 1080);
+  assert.deepEqual(landscape, { left: 0, top: 0, width: 1920, height: 1080, borderRadius: 0 });
 });
 
 test('safe area matches Shorts UI insets', () => {
