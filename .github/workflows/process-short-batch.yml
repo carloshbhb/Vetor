@@ -157,7 +157,7 @@ jobs:
           echo "Selected $count unique Short(s): $ids"
 
           if [ "$count" -gt 0 ]; then
-            VIDEO_IDS_JSON="$ids" PUBLISH_SLOT_MIN_LEAD_MINUTES=30 node video/scripts/reserve-publish-slots.mjs
+            PUBLISH_SLOTS="09:00,10:00,11:00,12:00,13:00,14:00,15:00,16:00,17:00,18:00,19:00,20:00,21:00,22:00,23:00" VIDEO_IDS_JSON="$ids" PUBLISH_SLOT_MIN_LEAD_MINUTES=30 node video/scripts/reserve-publish-slots.mjs
           fi
 
           # Set the gate only after the reservation stage succeeds. Later batches
@@ -241,6 +241,7 @@ jobs:
           VIDEO_ID: ${{ matrix.video_id }}
           MAX_VIDEOS: "1"
           PUBLICATION_FORMAT: short
+          PUBLISH_SLOTS: "09:00,10:00,11:00,12:00,13:00,14:00,15:00,16:00,17:00,18:00,19:00,20:00,21:00,22:00,23:00"
           MANUAL_RUN: ${{ inputs.manual_run }}
           SKIP_PENDING_CTA_RETRY: "true"
           REMOTION_CONCURRENCY: "2"
