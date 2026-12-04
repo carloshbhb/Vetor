@@ -9,6 +9,10 @@ import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
+import { StickmanLibraryDemo } from './compositions/StickmanLibraryDemo';
+import { Note7Short } from './compositions/Note7Short';
+import { InvestigadoraDemo } from './compositions/InvestigadoraDemo';
+import { InvestigadoraSheet } from './compositions/InvestigadoraSheet';
 
 // Brand fonts come from public/fonts (no network at render time).
 import './styles/loadFonts';
@@ -26,6 +30,38 @@ export const RemotionRoot = () => {
         id="StickmanWorkSleepRepeat"
         component={StickmanWorkSleepRepeat}
         durationInFrames={692}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="StickmanLibraryDemo"
+        component={StickmanLibraryDemo}
+        durationInFrames={692}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Note7Short"
+        component={Note7Short}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="InvestigadoraDemo"
+        component={InvestigadoraDemo}
+        durationInFrames={690}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="InvestigadoraSheet"
+        component={InvestigadoraSheet}
+        durationInFrames={30}
         fps={30}
         width={1080}
         height={1920}
@@ -58,16 +94,16 @@ export const RemotionRoot = () => {
           callToAction: 'Confira preço e disponibilidade antes de escolher.',
           audioUrl: '/assets/redmi-pad-2-pro-voiceover.mp3',
           subtitleEntries: [
-            { start: 0, end: 4.5, text: 'Quer um tablet de tela grande sem pagar preço de topo de linha?' },
-            { start: 4.5, end: 12.5, text: 'Conheça o Redmi Pad 2 Pro. Tela de 12,1” e resolução 2,5K.' },
-            { start: 12.5, end: 19, text: 'Mais espaço para assistir, estudar e ler com conforto.' },
-            { start: 19, end: 27, text: 'Bateria de 12.000 mAh para acompanhar uma rotina longa.' },
-            { start: 27, end: 32.8, text: 'Snapdragon 7s Gen 4 para o uso cotidiano e multitarefa.' },
-            { start: 32.8, end: 37.8, text: 'Quatro alto-falantes com Dolby Atmos.' },
-            { start: 37.8, end: 44.5, text: 'Expansão por cartão microSD de até 2 TB.*' },
-            { start: 44.5, end: 50.8, text: 'A tela é LCD, não AMOLED. Acessórios variam conforme a versão.' },
-            { start: 50.8, end: 57.2, text: 'Tela ampla, boa autonomia e recursos úteis: o Redmi Pad 2 Pro merece entrar na lista.' },
-            { start: 57.2, end: 60, text: 'Confira preço e disponibilidade antes de escolher.' },
+            { start: 0, end: 4.5, text: 'Quer um tablet de tela grande sem pagar preço de topo de linha?', },
+            { start: 4.5, end: 12.5, text: 'Conheça o Redmi Pad 2 Pro. Tela de 12,1” e resolução 2,5K.', },
+            { start: 12.5, end: 19, text: 'Mais espaço para assistir, estudar e ler com conforto.', },
+            { start: 19, end: 27, text: 'Bateria de 12.000 mAh para acompanhar uma rotina longa.', },
+            { start: 27, end: 32.8, text: 'Snapdragon 7s Gen 4 para o uso cotidiano e multitarefa.', },
+            { start: 32.8, end: 37.8, text: 'Quatro alto-falantes com Dolby Atmos.', },
+            { start: 37.8, end: 44.5, text: 'Expansão por cartão microSD de até 2 TB.*', },
+            { start: 44.5, end: 50.8, text: 'A tela é LCD, não AMOLED. Acessórios variam conforme a versão.', },
+            { start: 50.8, end: 57.2, text: 'Tela ampla, boa autonomia e recursos úteis: o Redmi Pad 2 Pro merece entrar na lista.', },
+            { start: 57.2, end: 60, text: 'Confira preço e disponibilidade antes de escolher.', },
           ],
           productImages: ['/assets/redmi-pad-2-pro-hero.png'],
           brollVideos: [],
@@ -209,12 +245,12 @@ export const RemotionRoot = () => {
           callToAction: 'Confira a análise completa!',
           audioUrl: '/audio/sample.mp3',
           subtitleEntries: [
-            { start: 0, end: 3, text: 'Galaxy S24 vs iPhone 15 - qual comprar em 2026?' },
-            { start: 3, end: 11, text: 'Galaxy S24: tela incrível, câmera versátil, S Pen opcional.' },
-            { start: 11, end: 19, text: 'iPhone 15: ecossistema Apple, vídeo imbatível, Face ID.' },
-            { start: 19, end: 29, text: 'Comparando design, câmera, desempenho, bateria e custo-benefício.' },
-            { start: 29, end: 34, text: 'Vencedor: Galaxy S24 com nota 8.8!' },
-            { start: 34, end: 37, text: 'Link na descrição para comprar com desconto!' },
+            { start: 0, end: 3, text: 'Galaxy S24 vs iPhone 15 - qual comprar em 2026?', },
+            { start: 3, end: 11, text: 'Galaxy S24: tela incrível, câmera versátil, S Pen opcional.', },
+            { start: 11, end: 19, text: 'iPhone 15: ecossistema Apple, vídeo imbatível, Face ID.', },
+            { start: 19, end: 29, text: 'Comparando design, câmera, desempenho, bateria e custo-benefício.', },
+            { start: 29, end: 34, text: 'Vencedor: Galaxy S24 com nota 8.8!', },
+            { start: 34, end: 37, text: 'Link na descrição para comprar com desconto!', },
           ],
           productImages: ['https://http2.mlstatic.com/D_NQ_NP_galaxy-s24.webp', 'https://http2.mlstatic.com/D_NQ_NP_iphone-15.webp'],
           brollVideos: [],
