@@ -15,3 +15,5 @@ export { StickmanCharacter } from './StickmanCharacter';
 export type { StickmanCharacterProps } from './StickmanCharacter';
 export { StickmanScene } from './StickmanScene';
 export type { StickmanSceneProps } from './StickmanScene';
+export * from './note7';
+export { Note7Scene } from './Note7Scene';

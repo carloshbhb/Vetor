@@ -118,3 +118,83 @@ vetor-stickman-library/
 - A biblioteca cobre o estilo stickman da referência. Outros estilos (review de produto, comparativo) continuam no pipeline Remotion existente do Vetor.
 - Os cenários são SVG pintados, não fotos nem renders 3D: é uma escolha de estilo, não uma limitação técnica — é o que a referência faz.
 - O exemplo de roteiro (Goiânia, 1987) é um modelo da fórmula; os fatos devem ser conferidos no QA antes de produzir, e temas sensíveis devem ser tratados sem espetacularizar vítimas.
+
+## Short 1 v2 — Note 7 (04/12/2026): o que mudou contra o v1
+
+O v1 repetia os mesmos cenários e tinha a legenda descasada da fala. O v2
+corrige os dois problemas na raiz (ver `note7.ts`, `Note7Scene.tsx`,
+`note7-timing.ts` e `scripts/generate-note7-audio-v2.mjs`):
+
+- **Repetição:** cada beat tem um set próprio (`Note7SetId` — bolso, calendário,
+  Seul, palco, contador, troféu, bateria, carimbo RECALL, caixas, caixa nova,
+  avião, cabine, aeroporto, segurança, fábrica, fábrica apagada, porta,
+  coroa, end-card) e posição/escala próprias do personagem. Os ambientes
+  avião/aeroporto/loja que faltavam foram criados (não há mais placeholder).
+  Transições entre cenas via `@remotion/transitions` (slide/fade, 8 frames).
+- **Legenda:** narração por cena (1–4 palavras por beat, 107 no total) e
+  karaokê com os tempos MEDIDOS de cada clip (`note7-timing.ts`, gerado pelo
+  script de áudio a partir das durações reais do TTS), via
+  `@remotion/captions` (`createTikTokStyleCaptions`, quebra de página por
+  beat). Medido: a voz Helio fala ~1,8 palavra/s a v100 (vírgulas adicionam
+  pausas — por isso não há vírgulas nos `speak`). A 1ª tentativa (114
+  palavras, falas de 4–5) terminou em 67,24 s; a 2ª, em 60,28 s — o mix
+  cortaria o CTA. A 3ª (107 palavras) termina em 59,59 s. Regra: fala que
+  não cabe é reescrita, nunca acelerada até ficar robótica (teto v130, e
+  mesmo assim 5 beats precisaram dele: 25, 27, 33, 37, 38).
+- **Áudio:** mix `public/audio/note7-short-mix-v2.mp3` (60 s, -14,49 LUFS,
+  TP -1,56), narração presente do segundo 0 ao 59 (volume médio -15 a
+  -17,5 dB/s, nenhum silêncio >0,5 s), beat 36 em silêncio de propósito
+  (a virada, título "A VIRADA" na tela). Voz Helio (edge-tts bloqueado);
+  produção deve usar pt-BR-ThiagoNeural.
+- **Render:** `~/workspace/vetor-youtube-analysis/shorts/note7-short-60s-v2.mp4`
+  (1080x1920, 30 fps, 60 s, H.264 + AAC, 11 MB), 1800/1800 frames.
+  Frames de contato em `shorts/frames-note7-v2/` (12 frames, 12/12 com
+  cenário distinto e legenda certa). `tsc --noEmit` passa no projeto e na
+  biblioteca standalone.
+
+## Bibliotecas adicionadas no v2 (todas pinadas em 4.0.534, como o `remotion`)
+
+| Pacote | Para quê | Onde é usado |
+|---|---|---|
+| `@remotion/captions` 4.0.534 | Karaokê por palavra com tempos medidos | `Note7Scene.tsx` — `createTikTokStyleCaptions` sobre `note7-timing.ts` |
+| `@remotion/transitions` 4.0.534 | Transições entre as 40 cenas | `Note7Short.tsx` — `TransitionSeries` + `slide`/`fade` (8 frames) |
+| `@remotion/shapes` 4.0.534 | Formas SVG (estrelas, triângulo de aviso) | `Note7Scene.tsx` — `makeStar`/`makeTriangle` nos sets troféu/bateria |
+| `@remotion/google-fonts` 4.0.534 | Fonte da legenda (Archivo Black) | Nome/versão/URL da fonte; o woff2 foi vendado em `public/fonts/` porque o `loadFont()` baixa do Google em tempo de render — bloqueado aqui (mesma rede que bloqueia o edge-tts). `Note7Short.tsx` carrega via FontFace com `delayRender` |
+| `@remotion/noise` 4.0.534 | Fogo/fumaça determinísticos | `Note7Scene.tsx` — `noise2D` no flicker da chama e na deriva da fumaça |
+| `@remotion/paths` 4.0.534 | Dependência de transitions/shapes | Indireto (paths SVG) |
+| `@remotion/media-utils` 4.0.534 | Utilitários de áudio/vídeo | Instalado para uso futuro (visualização de áudio); ainda sem uso direto no Short |
+| `@react-three/postprocessing` 3.2.2 | Bloom da tela do celular 3D | `Note7Scene.tsx` — `Phone3D` (trocou o celular SVG do troféu, beats 10–11) |
+| `three` 0.186.1, `@react-three/fiber` 9.8.2, `@react-three/drei` 10.7.9 | 3D | Já estavam no projeto; `Phone3D` usa `ThreeCanvas` do `@remotion/three` + `Float` do drei, com `useCurrentFrame` (nunca `useFrame`) |
+
+### Descartadas (e por quê)
+
+- **Onda** — não é pacote npm (`onda` no npm é o VTEX Styleguide); o registro
+  de componentes Remotion se instala via CLI `ondajs` e copia o código para o
+  projeto. Não instalado: as transições e entradas que o v2 precisava já
+  estavam cobertas pelo `@remotion/transitions` oficial.
+- **Remotion Bits** (`remotion-bits@0.2.1`) — `ParticleSystem`/`AnimatedText`
+  seriam úteis, mas o fogo/fumaça já estava resolvido com `@remotion/noise` e
+  o karaokê com `@remotion/captions`; instalar somaria dependência sem uso
+  imediato. Reavaliar no Short 2 (partículas de explosão).
+- **Remocn** (`caption-karaoke`, `smoke-dissolve`) — registro shadcn, não
+  pacote npm; o karaokê pronto lê `Caption[]` do `@remotion/captions`, que
+  já usamos direto. A transição com fumaça é candidata para o Short 2.
+- **`remotion-subtitle` / `@ahgsql/remotion-subtitles`** — redundante com
+  `@remotion/captions` (oficial); o segundo nome nem existe no npm (404).
+- **`@remotion/motion-blur`, `@remotion/sfx`** — opcionais avaliados e não
+  instalados: motion-blur tem custo alto de render (usar só em 2–3 cenas de
+  ação, se preciso); sfx tem catálogo próprio, mas o projeto já sintetiza
+  os SFX com ffmpeg.
+- **`@remotion/animated-emoji`, `@remotion/lambda`** — fora da identidade
+  visual stickman (emoji) e do fluxo local (Lambda = AWS, custo/setup).
+
+### Limites conhecidos do v2 (para o v3)
+
+- A câmera `trackingWalk` desloca o set -260 px e corta títulos de set perto
+  da borda em alguns frames (ex.: "EPÓSITO DO RECALL", "EROPORTO • EMBARQUE").
+- Poses sentadas (`typing`, `leanBackYawn`, `sittingRelief`) desenham uma
+  cadeira que flutua em sets sem mobília (contador, fábrica, bolso).
+- 5 beats ainda precisam de velocidade 130 (25, 27, 33, 37, 38); a voz
+  ThiagoNeural (edge-tts) deve ser mais rápida e pode eliminar isso.
+- O celular 3D aparece só nos beats 10–11 (troféu); os demais adereços
+  continuam SVG.

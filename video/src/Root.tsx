@@ -10,6 +10,7 @@ import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './composi
 import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
 import { StickmanLibraryDemo } from './compositions/StickmanLibraryDemo';
+import { Note7Short } from './compositions/Note7Short';
 
 // Brand fonts come from public/fonts (no network at render time).
 import './styles/loadFonts';
@@ -35,6 +36,14 @@ export const RemotionRoot = () => {
         id="StickmanLibraryDemo"
         component={StickmanLibraryDemo}
         durationInFrames={692}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Note7Short"
+        component={Note7Short}
+        durationInFrames={1800}
         fps={30}
         width={1080}
         height={1920}

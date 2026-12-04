@@ -23,9 +23,10 @@ export const CAPTION_STYLE = {
   /** Fonte condensada e bold, como na referência. */
   fontFamily: "'Arial Narrow', 'Helvetica Neue Condensed', 'Archivo', sans-serif",
   fontWeight: 900,
-  /** Tamanho em px na escala 1080x1920. Duas linhas: a segunda é maior. */
-  fontSizePx: 92,
-  fontSizeLastLinePx: 118,
+  /** Tamanho em px na escala 1080x1920. v2: reduzido para caber em 1080 px
+   * com margem — "LÁ VAMOS NÓS DE NOVO!" (5 palavras) era cortado a 92/118 px. */
+  fontSizePx: 72,
+  fontSizeLastLinePx: 88,
   fill: CAPTION_WHITE,
   activeFill: CAPTION_GREEN,
   outline: CAPTION_OUTLINE,
@@ -89,8 +90,8 @@ export const CAPTION_LINES: CaptionLine[] = [
   },
 ];
 
-/** Texto do botão do end-card — não é legenda karaokê, é CTA fixo. */
-export const CTA_BUTTON_TEXT = 'SUBSCRIBE';
+/** Texto do botão do end-card — pt-BR (v2: era "SUBSCRIBE" em inglês). */
+export const CTA_BUTTON_TEXT = 'INSCREVA-SE';
 
 /**
  * Legenda ativa num dado frame, com a palavra do karaokê.
@@ -157,6 +158,36 @@ export const NARRATION_CONFIG = {
   rate: '+5%',
 } as const;
 
+/**
+ * Áudio do piloto v3 — mix pronto em `video/public/audio/stickman-v3-mix.mp3`,
+ * ligado na composição `StickmanLibraryDemo` via `<Audio staticFile(...) />`.
+ * Gerado por `video/scripts/generate-stickman-v3-audio.mjs` (23,07 s, 44,1 kHz
+ * estéreo, normalizado a ~-14 LUFS, duas passadas loudnorm).
+ *
+ * ATENÇÃO — voz do v3: o edge-tts não funcionou no ambiente de render
+ * (WebSocket wss://speech.platform.bing.com bloqueado: TLS direto falha e
+ * o proxy quebra o handshake). A narração do v3 foi gerada com a síntese de
+ * voz da plataforma (`/opt/hatch/bin/tts`, skill spoken-audio), voz Helio
+ * (avocado_v2:MAI_03, masculina), pt-BR, velocidade 105 (150 na 3ª fala,
+ * para caber na janela de 1,50 s) — e NÃO com a ThiagoNeural. Para a
+ * produção final, rodar o script num ambiente com acesso ao edge-tts e
+ * trocar a voz de volta para `pt-BR-ThiagoNeural`.
+ */
+export const AUDIO_MIX_V3 = {
+  file: 'audio/stickman-v3-mix.mp3',
+  durationSeconds: 692 / 30,
+  loudnessLufs: -14,
+  narration: [
+    { id: 'narracao-finalmente', atSeconds: 105 / 30, durationSeconds: 1.6 },
+    { id: 'narracao-exausto', atSeconds: 210 / 30, durationSeconds: 1.93 },
+    { id: 'narracao-de-novo', atSeconds: 517 / 30, durationSeconds: 1.32 },
+  ],
+  footstepsSeconds: [204, 222, 240, 258, 276, 294].map((f) => f / 30),
+  popSeconds: 600 / 30,
+  windBed: 'ruído marrom filtrado (vento noturno), volume baixo, 0–23,07 s',
+  music: 'nenhuma — sem música com direitos autorais',
+} as const;
+
 /** Efeitos sonoros por beat — sincronizados ao frame, não à legenda. */
 export const SFX_CUES: { startFrame: number; endFrame: number; sfxPt: string }[] = [
   { startFrame: 0, endFrame: 75, sfxPt: 'Teclado digitando + tique-taque do relógio' },
@@ -167,5 +198,5 @@ export const SFX_CUES: { startFrame: number; endFrame: number; sfxPt: string }[]
   { startFrame: 300, endFrame: 390, sfxPt: 'Porta do quarto + baque do corpo na cama' },
   { startFrame: 390, endFrame: 450, sfxPt: 'Silêncio + pássaros ao amanhecer (fade-in)' },
   { startFrame: 450, endFrame: 600, sfxPt: 'Suspiro ao acordar + pássaros' },
-  { startFrame: 600, endFrame: 692, sfxPt: 'Pop do botão + sino do SUBSCRIBE' },
+  { startFrame: 600, endFrame: 692, sfxPt: 'Pop do botão + sino do INSCREVA-SE' },
 ];
