@@ -170,7 +170,7 @@ export const EXPRESSIONS: Record<ExpressionId, ExpressionSpec> = {
   },
   smile: {
     id: 'smile',
-    labelPt: 'Sorriso — SUBSCRIBE',
+    labelPt: 'Sorriso — INSCREVA-SE',
     emotionPt: 'Sorriso de convite: olhos grandes e brilhantes, sorriso fechado e simpático.',
     eyeLeft: { open: 1, pupilDy: -2, eyelidCover: 0, eyeBags: false },
     eyeRight: { open: 1, pupilDy: -2, eyelidCover: 0, eyeBags: false },
@@ -219,10 +219,10 @@ export const POSES: Record<PoseId, PoseSpec> = {
   walking: {
     id: 'walking', labelPt: 'Caminhando à noite', facing: 'front',
     headTiltDeg: 10, torsoLeanDeg: 10,
-    leftArmDeg: 6, rightArmDeg: 30, leftElbowDeg: 4, rightElbowDeg: 18,
-    leftLegDeg: 22, rightLegDeg: -18, leftKneeDeg: 18, rightKneeDeg: 14,
+    leftArmDeg: 6, rightArmDeg: 30, leftElbowDeg: 12, rightElbowDeg: 18,
+    leftLegDeg: 0, rightLegDeg: 0, leftKneeDeg: 0, rightKneeDeg: 0,
     seated: false, lying: false,
-    descriptionPt: 'Passo arrastado, braços quase parados, pasta a tiracolo. O balanço vem do ciclo de caminhada do componente, não da pose.',
+    descriptionPt: 'Passo cansado, ciclo v3 no componente (36 frames por passo completo): coxa ±26°, joelho flexionando no balanço e estendendo no calcanhar, pé do balanço fora do chão, quadril guiado pela perna plantada, braços em oposição às pernas. Os ângulos de perna da pose são 0 — o ciclo os substitui.',
   },
   standingBedroom: {
     id: 'standingBedroom', labelPt: 'Em pé no quarto', facing: 'front',
@@ -251,18 +251,18 @@ export const POSES: Record<PoseId, PoseSpec> = {
   jumping: {
     id: 'jumping', labelPt: 'Pulando — end-card', facing: 'front',
     headTiltDeg: 0, torsoLeanDeg: 0,
-    leftArmDeg: -38, rightArmDeg: -38, leftElbowDeg: 20, rightElbowDeg: 20,
+    leftArmDeg: -158, rightArmDeg: 158, leftElbowDeg: 18, rightElbowDeg: -18,
     leftLegDeg: 28, rightLegDeg: -28, leftKneeDeg: 42, rightKneeDeg: 42,
     seated: false, lying: false,
-    descriptionPt: 'No ar, pernas dobradas, braços abertos. No end-card ele é stickman nu (sem roupa) — só traços, luvas e o botão.',
+    descriptionPt: 'No ar, pernas dobradas, braços abertos para cima. v2: ângulos corrigidos (±158° = para cima); a v1 usava ±38°, que jogava os braços para baixo e os emaranhava no peito. No end-card ele é stickman nu (sem roupa) — só traços, luvas e o botão.',
   },
   standingCta: {
-    id: 'standingCta', labelPt: 'Em pé — SUBSCRIBE', facing: 'front',
+    id: 'standingCta', labelPt: 'Em pé — INSCREVA-SE', facing: 'front',
     headTiltDeg: 0, torsoLeanDeg: 0,
-    leftArmDeg: 10, rightArmDeg: -55, leftElbowDeg: 8, rightElbowDeg: 38,
+    leftArmDeg: 10, rightArmDeg: 158, leftElbowDeg: 8, rightElbowDeg: -45,
     leftLegDeg: 4, rightLegDeg: -4, leftKneeDeg: 4, rightKneeDeg: 4,
     seated: false, lying: false,
-    descriptionPt: 'Em pé, frontal, polegar direito para cima ao lado do botão SUBSCRIBE. Stickman nu, como na referência.',
+    descriptionPt: 'Em pé, frontal, polegar direito para cima ao lado da cabeça, ao lado do botão INSCREVA-SE. v2: braço direito a 158° (para cima, ao lado da cabeça); a v1 usava -55°, que deixava a luva presa no peito. Stickman nu, como na referência.',
   },
 };
 

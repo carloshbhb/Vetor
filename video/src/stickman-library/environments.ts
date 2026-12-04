@@ -57,7 +57,7 @@ export const ENVIRONMENTS: Record<SceneId, EnvironmentSpec> = {
       { id: 'predios', kind: 'midground', z: 2, parallax: 0.45, color: '#2A3242', descriptionPt: 'Prédios próximos cinza-azulados, janelas amarelas acesas (#F5D76E) — o único quente da cena além das lâmpadas.' },
       { id: 'arvore', kind: 'midground', z: 2, parallax: 0.5, color: '#1E3A2A', descriptionPt: 'Árvore escura à esquerda, copa pesada.' },
       { id: 'poste', kind: 'midground', z: 3, parallax: 0.6, color: '#3A4450', descriptionPt: 'Poste com luminária. O cone de luz volumétrico nasce aqui.' },
-      { id: 'cone-luz', kind: 'light', z: 4, parallax: 0.6, color: '#EDE6A8', descriptionPt: 'Cone de luz amarelo-esverdeado, translúcido, do poste até a calçada. Sem ele a rua fica chapada.' },
+      { id: 'cone-luz', kind: 'light', z: 4, parallax: 0.6, color: '#EDE6A8', descriptionPt: 'Cone de luz amarelo-esverdeado, translúcido, do poste até a calçada. v2: poste à esquerda da cabeça, cone estreito em duas camadas — na v1 o cone largo virava um bloco cinza e a luminária ficava atrás da cabeça. A cena tem 1440 px de largura (a câmera de tracking desloca -260 px).' },
       { id: 'calcada', kind: 'foreground', z: 5, parallax: 1, color: '#3A4450', descriptionPt: 'Calçada em perspectiva, com juntas e a sombra longa do personagem.' },
       { id: 'rua', kind: 'foreground', z: 5, parallax: 1, color: '#232B36', descriptionPt: 'Asfalto à esquerda da calçada.' },
     ],
@@ -89,7 +89,7 @@ export const ENVIRONMENTS: Record<SceneId, EnvironmentSpec> = {
       { id: 'cama', kind: 'foreground', z: 2, parallax: 0.6, color: '#F2F6F5', descriptionPt: 'A mesma cama, agora banhada de sol.' },
       { id: 'pasta-chao', kind: 'prop', z: 3, parallax: 1, color: '#2B3138', descriptionPt: 'A pasta continua no chão — nada mudou, só o dia.' },
     ],
-    notesPt: 'A transição noite → dia acontece SÓ na janela e no feixe de luz. A cama, a parede e a pasta não mudam de lugar nem de forma — é isso que vende o time-lapse.',
+    notesPt: 'A transição noite → dia acontece SÓ na janela e no feixe de luz. A cama, a parede e a pasta não mudam de lugar nem de forma — é isso que vende o time-lapse. v2: o sol fica DENTRO da janela (na v1 ele se desenhava por cima do relógio); árvores em copa recortada e nuvens em puff.',
   },
   wakeUp: {
     id: 'wakeUp',
@@ -108,7 +108,7 @@ export const ENVIRONMENTS: Record<SceneId, EnvironmentSpec> = {
     labelPt: 'End-card — sunburst amarelo',
     palette: 'cta',
     layers: [
-      { id: 'sunburst', kind: 'background', z: 0, parallax: 0, color: '#F7C948', descriptionPt: 'Sunburst radial amarelo (#F7C948 / #FFD34D), raios alternados claro/escuro a partir do centro.' },
+      { id: 'sunburst', kind: 'background', z: 0, parallax: 0, color: '#F7C948', descriptionPt: 'Sunburst radial amarelo (#F7C948 / #FFD34D), 24 raios estreitos a partir do centro atrás da cabeça, com brilhos brancos. v2: era 12 triângulos largos.' },
       { id: 'poeira', kind: 'light', z: 1, parallax: 0.3, color: '#FFFFFF', descriptionPt: 'Poeira branca nos pés no instante do pulo — nuvens redondas com sombra cinza.' },
       { id: 'sombra', kind: 'foreground', z: 2, parallax: 1, color: '#C9A227', descriptionPt: 'Elipse de sombra no chão, que encolhe quando ele pula.' },
       { id: 'botao', kind: 'foreground', z: 3, parallax: 1, color: '#E53935', descriptionPt: 'Botão vermelho arredondado com sino branco e SUBSCRIBE em branco. Surge com pop (easing Pico).' },
