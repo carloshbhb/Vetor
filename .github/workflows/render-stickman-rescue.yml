@@ -1,0 +1,93 @@
+name: Render Stickman Rescue Comparison
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ci/rescue-render-compare
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stickman-rescue-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render ${{ matrix.format }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - format: wide
+            width: 1920
+            height: 1080
+          - format: vertical
+            width: 1080
+            height: 1920
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Setup FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+
+      - name: Install dependencies
+        working-directory: video
+        run: npm ci
+
+      - name: Prepare Remotion browser
+        working-directory: video
+        run: npx remotion browser ensure --log info
+
+      - name: Render ${{ matrix.format }}
+        working-directory: video
+        run: |
+          mkdir -p out
+          npm run render:rescue-${{ matrix.format }}
+
+      - name: Validate MP4 metadata and frames
+        working-directory: video
+        env:
+          FORMAT: ${{ matrix.format }}
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+        run: |
+          set -euo pipefail
+          OUTPUT="out/stickman-rescue-${FORMAT}.mp4"
+          test -s "$OUTPUT"
+          ffprobe -v error -count_frames \
+            -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_read_frames,sample_rate,channels \
+            -show_entries format=duration,size \
+            -of json "$OUTPUT" > "out/${FORMAT}-ffprobe.json"
+          jq -e --argjson w "$WIDTH" --argjson h "$HEIGHT" '
+            (.format.duration | tonumber) > 89.9 and
+            (.format.duration | tonumber) < 90.1 and
+            any(.streams[]; .codec_type == "video" and .codec_name == "h264" and .width == $w and .height == $h and .r_frame_rate == "24/1" and (.nb_read_frames | tonumber) == 2160) and
+            any(.streams[]; .codec_type == "audio" and .codec_name == "aac" and .sample_rate == "48000" and .channels == 2)
+          ' "out/${FORMAT}-ffprobe.json"
+          ffmpeg -v error -i "$OUTPUT" \
+            -vf "select='eq(n,950)+eq(n,1460)+eq(n,1650)+eq(n,2140)',scale=540:-2,tile=2x2" \
+            -frames:v 1 -y "out/${FORMAT}-contact.png"
+          ls -lh "$OUTPUT" "out/${FORMAT}-contact.png"
+
+      - name: Upload ${{ matrix.format }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-rescue-${{ matrix.format }}-${{ github.run_number }}
+          path: |
+            video/out/stickman-rescue-${{ matrix.format }}.mp4
+            video/out/${{ matrix.format }}-ffprobe.json
+            video/out/${{ matrix.format }}-contact.png
+          if-no-files-found: error
+          retention-days: 7
