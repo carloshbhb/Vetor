@@ -19,7 +19,10 @@
     "test:creative-direction": "node scripts/creative-direction-pilot.test.mjs",
     "test:stickman-short": "tsx src/stickman-short/timeline.test.ts && tsx src/stickman-short/timeline-v2.test.ts",
     "render:stickman-short": "remotion render src/Root.tsx StickmanWorkSleepRepeat out/stickman-work-sleep-repeat.mp4",
-    "render:stickman-city": "remotion render src/Root.tsx StickmanCityEscape out/stickman-city-escape.mp4"
+    "render:stickman-city": "remotion render src/Root.tsx StickmanCityEscape out/stickman-city-escape.mp4",
+    "render:rescue-wide": "remotion render src/Root.tsx StickmanRescueWide out/stickman-rescue-wide.mp4",
+    "render:rescue-vertical": "remotion render src/Root.tsx StickmanRescueVertical out/stickman-rescue-vertical.mp4",
+    "audio:rescue": "node scripts/build-rescue-audio.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
