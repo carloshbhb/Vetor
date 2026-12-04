@@ -11,6 +11,8 @@ import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickman
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
 import { StickmanLibraryDemo } from './compositions/StickmanLibraryDemo';
 import { Note7Short } from './compositions/Note7Short';
+import { InvestigadoraDemo } from './compositions/InvestigadoraDemo';
+import { InvestigadoraSheet } from './compositions/InvestigadoraSheet';
 
 // Brand fonts come from public/fonts (no network at render time).
 import './styles/loadFonts';
@@ -44,6 +46,22 @@ export const RemotionRoot = () => {
         id="Note7Short"
         component={Note7Short}
         durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="InvestigadoraDemo"
+        component={InvestigadoraDemo}
+        durationInFrames={690}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="InvestigadoraSheet"
+        component={InvestigadoraSheet}
+        durationInFrames={30}
         fps={30}
         width={1080}
         height={1920}
