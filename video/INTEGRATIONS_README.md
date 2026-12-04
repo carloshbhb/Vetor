@@ -26,6 +26,8 @@ npm install
    - Presets `StatCounter`, `ProgressRing` e `BounceTitle`.
 8. **`scripts/transcribe-whisper.mjs` (`@remotion/install-whisper-cpp` + `@remotion/captions`)**
    - Execute `npm run transcribe:whisper -- caminho/do/audio.mp3`.
+9. **`MixamoCharacter3D.tsx` (`@remotion/three` + `@react-three/drei`)**
+   - Personagem esquelético `.glb` exportado via Mixamo2GLBAnimationMerger ou Blender, com toon shading determinístico por frame (nunca `useFrame()`); coloque o `.glb` em `video/public/models/`.
 
 ## Skills adicionadas (`.opencode/skills/` e `.agents/skills/`)
 - `remotion-3d-scenes`: regras de `@remotion/three`, HDRI offline-safe e proibição de `useFrame()`.

@@ -94,6 +94,7 @@ const OfficeScene: React.FC<{ door?: boolean; customBackdrop?: string }> = ({ do
             <CartoonStickman2D
               pose="standing_bag"
               expression="relieved"
+              facing="profile-right"
               activeWords={FINALLY_WORDS}
               hasBriefcase
               x={interpolate(frame, [0, 55, 95], [520, 610, 920], {
@@ -223,6 +224,7 @@ const NightStreetScene: React.FC<{ customBackdrop?: string }> = ({ customBackdro
         <CartoonStickman2D
           pose="walking_tired"
           expression="tired"
+          facing="profile-right"
           activeWords={TIRED_WORDS}
           hasBriefcase
           x={walkX}
@@ -358,7 +360,11 @@ export const EndCardScene: React.FC = () => {
           boxShadow: "0 16px 0 #8C1721, inset 0 7px 0 rgba(255,255,255,0.24)",
         }}
       >
-        <span style={{ fontSize: 72, fontWeight: 950, letterSpacing: 2, color: "#FFFFFF", textShadow: "0 5px 0 #8C1721" }}>
+        <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 45H50L45 39V27C45 18 40 12 32 12C24 12 19 18 19 27V39L14 45Z" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="4" strokeLinejoin="round" />
+          <path d="M27 51C28 57 36 57 37 51" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+        <span style={{ fontSize: 66, fontWeight: 950, letterSpacing: 2, color: "#FFFFFF", textShadow: "0 5px 0 #8C1721" }}>
           SUBSCRIBE
         </span>
       </div>
