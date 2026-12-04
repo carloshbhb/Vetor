@@ -109,22 +109,28 @@ function caption(text: string, keywordIndexes: number[]): Note7Caption {
 /**
  * 40 cenas × 1,5 s. `speak` é a narração completa, repartida por cena:
  * cada cena fala 1–4 palavras (maioria 2–3), a uma velocidade natural.
- * Medido em 2026-12-04: a voz Helio fala ~1,8 palavra/s a v100 (varia
- * 1,1–2,2 por frase) e vírgulas adicionam pausas longas — por isso não
- * há vírgulas nos `speak` e nenhum beat passa de 4 palavras. A primeira
- * tentativa desta v2 (114 palavras, falas de 4–5) terminou em 67,24 s,
- * 7,24 s além do limite, e o mix cortou o fim; a segunda (114 palavras
- * encurtadas) terminou em 60,28 s — ainda 0,28 s além. Regra: se a fala
- * não cabe, a fala é reescrita (mais curta) — nunca acelerada até ficar
- * robótica. Total: 107 palavras em 60 s.
+ *
+ * v3 (2026-12-04) — fim da aceleração: no v2, 19 beats estavam em v130
+ * e 13 em v115 (só 7 em v100) porque a voz Helio era lenta (~1,8
+ * palavra/s). A v3 troca a voz para pt-BR-AntonioNeural (Edge TTS, via
+ * `scripts/edge_tts_ws.py` — o edge-tts direto continua bloqueado por
+ * TLS/proxy, e o pt-BR-ThiagoNeural NÃO existe mais no serviço: o
+ * servidor responde "Unsupported voice"; AntonioNeural é o masculino
+ * pt-BR disponível). Antonio fala ~2,7 palavras/s em ritmo natural
+ * (+0%), então TODOS os beats cabem em v100 — medido beat a beat
+ * (total falado 40,5 s em 60 s). O único beat reescrito foi o 5:
+ * "setembro 2016" (1,77 s, números são lentos) virou "setembro 16"
+ * (1,34 s); o ano continua visível no calendário do set. Regra
+ * mantida: se a fala não cabe, a fala é reescrita — nunca acelerada.
+ * Total: 107 palavras em 60 s.
  */
 export const NOTE7_BEATS: Note7Beat[] = [
   { id: 'n01-celular-explodiu', index: 0, startFrame: 0, endFrame: 45, scene: 'office', expression: 'neutralWorried', pose: 'standingExit', camera: 'pushInFace', caption: caption('UM CELULAR EXPLODIU', [1]), actionPt: 'Susto, celular na mão soltando fumaça', set: 'pocket', charLeft: 430, charScale: 1.05, speak: 'Um celular explodiu', fire: true },
   { id: 'n02-no-bolso', index: 1, startFrame: 45, endFrame: 90, scene: 'office', expression: 'neutralWorried', pose: 'leanBackYawn', camera: 'pushInFace', caption: caption('NO BOLSO', [1]), actionPt: 'Olha o bolso queimado, mãos na cabeça', set: 'pocket', charLeft: 300, charScale: 0.95, speak: 'no bolso', fire: true },
   { id: 'n03-nao-era-velho', index: 2, startFrame: 90, endFrame: 135, scene: 'office', expression: 'neutralWorried', pose: 'standingExit', camera: 'staticMedium', caption: caption('NÃO ERA VELHO', [2]), actionPt: 'Aponta para o calendário na parede', set: 'calendar', charLeft: 520, charScale: 0.9, speak: 'não era velho' },
   { id: 'n04-lancamento-do-ano', index: 3, startFrame: 135, endFrame: 180, scene: 'office', expression: 'smile', pose: 'standingExit', camera: 'staticMedium', caption: caption('LANÇAMENTO DO ANO', [0]), actionPt: 'Mostra o celular como um troféu', set: 'trophy', charLeft: 380, charScale: 1, speak: 'lançamento do ano' },
-  { id: 'n05-setembro-2016', index: 4, startFrame: 180, endFrame: 225, scene: 'clock', expression: 'neutralWorried', pose: 'standingExit', camera: 'clockInsert', caption: caption('SETEMBRO 2016', [0]), actionPt: 'Calendário virando até setembro de 2016', set: 'calendar', charLeft: 430, charScale: 0.9, speak: 'setembro 2016' },
-  { id: 'n06-seul-cinco', index: 5, startFrame: 225, endFrame: 270, scene: 'clock', expression: 'neutralWorried', pose: 'standingExit', camera: 'clockInsert', caption: caption('SEUL, ÀS CINCO', [0]), actionPt: 'Aponta para o mapa, relógio marcando 17h', set: 'seoul', charLeft: 560, charScale: 0.9, speak: 'Seul, às cinco' },
+  { id: 'n05-setembro-2016', index: 4, startFrame: 180, endFrame: 225, scene: 'clock', expression: 'neutralWorried', pose: 'standingExit', camera: 'staticMedium', caption: caption('SETEMBRO 16', [0]), actionPt: 'Calendário virando até setembro de 2016', set: 'calendar', charLeft: 430, charScale: 0.9, speak: 'setembro 16' },
+  { id: 'n06-seul-cinco', index: 5, startFrame: 225, endFrame: 270, scene: 'clock', expression: 'neutralWorried', pose: 'standingExit', camera: 'staticMedium', caption: caption('SEUL, ÀS CINCO', [0]), actionPt: 'Aponta para o mapa, relógio marcando 17h', set: 'seoul', charLeft: 560, charScale: 0.9, speak: 'Seul, às cinco' },
   { id: 'n07-samsung-imprensa', index: 6, startFrame: 270, endFrame: 315, scene: 'office', expression: 'neutralWorried', pose: 'standingExit', camera: 'staticMedium', caption: caption('CHAMOU A IMPRENSA', [2]), actionPt: 'Segura o convite da coletiva de imprensa', set: 'stage', charLeft: 340, charScale: 1, speak: 'chamou a imprensa' },
   { id: 'n08-trinta-e-cinco', index: 7, startFrame: 315, endFrame: 360, scene: 'office', expression: 'tiredTyping', pose: 'typing', camera: 'staticMedium', caption: caption('TRINTA E CINCO', [0, 1]), actionPt: 'Conta nos dedos, incrédulo', set: 'counter', charLeft: 480, charScale: 0.95, speak: 'trinta e cinco' },
   { id: 'n09-pegaram-fogo', index: 8, startFrame: 360, endFrame: 405, scene: 'office', expression: 'neutralWorried', pose: 'standingExit', camera: 'pushInFace', caption: caption('JÁ PEGARAM FOGO', [2]), actionPt: 'O celular esquenta, ele solta e recua', set: 'battery', charLeft: 400, charScale: 1.05, speak: 'já pegaram fogo', fire: true },
@@ -140,8 +146,8 @@ export const NOTE7_BEATS: Note7Beat[] = [
   { id: 'n19-pegou-fogo-tambem', index: 18, startFrame: 810, endFrame: 855, scene: 'office', expression: 'neutralWorried', pose: 'standingExit', camera: 'pushInFace', caption: caption('PEGOU FOGO TAMBÉM', [1]), actionPt: 'O celular novo solta fumaça na mão dele', set: 'battery', charLeft: 430, charScale: 1, speak: 'pegou fogo também', fire: true },
   { id: 'n20-explodiu-dentro', index: 19, startFrame: 855, endFrame: 900, scene: 'office', expression: 'neutralWorried', pose: 'sittingRelief', camera: 'staticMedium', caption: caption('EXPLODIU DENTRO', [0]), actionPt: 'Sentado no avião, luz de emergência', set: 'airplane', charLeft: 380, charScale: 0.95, speak: 'explodiu dentro' },
   { id: 'n21-de-um-aviao', index: 20, startFrame: 900, endFrame: 945, scene: 'office', expression: 'neutralWorried', pose: 'sittingRelief', camera: 'staticMedium', caption: caption('DE UM AVIÃO', [2]), actionPt: 'Janela do avião, asa lá fora', set: 'airplane', charLeft: 520, charScale: 0.9, speak: 'de um avião', fire: true },
-  { id: 'n22-outro-no-bolso', index: 21, startFrame: 945, endFrame: 990, scene: 'office', expression: 'tiredTyping', pose: 'standingExit', camera: 'pushInFace', caption: caption('OUTRO NO BOLSO', [2]), actionPt: 'Aponta o bolso, outro celular queimado', set: 'cabin', charLeft: 400, charScale: 1, speak: 'outro no bolso' },
-  { id: 'n23-de-um-passageiro', index: 22, startFrame: 990, endFrame: 1035, scene: 'office', expression: 'sadWalk', pose: 'standingExit', camera: 'pushInFace', caption: caption('DE UM PASSAGEIRO', [2]), actionPt: 'Passageiros se levantando, alarme', set: 'cabin', charLeft: 480, charScale: 0.95, speak: 'de um passageiro' },
+  { id: 'n22-outro-no-bolso', index: 21, startFrame: 945, endFrame: 990, scene: 'office', expression: 'tiredTyping', pose: 'standingExit', camera: 'staticMedium', caption: caption('OUTRO NO BOLSO', [2]), actionPt: 'Aponta o bolso, outro celular queimado', set: 'cabin', charLeft: 400, charScale: 1, speak: 'outro no bolso' },
+  { id: 'n23-de-um-passageiro', index: 22, startFrame: 990, endFrame: 1035, scene: 'office', expression: 'sadWalk', pose: 'standingExit', camera: 'staticMedium', caption: caption('DE UM PASSAGEIRO', [2]), actionPt: 'Passageiros se levantando, alarme', set: 'cabin', charLeft: 480, charScale: 0.95, speak: 'de um passageiro' },
   { id: 'n24-companhias-proibiram', index: 23, startFrame: 1035, endFrame: 1080, scene: 'nightWalk', expression: 'sadWalk', pose: 'walking', camera: 'trackingWalk', caption: caption('AS AÉREAS PROIBIRAM', [1]), actionPt: 'Placa "NOTE 7 PROIBIDO" no aeroporto', set: 'airport', charLeft: 360, charScale: 1, speak: 'as aéreas proibiram', bannedSign: true },
   { id: 'n25-note7-nos-voos', index: 24, startFrame: 1080, endFrame: 1125, scene: 'nightWalk', expression: 'sadWalk', pose: 'walking', camera: 'trackingWalk', caption: caption('PROIBIDO NOS VOOS', [0]), actionPt: 'Esteira do aeroporto, malas paradas', set: 'airport', charLeft: 520, charScale: 0.9, speak: 'proibido nos voos', bannedSign: true },
   { id: 'n26-nem-desligado', index: 25, startFrame: 1125, endFrame: 1170, scene: 'exit', expression: 'sadWalk', pose: 'standingExit', camera: 'staticMedium', caption: caption('NEM DESLIGADO', [1]), actionPt: 'Guarda o celular, segurança balança a cabeça', set: 'security', charLeft: 430, charScale: 1, speak: 'nem desligado' },
@@ -167,15 +173,18 @@ export function getNote7BeatForFrame(frame: number): Note7Beat {
   return NOTE7_BEATS[index];
 }
 
-/** Narração completa do roteiro, em pt-BR (edge-tts pt-BR-ThiagoNeural). */
+/** Narração completa do roteiro, em pt-BR (Edge TTS pt-BR-AntonioNeural, v3).
+ *  O pt-BR-ThiagoNeural não existe mais no serviço Edge (removido;
+ *  ver scripts/edge_tts_ws.py). */
 export const NOTE7_NARRATION_FULL = NOTE7_BEATS.map((b) => b.speak)
   .filter(Boolean)
   .join(' ');
 
 /**
- * Tempos MEDIDOS da narração v2, gerados pelo script de áudio
- * (`scripts/generate-note7-audio-v2.mjs`) a partir das durações reais de
- * cada clip TTS. `note7-timing.ts` é gerado por esse script — NÃO edite
+ * Tempos MEDIDOS da narração v3, gerados pelo script de áudio
+ * (`scripts/generate-note7-audio-v3.mjs`) a partir das durações reais de
+ * cada clip TTS (pt-BR-AntonioNeural, ritmo natural, v100 — sem
+ * aceleração). `note7-timing.ts` é gerado por esse script — NÃO edite
  * à mão. A cena usa estes tempos para o karaokê palavra a palavra.
  */
 export interface Note7WordTiming {
@@ -199,7 +208,7 @@ export interface Note7BeatTiming {
 
 /** SFX do Short — sintetizados com ffmpeg (sem música com direitos). */
 export const NOTE7_AUDIO = {
-  file: 'audio/note7-short-mix-v2.mp3',
+  file: 'audio/note7-short-mix-v3.mp3',
   durationSeconds: 60,
   loudnessLufs: -14,
   /** Explosão do gancho (boom sintetizado). */

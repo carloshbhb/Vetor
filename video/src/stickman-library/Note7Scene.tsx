@@ -1,6 +1,25 @@
 // Vetor Stickman Library — cena do Short 1 v2: Note 7 (60 s, 1800 frames).
 //
-// v2 corrige os 2 problemas apontados pelo Henrique no v1:
+// v3 (2026-12-04) — 3D de verdade + áudio refeito:
+// - ÁUDIO: narração refeita com Edge TTS pt-BR-AntonioNeural em ritmo
+//   natural (v100, nenhum beat acelerado); o beat 5 foi reescrito
+//   ("setembro 2016" → "setembro 16"). Mix `note7-short-mix-v3.mp3`.
+// - CELULAR 3D protagonista (Note7Phone3D.tsx): o Galaxy Note 7 em 3D
+//   aparece em 28 dos 40 beats — gira no troféu, pega fogo com
+//   partículas, voa pela cabine, cai no bolso, explode no gancho e é
+//   recolhido em caixas. O troféu 3D da v2 virou um variante dele.
+// - CENÁRIOS 3D (Note7Environments3D.tsx): avião, cabine com fumaça,
+//   aeroporto, fábrica, Seul e palco são cenas 3D de verdade (câmera
+//   com dolly/pan/subida, fog, luz volumétrica falsa, bloom nos
+//   emissivos). O stickman continua 2D por cima. Os plates 2D desses
+//   sets viraram overlays transparentes (só títulos/placas).
+// - CÂMERA: trackingWalk corrigido (era -260 px e cortava "DEPÓSITO
+//   DO RECALL" e "AEROPORTO" na borda + faixa vazia à direita; agora
+//   push-in 1,12× com deslize de -40 px — ver camera.ts).
+// - Títulos reposicionados: avião (y 760→640, atrás da cabeça),
+//   aeroporto ("MALAS PARADAS NA ESTEIRA" y 1760→1360, atrás do
+//   karaokê), Seul (subtítulo y 650→600), bateria/segurança (textos
+//   de baixo y 1420→1480/1500, nos pés do personagem).
 // 1) REPETIÇÃO: no v1 as 40 cenas caíam em 5 cenários (office ~24x) porque
 //    `renderEnvironment` mapeava `scene` para os sets da demo de 23 s. No
 //    v2 cada beat tem um SET PRÓPRIO (note7.ts, `Note7SetId`) desenhado
@@ -30,9 +49,6 @@ import type { CameraShotId } from './types';
 import { createTikTokStyleCaptions, type TikTokPage } from '@remotion/captions';
 import { noise2D } from '@remotion/noise';
 import { makeStar, makeTriangle } from '@remotion/shapes';
-import { ThreeCanvas } from '@remotion/three';
-import { Float } from '@react-three/drei';
-import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { CAMERA_SHOTS } from './camera';
 import { applyEasing, interpolateEased } from './easing';
 import { CAPTION_STYLE, CTA_BUTTON_TEXT } from './captions';
@@ -40,6 +56,8 @@ import { NOTE7_BEATS, NOTE7_TOTAL_FRAMES, getNote7BeatForFrame, type Note7Beat, 
 import { NOTE7_TIMING } from './note7-timing';
 import { BedroomSet, OfficeSet, SunburstSet } from './StickmanScene';
 import { StickmanCharacter } from './StickmanCharacter';
+import { Note7Phone3D, note7Phone3DForBeat } from './Note7Phone3D';
+import { note7Environment3DForBeat } from './Note7Environments3D';
 
 /**
  * Fonte da legenda: Archivo Black (Google Fonts, v23, subset latin).
@@ -80,50 +98,10 @@ function TrianglePath({ x, y, length, fill, stroke }: { x: number; y: number; le
 }
 
 // ---------------------------------------------------------------------------
-// Celular 3D do troféu (@remotion/three + @react-three/drei + postprocessing)
+// Celular 3D (v3) — ver Note7Phone3D.tsx: o telefone é o protagonista em
+// 28 dos 40 beats (gira, pega fogo, voa, cai no bolso, explode, é
+// recolhido). O troféu 3D da v2 virou um dos variantes dele.
 // ---------------------------------------------------------------------------
-
-/**
- * O celular-troféu é um objeto 3D de verdade (ThreeCanvas do
- * @remotion/three, com useCurrentFrame — nunca useFrame), flutuando com
- * <Float> do drei e brilho da tela com <Bloom> do
- * @react-three/postprocessing. Ele substitui o celular SVG do set
- * `trophy` (beats 10–11): o personagem continua 2D SVG, o troféu é 3D.
- */
-function Phone3D({ frame }: { frame: number }): ReactElement {
-  // Balanço suave (±28°) em vez de giro contínuo: o celular nunca fica
-  // de lado (invisível) e a tela brilhante fica quase sempre visível.
-  // Escala/posição medidas contra o pedestal do plate SVG (topo em y 1300):
-  // centro do celular em y ~1130 px, altura ~295 px.
-  const rotation = Math.sin(frame * 0.01) * 0.5;
-  return (
-    <div style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920 }}>
-      <ThreeCanvas width={1080} height={1920} camera={{ position: [0, 0, 6], fov: 40 }}>
-        <ambientLight intensity={0.7} />
-        <pointLight position={[4, 4, 4]} intensity={30} />
-        <Float speed={2} rotationIntensity={0.3} floatIntensity={0.5}>
-          <group scale={0.24} position={[0, -0.35, 0]}>
-            <mesh rotation={[0, rotation, 0]}>
-              <boxGeometry args={[1.4, 2.8, 0.15]} />
-              <meshStandardMaterial color="#22262A" metalness={0.6} roughness={0.3} />
-            </mesh>
-            <mesh position={[0, 0, 0.09]} rotation={[0, rotation, 0]}>
-              <planeGeometry args={[1.2, 2.4]} />
-              <meshBasicMaterial color="#F5D76E" toneMapped={false} />
-            </mesh>
-            <mesh position={[0, -1.1, 0.09]} rotation={[0, rotation, 0]}>
-              <circleGeometry args={[0.14, 32]} />
-              <meshBasicMaterial color="#8FB8C9" toneMapped={false} />
-            </mesh>
-          </group>
-        </Float>
-        <EffectComposer multisampling={0}>
-          <Bloom intensity={0.7} luminanceThreshold={0.55} luminanceSmoothing={0.2} />
-        </EffectComposer>
-      </ThreeCanvas>
-    </div>
-  );
-}
 
 function FireOverlay({ frame, x = 770, y = 900 }: { frame: number; x?: number; y?: number }): ReactElement {
   // Chama tremulando com ruído simplex (determinístico por frame) em vez
@@ -190,7 +168,7 @@ function BannedSignOverlay(): ReactElement {
 // StreetSet, BedroomSet, SunburstSet) entram só onde o roteiro pede.
 // ---------------------------------------------------------------------------
 
-function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localFrame: number; progress: number }): ReactElement {
+function Note7SetPlate({ beat, localFrame, progress, env3D }: { beat: Note7Beat; localFrame: number; progress: number; env3D: boolean }): ReactElement {
   const set = beat.set;
   const month = beat.index >= 28 ? 'OUTUBRO 2016' : 'SETEMBRO 2016';
   const day = beat.index >= 28 ? '11' : '2';
@@ -204,12 +182,9 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
           <ellipse cx={540} cy={1620} rx={420} ry={60} fill="#000000" opacity={0.35} />
           <text x={540} y={260} textAnchor="middle" fontSize={120} fontWeight={900} fill="#FF6D00" fontFamily="Arial, sans-serif" opacity={0.9}>BOLSO</text>
           <text x={540} y={380} textAnchor="middle" fontSize={56} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif" opacity={0.75}>QUENTE DEMAIS</text>
-          <g transform="translate(540 1000)">
-            <rect x={-130} y={-260} width={260} height={520} rx={36} fill="#22262A" stroke="#111111" strokeWidth={8} />
-            <rect x={-104} y={-230} width={208} height={380} rx={16} fill="#F5D76E" />
-            <rect x={-104} y={-230} width={208} height={60} fill="#8FB8C9" />
-          </g>
-          <FireOverlay frame={localFrame} x={540} y={700} />
+          {/* O celular aqui é 3D (Note7Phone3D, variantes explode/pocket) —
+              o plate só guarda o cenário e as chamas 2D sobre ele. */}
+          <FireOverlay frame={localFrame} x={540} y={900} />
         </svg>
       );
     case 'calendar':
@@ -235,6 +210,17 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
         </svg>
       );
     case 'seoul':
+      if (env3D) {
+        // Cenário 3D (SeoulSkyline3D): o plate só guarda os títulos.
+        // v3: o subtítulo desceu de y=650 para y=600 — a cabeça do
+        // personagem (topo ~y=632) o cobria no v2.
+        return (
+          <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+            <text x={540} y={560} textAnchor="middle" fontSize={110} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">SEUL</text>
+            <text x={70} y={600} textAnchor="start" fontSize={44} fontWeight={900} fill="#8FB8C9" fontFamily="Arial, sans-serif">COREIA DO SUL • 17H</text>
+          </svg>
+        );
+      }
       return (
         <svg width={1080} height={1920} viewBox="0 0 1080 1920">
           <rect width={1080} height={1920} fill="#16233F" />
@@ -254,11 +240,30 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
             <rect x={990} y={840} width={24} height={24} /><rect x={40} y={960} width={24} height={24} />
           </g>
           <text x={540} y={560} textAnchor="middle" fontSize={110} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">SEUL</text>
-          <text x={540} y={650} textAnchor="middle" fontSize={48} fontWeight={900} fill="#8FB8C9" fontFamily="Arial, sans-serif">COREIA DO SUL • 17H</text>
+          <text x={70} y={600} textAnchor="start" fontSize={44} fontWeight={900} fill="#8FB8C9" fontFamily="Arial, sans-serif">COREIA DO SUL • 17H</text>
           <rect y={1560} width={1080} height={360} fill="#0E1830" />
         </svg>
       );
     case 'stage':
+      if (env3D) {
+        // Cenário 3D (Stage3D: cortinas, púlpito e holofotes): o plate só
+        // guarda o banner da coletiva e os microfones sobre o púlpito 3D.
+        return (
+          <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+            <rect x={220} y={300} width={640} height={180} rx={16} fill="#FFFFFF" stroke="#B71C1C" strokeWidth={8} />
+            <text x={540} y={380} textAnchor="middle" fontSize={64} fontWeight={900} fill="#B71C1C" fontFamily="Arial, sans-serif">COLETIVA</text>
+            <text x={540} y={460} textAnchor="middle" fontSize={52} fontWeight={900} fill="#222222" fontFamily="Arial, sans-serif">SEUL • 2016</text>
+            <g stroke="#22262A" strokeWidth={10} strokeLinecap="round">
+              <line x1={470} y1={1150} x2={440} y2={980} />
+              <line x1={540} y1={1150} x2={540} y2={960} />
+              <line x1={610} y1={1150} x2={640} y2={980} />
+            </g>
+            <g fill="#22262A">
+              <circle cx={440} cy={970} r={26} /><circle cx={540} cy={950} r={26} /><circle cx={640} cy={970} r={26} />
+            </g>
+          </svg>
+        );
+      }
       return (
         <svg width={1080} height={1920} viewBox="0 0 1080 1920">
           <rect width={1080} height={1920} fill="#3D0C0C" />
@@ -321,7 +326,7 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
           <TrianglePath x={540} y={400} length={180} fill="#FFD54F" stroke="#E65100" />
           <text x={540} y={500} textAnchor="middle" fontSize={72} fontWeight={900} fill="#1A1A2E" fontFamily="Arial, sans-serif">!</text>
           <FireOverlay frame={localFrame} x={540} y={560} />
-          <text x={540} y={1420} textAnchor="middle" fontSize={56} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">A BATERIA INCHOU</text>
+          <text x={540} y={1480} textAnchor="middle" fontSize={56} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">A BATERIA INCHOU</text>
         </svg>
       );
     case 'stamp':
@@ -365,14 +370,25 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
           <g transform="translate(540 1000)">
             <rect x={-260} y={-120} width={520} height={300} rx={16} fill="#FFFFFF" stroke="#9AA5A0" strokeWidth={6} />
             <path d="M -260 -120 L -130 -240 L 130 -240 L 260 -120 Z" fill="#F4F6F2" stroke="#9AA5A0" strokeWidth={6} />
-            <rect x={-80} y={-200} width={160} height={220} rx={14} fill="#22262A" stroke="#111111" strokeWidth={4} />
-            <rect x={-64} y={-184} width={128} height={150} rx={8} fill="#C7DDE8" />
+            {/* O celular novo aqui é 3D (Note7Phone3D, variante spin). */}
             <text x={0} y={80} textAnchor="middle" fontSize={44} fontWeight={900} fill="#6B7D84" fontFamily="Arial, sans-serif">NOVO • LACRADO</text>
           </g>
           <text x={540} y={300} textAnchor="middle" fontSize={64} fontWeight={900} fill="#6B7D84" fontFamily="Arial, sans-serif">A TROCA CHEGOU</text>
         </svg>
       );
     case 'airplane':
+      if (env3D) {
+        // Cenário 3D (AirplaneCabin3D): o plate só guarda o alarme e o
+        // título. v3: o título subiu de y=760 para y=640 — a cabeça do
+        // personagem (topo ~y=690) o cobria no v2 ("A 10 MIL METROS [..] A").
+        return (
+          <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+            <circle cx={540} cy={120} r={36} fill="#E53935" opacity={0.6 + 0.4 * Math.sin(localFrame * 0.5)} />
+            <text x={540} y={134} textAnchor="middle" fontSize={40} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">!</text>
+            <text x={540} y={640} textAnchor="middle" fontSize={48} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">A 10 MIL METROS DE ALTURA</text>
+          </svg>
+        );
+      }
       return (
         <svg width={1080} height={1920} viewBox="0 0 1080 1920">
           <rect width={1080} height={1920} fill="#2B3A55" />
@@ -394,10 +410,19 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
           <rect x={0} y={1560} width={1080} height={360} fill="#1E2A40" />
           <circle cx={540} cy={120} r={36} fill="#E53935" opacity={0.6 + 0.4 * Math.sin(localFrame * 0.5)} />
           <text x={540} y={134} textAnchor="middle" fontSize={40} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">!</text>
-          <text x={540} y={760} textAnchor="middle" fontSize={56} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">A 10 MIL METROS DE ALTURA</text>
+          <text x={540} y={640} textAnchor="middle" fontSize={48} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">A 10 MIL METROS DE ALTURA</text>
         </svg>
       );
     case 'cabin':
+      if (env3D) {
+        // Cenário 3D (AirplaneCabin3D com fumaça): o plate só guarda os títulos.
+        return (
+          <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+            <text x={540} y={1520} textAnchor="middle" fontSize={64} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">FUMAÇA NA CABINE</text>
+            <text x={540} y={1600} textAnchor="middle" fontSize={48} fontWeight={900} fill="#FFD54F" fontFamily="Arial, sans-serif">ALARME DISPAROU</text>
+          </svg>
+        );
+      }
       return (
         <svg width={1080} height={1920} viewBox="0 0 1080 1920">
           <rect width={1080} height={1920} fill="#3A2A2A" />
@@ -411,16 +436,36 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
             <rect x={110} y={1560} width={180} height={360} /><rect x={330} y={1620} width={180} height={300} />
             <rect x={570} y={1560} width={180} height={360} /><rect x={790} y={1620} width={180} height={300} />
           </g>
-          <text x={540} y={900} textAnchor="middle" fontSize={64} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">FUMAÇA NA CABINE</text>
-          <text x={540} y={990} textAnchor="middle" fontSize={48} fontWeight={900} fill="#FFD54F" fontFamily="Arial, sans-serif">ALARME DISPAROU</text>
+          <text x={540} y={1520} textAnchor="middle" fontSize={64} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">FUMAÇA NA CABINE</text>
+          <text x={540} y={1600} textAnchor="middle" fontSize={48} fontWeight={900} fill="#FFD54F" fontFamily="Arial, sans-serif">ALARME DISPAROU</text>
         </svg>
       );
     case 'airport':
+      if (env3D) {
+        // Cenário 3D (AirportTerminal3D): o plate só guarda a faixa de
+        // título, a placa de proibido, a esteira e o texto — que desceu
+        // de y=1760 para y=1360, porque o karaokê (fundo ~y=1700+) o
+        // cobria no v2 ("MALAS PARADAS NA ESTEIRA" atrás da legenda).
+        return (
+          <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+            <rect x={0} y={120} width={1080} height={140} fill="#2B3A55" />
+            <text x={540} y={215} textAnchor="middle" fontSize={52} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">AEROPORTO • EMBARQUE</text>
+            <BannedSignOverlay />
+            <rect x={0} y={1500} width={1080} height={120} fill="#5A6B70" />
+            <g fill="#A08055" stroke="#6E5739" strokeWidth={4}>
+              <rect x={120} y={1420} width={160} height={90} rx={8} />
+              <rect x={320} y={1420} width={160} height={90} rx={8} />
+              <rect x={520} y={1420} width={160} height={90} rx={8} />
+            </g>
+            <text x={540} y={1360} textAnchor="middle" fontSize={44} fontWeight={900} fill="#6B7D84" fontFamily="Arial, sans-serif">MALAS PARADAS NA ESTEIRA</text>
+          </svg>
+        );
+      }
       return (
         <svg width={1080} height={1920} viewBox="0 0 1080 1920">
           <rect width={1080} height={1920} fill="#E8F0EE" />
-          <rect x={0} y={0} width={1080} height={140} fill="#2B3A55" />
-          <text x={540} y={95} textAnchor="middle" fontSize={52} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">AEROPORTO • EMBARQUE</text>
+          <rect x={0} y={120} width={1080} height={140} fill="#2B3A55" />
+          <text x={540} y={215} textAnchor="middle" fontSize={52} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">AEROPORTO • EMBARQUE</text>
           <g fill="#C7DDE8" stroke="#6B7D84" strokeWidth={6}>
             <rect x={60} y={220} width={280} height={420} rx={12} />
             <rect x={400} y={220} width={280} height={420} rx={12} />
@@ -436,7 +481,7 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
             <rect x={320} y={1420} width={160} height={90} rx={8} />
             <rect x={520} y={1420} width={160} height={90} rx={8} />
           </g>
-          <text x={540} y={1760} textAnchor="middle" fontSize={52} fontWeight={900} fill="#6B7D84" fontFamily="Arial, sans-serif">MALAS PARADAS NA ESTEIRA</text>
+          <text x={540} y={1360} textAnchor="middle" fontSize={44} fontWeight={900} fill="#6B7D84" fontFamily="Arial, sans-serif">MALAS PARADAS NA ESTEIRA</text>
         </svg>
       );
     case 'security':
@@ -448,16 +493,22 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
           <g stroke="#5A6B70" strokeWidth={24} fill="none">
             <path d="M 300 1560 L 300 700 Q 300 560 540 560 Q 780 560 780 700 L 780 1560" />
           </g>
-          <g transform="translate(540 900)">
-            <rect x={-70} y={-120} width={140} height={220} rx={16} fill="#22262A" stroke="#111111" strokeWidth={5} />
-            <rect x={-56} y={-104} width={112} height={150} rx={8} fill="#F5D76E" />
-          </g>
+          {/* O celular no raio-x aqui é 3D (Note7Phone3D, variante spin). */}
           <circle cx={540} cy={1180} r={70} fill="none" stroke="#E53935" strokeWidth={14} />
           <line x1={490} y1={1130} x2={590} y2={1230} stroke="#E53935" strokeWidth={14} strokeLinecap="round" />
-          <text x={540} y={1420} textAnchor="middle" fontSize={56} fontWeight={900} fill="#B71C1C" fontFamily="Arial, sans-serif">NEM DESLIGADO</text>
+          <text x={540} y={1500} textAnchor="middle" fontSize={56} fontWeight={900} fill="#B71C1C" fontFamily="Arial, sans-serif">NEM DESLIGADO</text>
         </svg>
       );
     case 'factory':
+      if (env3D) {
+        // Cenário 3D (FactoryFloor3D: esteira com baterias andando,
+        // máquinas, lâmpadas com luz volumétrica): o plate só guarda o título.
+        return (
+          <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+            <text x={540} y={400} textAnchor="middle" fontSize={56} fontWeight={900} fill="#FFFFFF" fontFamily="Arial, sans-serif">NINGUÉM SABIA O MOTIVO</text>
+          </svg>
+        );
+      }
       return (
         <svg width={1080} height={1920} viewBox="0 0 1080 1920">
           <rect width={1080} height={1920} fill="#2E3A3F" />
@@ -517,7 +568,7 @@ function Note7SetPlate({ beat, localFrame, progress }: { beat: Note7Beat; localF
             <path d="M -120 60 L -120 -40 L -60 10 L 0 -60 L 60 10 L 120 -40 L 120 60 Z" fill="#FFD54F" stroke="#C9A227" strokeWidth={6} />
             <circle cx={0} cy={-40} r={14} fill="#E53935" />
           </g>
-          <text x={540} y={400} textAnchor="middle" fontSize={56} fontWeight={900} fill="#6B7D84" fontFamily="Arial, sans-serif">A COROA CAIU</text>
+          <text x={540} y={200} textAnchor="middle" fontSize={56} fontWeight={900} fill="#6B7D84" fontFamily="Arial, sans-serif">A COROA CAIU</text>
         </svg>
       );
     case 'endCard':
@@ -627,6 +678,12 @@ export function Note7BeatScene({ beat, localFrame }: { beat: Note7Beat; localFra
     Math.max(44, Math.floor(940 / (Math.max(pageText.length, 1) * 0.72))),
   );
 
+  const absoluteFrame = beat.startFrame + localFrame;
+
+  // --- 3D (v3): cenário 3D do set + telefone 3D protagonista ---
+  const env3DElement = note7Environment3DForBeat(beat.set, absoluteFrame, progress);
+  const phone3DConfig = note7Phone3DForBeat(beat.index);
+
   return (
     <div
       style={{
@@ -646,8 +703,16 @@ export function Note7BeatScene({ beat, localFrame }: { beat: Note7Beat; localFra
           transformOrigin: '540px 960px',
         }}
       >
-        <Note7SetPlate beat={beat} localFrame={localFrame} progress={progress} />
-        {beat.set === 'trophy' && <Phone3D frame={beat.startFrame + localFrame} />}
+        {env3DElement}
+        {/* O plate precisa ser posicionado (absolute): sem isso, o SVG
+            estático pintava ABAIXO do canvas 3D (também absoluto, com
+            fundo opaco) e os títulos/placas sumiam atrás dele. */}
+        <div style={{ position: 'absolute', inset: 0 }}>
+          <Note7SetPlate beat={beat} localFrame={localFrame} progress={progress} env3D={env3DElement !== null} />
+        </div>
+        {phone3DConfig && !phone3DConfig.front && (
+          <Note7Phone3D frame={absoluteFrame} progress={progress} {...phone3DConfig} />
+        )}
         <div style={{ ...characterStyle, transform: `translateY(${jumpY}px)` }}>
           <StickmanCharacter
             frame={beat.startFrame + localFrame}
@@ -657,6 +722,9 @@ export function Note7BeatScene({ beat, localFrame }: { beat: Note7Beat; localFra
             withBriefcase={withBriefcase}
           />
         </div>
+        {phone3DConfig?.front && (
+          <Note7Phone3D frame={absoluteFrame} progress={progress} {...phone3DConfig} />
+        )}
         {(beat.fire || beat.boxes || beat.bannedSign) && beat.set !== 'airport' && (
           <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', left: 0, top: 0 }}>
             {beat.fire && beat.set !== 'pocket' && beat.set !== 'battery' && <FireOverlay frame={beat.startFrame + localFrame} />}

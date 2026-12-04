@@ -1,12 +1,11 @@
 // Vetor — Short 1 v2: "O celular que explodiu no bolso" (Galaxy Note 7).
 // 60 s, 1080x1920, 30 fps, 1800 frames, 40 cenas de 1,5 s.
 // Personagem: stickman 2D da biblioteca (Note7BeatScene, um set próprio
-// por cena — ver Note7Scene.tsx). Áudio: mix
-// `public/audio/note7-short-mix-v2.mp3` (60 s, ~-14 LUFS), gerado por
-// `scripts/generate-note7-audio-v2.mjs` com narração POR CENA e tempos
-// medidos (note7-timing.ts). Voz: síntese da plataforma (Helio), porque
-// o edge-tts está bloqueado neste ambiente; para a produção final,
-// trocar a voz de volta para pt-BR-ThiagoNeural.
+// por cena — ver Note7Scene.tsx). Áudio v3: mix
+// `public/audio/note7-short-mix-v3.mp3` (60 s, ~-14 LUFS), gerado por
+// `scripts/generate-note7-audio-v3.mjs` com narração POR CENA e tempos
+// medidos (note7-timing.ts), voz Edge TTS pt-BR-AntonioNeural em ritmo
+// natural (v100 — nenhum beat acelerado; ver scripts/edge_tts_ws.py).
 //
 // Fonte da legenda: Archivo Black vendada em `public/fonts/` (mesma
 // URL/versão do @remotion/google-fonts — o loadFont() dele baixa do
@@ -84,7 +83,7 @@ export const Note7Short = () => {
   return (
     <>
       <TransitionSeries>{children}</TransitionSeries>
-      <Audio src={staticFile('audio/note7-short-mix-v2.mp3')} />
+      <Audio src={staticFile('audio/note7-short-mix-v3.mp3')} />
     </>
   );
 };
