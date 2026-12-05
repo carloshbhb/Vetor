@@ -1,0 +1,77 @@
+name: Render Kinetic Typography Pilot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "video/src/Root.tsx"
+      - "video/src/compositions/KineticTypographyPilot.tsx"
+      - "video/src/vendor/kinetic-titles/**"
+      - ".github/workflows/render-kinetic-typography-pilot.yml"
+  push:
+    branches: [main]
+    paths:
+      - "video/src/Root.tsx"
+      - "video/src/compositions/KineticTypographyPilot.tsx"
+      - "video/src/vendor/kinetic-titles/**"
+      - ".github/workflows/render-kinetic-typography-pilot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kinetic-typography-pilot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - name: Install Remotion dependencies
+        working-directory: video
+        run: npm ci
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Remotion browser
+        working-directory: video
+        run: npx remotion browser ensure --log info
+      - name: Resolve pilot composition
+        working-directory: video
+        run: |
+          npx remotion compositions src/Root.tsx --quiet | tee /tmp/compositions.txt
+          grep -qw KineticTypographyPilot /tmp/compositions.txt
+      - name: Render actual Remotion MP4
+        working-directory: video
+        run: |
+          mkdir -p out
+          npx remotion render src/Root.tsx KineticTypographyPilot out/kinetic-typography-pilot.mp4 --codec h264 --crf 18 --pixel-format yuv420p
+      - name: Verify MP4 and extract proof frames
+        working-directory: video
+        run: |
+          ffprobe -v error -show_entries stream=codec_name,width,height,pix_fmt -show_entries format=duration -of json out/kinetic-typography-pilot.mp4 | tee out/kinetic-typography-pilot-probe.json
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/kinetic-typography-pilot.mp4)" = "1080"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/kinetic-typography-pilot.mp4)" = "1920"
+          ffmpeg -y -ss 1 -i out/kinetic-typography-pilot.mp4 -frames:v 1 out/kinetic-frame-01.jpg
+          ffmpeg -y -ss 4 -i out/kinetic-typography-pilot.mp4 -frames:v 1 out/kinetic-frame-02.jpg
+          ffmpeg -y -ss 7 -i out/kinetic-typography-pilot.mp4 -frames:v 1 out/kinetic-frame-03.jpg
+          ffmpeg -y -ss 10 -i out/kinetic-typography-pilot.mp4 -frames:v 1 out/kinetic-frame-04.jpg
+      - name: Upload pilot video and proof frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: vetor-kinetic-typography-pilot
+          path: |
+            video/out/kinetic-typography-pilot.mp4
+            video/out/kinetic-typography-pilot-probe.json
+            video/out/kinetic-frame-*.jpg
+          if-no-files-found: error
+          retention-days: 14

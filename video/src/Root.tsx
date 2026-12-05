@@ -9,6 +9,7 @@ import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
+import { KineticTypographyPilot } from './compositions/KineticTypographyPilot';
 
 // Brand fonts come from public/fonts (no network at render time).
 import './styles/loadFonts';
@@ -221,6 +222,14 @@ export const RemotionRoot = () => {
           totalDuration: 37,
           fps: 30,
         }}
+      />
+      <Composition
+        id="KineticTypographyPilot"
+        component={KineticTypographyPilot}
+        durationInFrames={450}
+        fps={30}
+        width={1080}
+        height={1920}
       />
     </>
   );
