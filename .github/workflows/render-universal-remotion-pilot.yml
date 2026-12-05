@@ -1,0 +1,58 @@
+name: Render Universal Remotion Pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "video/src/**"
+      - "video/scripts/remotion-template-runtime.ts"
+      - "video/package.json"
+      - "video/package-lock.json"
+      - ".github/workflows/render-universal-remotion-pilot.yml"
+permissions:
+  contents: read
+jobs:
+  render-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci
+      - name: Install Edge TTS
+        run: pip install edge-tts
+      - name: Generate unique Portuguese narration
+        run: |
+          mkdir -p public/audio
+          edge-tts --voice pt-BR-FranciscaNeural --rate=+3% --text "Um bom sistema de vídeo não pode ficar preso a um único visual. No Vetor, cada história precisa encontrar a linguagem certa. Uma investigação pede atmosfera e personagem. Uma comparação pede clareza. Um lançamento pede impacto. O runtime universal descobre as composições registradas, recebe os dados de cada roteiro e renderiza o template escolhido sem misturar suas regras visuais. O resultado é liberdade criativa com execução padronizada. Este é o piloto do novo sistema de templates Remotion do Vetor." --write-media public/audio/universal-template-pilot.mp3
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Discover registered templates
+        run: npm run templates:list
+      - name: Render investigative stickman pilot through generic runtime
+        run: |
+          npm run templates:render -- --template InvestigativeStickmanPilot --props ./pilots/universal-template-pilot.json --out ./out/universal-remotion-template-pilot.mp4
+      - name: Install FFmpeg for media validation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Validate MP4 stream and audio
+        run: |
+          ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt -show_entries format=duration,size -of json out/universal-remotion-template-pilot.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 out/universal-remotion-template-pilot.mp4)" = "h264"
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 out/universal-remotion-template-pilot.mp4)" = "audio"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-remotion-template-pilot
+          path: video/out/universal-remotion-template-pilot.mp4
+          if-no-files-found: error
+          retention-days: 14

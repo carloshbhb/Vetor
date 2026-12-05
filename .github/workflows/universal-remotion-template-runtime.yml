@@ -1,0 +1,33 @@
+name: Universal Remotion Template Runtime
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "video/src/**"
+      - "video/scripts/remotion-template-runtime.ts"
+      - "video/package.json"
+      - "video/package-lock.json"
+      - ".github/workflows/universal-remotion-template-runtime.yml"
+permissions:
+  contents: read
+concurrency:
+  group: universal-remotion-runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  discover-and-typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      - run: npm ci
+      - name: TypeScript validation
+        run: npx tsc --noEmit
+      - name: Discover every registered Remotion composition
+        run: npm run templates:list
