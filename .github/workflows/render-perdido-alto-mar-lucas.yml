@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      EDGE_TTS_VOICE: pt-BR-ThiagoNeural
+      EDGE_TTS_VOICE: pt-BR-AntonioNeural
       EDGE_TTS_PYTHON: .venv/bin/python
     steps:
       - name: Checkout Production commit
@@ -138,7 +138,7 @@ jobs:
           {
             echo "## Perdido em Alto-Mar - Lucas"
             echo "- Roteiro e legendas: pt-BR"
-            echo "- Voz: pt-BR-ThiagoNeural"
+            echo "- Voz: pt-BR-AntonioNeural"
             echo "- Composição: 1920x1080 / 30 FPS / 47 segundos"
             echo "- Cenas: 9 imagens PNG individuais"
             echo "- Publicação no YouTube: desativada"

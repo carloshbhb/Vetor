@@ -165,10 +165,13 @@ const OceanScene: React.FC<{ scene: SceneData }> = ({ scene }) => {
   const isDawn = scene.number === 9;
   const hasCollector = scene.number === 5 || scene.number === 7 || scene.number === 8;
   const [caption1, caption2] = splitCaption(scene.narration);
-  const fade = Math.min(
-    interpolate(frame, [0, 9], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
-    interpolate(frame, [141, 149], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
-  );
+  const fadeIn = scene.number === 1
+    ? 1
+    : interpolate(frame, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const fadeOut = scene.number === 9
+    ? 1
+    : interpolate(frame, [141, 149], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const fade = Math.min(fadeIn, fadeOut);
 
   return (
     <AbsoluteFill style={{ background: '#0A2237' }}>

@@ -9,7 +9,7 @@ Lucas foi reconstruído como ilustração vetorial 2D a partir das duas referên
 - 9 cenas de 5 segundos e cartela de título de 2 segundos após o gancho inicial.
 - Duração total: 47 segundos.
 - 1920×1080, 30 FPS, H.264 + AAC, yuv420p.
-- Narração independente por cena com Edge TTS pt-BR-ThiagoNeural.
+- Narração independente por cena com Edge TTS pt-BR-AntonioNeural.
 - Ilustrações SVG/Remotion autorais, sem depender de OpenArt ou de um serviço externo de geração de vídeo.
 - 9 stills PNG extraídos individualmente do render, mais uma folha de contato.
 - O render é isolado da fila, das cotas diárias e da publicação no YouTube.

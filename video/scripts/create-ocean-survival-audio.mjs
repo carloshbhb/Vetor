@@ -7,10 +7,10 @@ const STORY_PATH = path.join(VIDEO_ROOT, 'pilots', 'perdido-alto-mar-lucas.json'
 const OUTPUT_DIR = path.join(VIDEO_ROOT, 'public', 'audio', 'perdido-alto-mar');
 const STORY = JSON.parse(readFileSync(STORY_PATH, 'utf8'));
 const PYTHON = process.env.EDGE_TTS_PYTHON || 'python';
-const VOICE = process.env.EDGE_TTS_VOICE || STORY.voice || 'pt-BR-ThiagoNeural';
-const RATES = ['+8%', '+14%', '+20%', '+26%'];
+const VOICE = process.env.EDGE_TTS_VOICE || STORY.voice || 'pt-BR-AntonioNeural';
+const RATES = ['+0%', '+5%', '+10%', '+15%'];
 
-function run(command, args) {
+function runChecked(command, args) {
   const result = spawnSync(command, args, { cwd: VIDEO_ROOT, encoding: 'utf8' });
   if (result.error) throw result.error;
   if (result.status !== 0) {
@@ -19,8 +19,25 @@ function run(command, args) {
   return (result.stdout || '').trim();
 }
 
+async function runWithRetry(command, args, label) {
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      runChecked(command, args);
+      return;
+    } catch (error) {
+      lastError = error;
+      console.warn('[TTS_RETRY] ' + label + ' tentativa ' + attempt + '/3: ' +
+        (error instanceof Error ? error.message : String(error)).slice(0, 240));
+      if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 1400));
+    }
+  }
+  throw new Error('[TTS_UNAVAILABLE] ' + label + ' falhou após 3 tentativas: ' +
+    (lastError instanceof Error ? lastError.message : String(lastError)));
+}
+
 function durationSeconds(file) {
-  return Number(run('ffprobe', [
+  return Number(runChecked('ffprobe', [
     '-v', 'error',
     '-show_entries', 'format=duration',
     '-of', 'default=noprint_wrappers=1:nokey=1',
@@ -32,15 +49,15 @@ function countWords(text) {
   return String(text).trim().split(/\s+/u).filter(Boolean).length;
 }
 
-function generate(scene, rate) {
+async function generate(scene, rate) {
   const output = path.join(OUTPUT_DIR, scene.id + '.mp3');
-  run(PYTHON, [
+  await runWithRetry(PYTHON, [
     '-m', 'edge_tts',
     '--voice', VOICE,
     '--rate=' + rate,
     '--text', scene.narration,
     '--write-media', output,
-  ]);
+  ], scene.id + ' / ' + VOICE);
   return { file: output, duration: durationSeconds(output), rate };
 }
 
@@ -58,7 +75,7 @@ for (const scene of STORY.scenes) {
   }
   let generated = null;
   for (const rate of RATES) {
-    generated = generate(scene, rate);
+    generated = await generate(scene, rate);
     if (generated.duration <= 4.85) break;
   }
   if (!generated || !Number.isFinite(generated.duration) || generated.duration > 4.85) {
