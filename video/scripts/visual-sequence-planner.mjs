@@ -207,34 +207,36 @@ export function buildSceneRenderPlan({
   let assetRequirement = "verified-product-photo";
 
   if (primaryTemplate === "premium-product-3d" || primaryTemplate === "exploded-teardown") {
-    if (hasUsableProductModel || productProfile !== "unresolved") {
+    // Category-level primitives are not product models. Never present a generic phone,
+    // tablet or wearable archetype as if it were the actual reviewed product.
+    if (hasUsableProductModel) {
       renderer = "three-product";
-      productRepresentation = modelAvailable ? "verified-gltf-model" : referenceModelAvailable ? "reference-built-parametric-geometry" : "parametric-archetype";
+      productRepresentation = modelAvailable ? "verified-gltf-model" : "reference-built-parametric-geometry";
       shotType = primaryTemplate === "exploded-teardown" ? "exploded-product-stage" : beat === "detail" ? "3d-macro-tracking" : "3d-hero-orbit";
       action = primaryTemplate === "exploded-teardown"
         ? (verifiedComponents.length ? "separate-verified-components-and-reassemble" : "illustrative-layer-separation-only")
         : referenceModelAvailable ? "animate-reference-built-redmi-pad-2-pro-geometry" : "rotate-product-and-move-camera";
-      assetRequirement = modelAvailable ? "glb-or-gltf-model" : referenceModelAvailable ? "reference-built-product-geometry" : "supported-parametric-product-profile";
+      assetRequirement = modelAvailable ? "glb-or-gltf-model" : "reference-built-product-geometry";
       if (referenceModelAvailable) {
-        fallbackReason = "Modelo 3D paramétrico construído para o REDMI Pad 2 Pro a partir das dimensões oficiais da Xiaomi e imagens públicas. Não é CAD OEM nem digitalização física; detalhes cosméticos são aproximações."; 
-      } else if (!modelAvailable) {
-        fallbackReason = hasUnverified3DModel
-          ? "Um arquivo GLB foi encontrado, mas não possui manifesto de revisão humana completo; a cena usa somente um arquétipo 3D ilustrativo."
-          : "Modelo 3D específico do produto não verificado; a cena usa somente um arquétipo 3D ilustrativo, sem afirmar fidelidade geométrica."; 
-      }
-      if (primaryTemplate === "exploded-teardown" && !verifiedComponents.length) {
-        const schematicWarning = "Sem lista de componentes documentados: a separação é apenas esquemática e não representa uma desmontagem técnica.";
-        fallbackReason = fallbackReason ? fallbackReason + " " + schematicWarning : schematicWarning;
+        fallbackReason = "Modelo 3D paramétrico construído para o REDMI Pad 2 Pro a partir das dimensões oficiais da Xiaomi e imagens públicas. Não é CAD OEM nem digitalização física; detalhes cosméticos são aproximações.";
       }
     } else {
       renderer = "layered-2d";
       productRepresentation = "verified-product-photo";
-      shotType = "macro-parallax-photo";
+      shotType = primaryTemplate === "exploded-teardown" ? "photo-layer-explainer" : "macro-parallax-photo";
       action = "multi-plane-parallax-and-camera-dolly";
       assetRequirement = "verified-product-gallery";
-      fallbackReason = "Modelo 3D do produto não disponível e categoria sem perfil paramétrico; preservar fotografia real com parallax 2.5D, sem fingir um modelo 3D.";
+      fallbackReason = hasUnverified3DModel
+        ? "Modelo 3D encontrado, mas sem revisão e integridade aprovadas; usar fotografia real do produto com parallax 2.5D."
+        : "Sem geometria específica aprovada para este produto; usar fotografia real com parallax 2.5D em vez de um arquétipo genérico.";
     }
-  } else if (primaryTemplate === "lifestyle-demo") {
+  }
+  if (primaryTemplate === "exploded-teardown" && !verifiedComponents.length) {
+    const schematicWarning = "Sem lista de componentes documentados: qualquer separação é apenas esquemática e não representa uma desmontagem técnica.";
+    fallbackReason = fallbackReason ? fallbackReason + " " + schematicWarning : schematicWarning;
+  }
+
+  if (primaryTemplate === "lifestyle-demo") {
     if (hasBroll) {
       renderer = "cinematic-footage";
       shotType = "full-bleed-lifestyle-action";
@@ -263,17 +265,17 @@ export function buildSceneRenderPlan({
     action = "animate-words-to-narration-beats-with-impact-cuts";
     assetRequirement = "narration-timing";
   } else if (primaryTemplate === "editorial-luxury") {
-    renderer = productProfile !== "unresolved" || hasUsableProductModel ? "three-product" : "layered-2d";
-    productRepresentation = modelAvailable ? "verified-gltf-model" : referenceModelAvailable ? "reference-built-parametric-geometry" : productProfile !== "unresolved" ? "parametric-archetype" : "verified-product-photo";
+    renderer = hasUsableProductModel ? "three-product" : "layered-2d";
+    productRepresentation = modelAvailable ? "verified-gltf-model" : referenceModelAvailable ? "reference-built-parametric-geometry" : "verified-product-photo";
     shotType = renderer === "three-product" ? "editorial-3d-hero" : "editorial-photo-dolly";
     action = renderer === "three-product" ? "slow-product-orbit-with-light-sweep" : "slow-photo-dolly-with-depth-layers";
-    assetRequirement = renderer === "three-product" ? (referenceModelAvailable ? "reference-built-product-geometry" : "product-model-or-parametric-profile") : "verified-product-photo";
+    assetRequirement = renderer === "three-product" ? "approved-product-geometry" : "verified-product-photo";
     if (renderer === "three-product" && referenceModelAvailable) {
       fallbackReason = "Modelo 3D paramétrico construído para o REDMI Pad 2 Pro com dimensões oficiais. Não é CAD OEM nem digitalização física; detalhes cosméticos são aproximações.";
-    } else if (renderer === "three-product" && !modelAvailable) {
+    } else if (renderer === "layered-2d") {
       fallbackReason = hasUnverified3DModel
-        ? "O arquivo GLB não foi aprovado pelo contrato de revisão; usar apenas o arquétipo 3D ilustrativo."
-        : "Sem modelo 3D do produto aprovado; usar apenas o arquétipo 3D ilustrativo.";
+        ? "O arquivo GLB não foi aprovado; preservar a fotografia real do produto em composição editorial 2.5D."
+        : "Sem geometria específica aprovada; preservar a fotografia real do produto em composição editorial 2.5D.";
     }
   }
 
