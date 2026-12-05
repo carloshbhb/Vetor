@@ -5,7 +5,9 @@ import { StickmanReviewLandscape } from './compositions/StickmanReviewLandscape'
 import { ComparisonVideo, calculateComparisonMetadata } from './compositions/ComparisonVideo';
 import { TemplateShowcase } from './compositions/TemplateShowcase';
 import { MixedCreativePilot } from './compositions/MixedCreativePilot';
-import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat3D';
+import { StickmanWorkSleepRepeat } from './stickman-short/StickmanWorkSleepRepeat';
+import { StickmanCityEscape } from './stickman-short/StickmanCityEscape';
+import { StickmanRescue } from './stickman-short/StickmanRescue';
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
@@ -29,6 +31,32 @@ export const RemotionRoot = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="StickmanCityEscape"
+        component={StickmanCityEscape}
+        durationInFrames={660}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="StickmanRescueWide"
+        component={StickmanRescue}
+        durationInFrames={2160}
+        fps={24}
+        width={1920}
+        height={1080}
+        defaultProps={{ format: 'wide' }}
+      />
+      <Composition
+        id="StickmanRescueVertical"
+        component={StickmanRescue}
+        durationInFrames={2160}
+        fps={24}
+        width={1080}
+        height={1920}
+        defaultProps={{ format: 'vertical' }}
       />
       <Composition
         id="ReviewVideo"
@@ -207,7 +235,7 @@ export const RemotionRoot = () => {
             { id: 5, text: '', duration: 5, visualCue: 'Coroa no vencedor', brollKeywords: ['winner'], startFrame: 990, endFrame: 1140, type: 'verdict' },
           ],
           callToAction: 'Confira a análise completa!',
-          audioUrl: '/audio/sample.mp3',
+          audioUrl: '/audio/sample-comparison.mp3',
           subtitleEntries: [
             { start: 0, end: 3, text: 'Galaxy S24 vs iPhone 15 - qual comprar em 2026?' },
             { start: 3, end: 11, text: 'Galaxy S24: tela incrível, câmera versátil, S Pen opcional.' },

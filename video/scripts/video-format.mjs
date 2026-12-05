@@ -401,9 +401,9 @@ export function validateSpokenScriptBudget(script, format) {
     return { valid, format: "long", totalWords, sceneWordCounts };
   }
 
-  const valid = scenes.length === 7 &&
-    sceneWordCounts.every((count) => count >= 18 && count <= 24) &&
-    totalWords >= 155 && totalWords <= 190;
+  const valid = scenes.length >= 5 && scenes.length <= 6 &&
+    sceneWordCounts.every((count) => count >= 14 && count <= 22) &&
+    totalWords >= 90 && totalWords <= 145;
   return { valid, format: "short", totalWords, sceneWordCounts };
 }
 
