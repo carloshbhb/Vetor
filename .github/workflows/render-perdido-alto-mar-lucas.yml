@@ -1,0 +1,149 @@
+name: Render Perdido em Alto-Mar - Lucas
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "video/pilots/perdido-alto-mar-lucas.trigger"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perdido-alto-mar-lucas-production-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EDGE_TTS_VOICE: pt-BR-ThiagoNeural
+      EDGE_TTS_PYTHON: .venv/bin/python
+    steps:
+      - name: Checkout Production commit
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Remotion dependencies
+        working-directory: video
+        run: npm ci
+
+      - name: Install Edge TTS in isolated virtual environment
+        working-directory: video
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check --upgrade pip edge-tts
+
+      - name: Validate story contract
+        working-directory: video
+        run: node scripts/perdido-alto-mar-contract.test.mjs
+
+      - name: Typecheck Remotion project
+        working-directory: video
+        run: npx tsc --noEmit
+
+      - name: Generate Brazilian Portuguese narration
+        working-directory: video
+        run: node scripts/create-ocean-survival-audio.mjs
+
+      - name: Prepare Remotion browser
+        working-directory: video
+        run: npx remotion browser ensure --log info
+
+      - name: Render final 47-second landscape MP4
+        working-directory: video
+        run: |
+          set -euo pipefail
+          mkdir -p out/perdido-alto-mar-lucas/scenes
+          npx remotion render src/Root.tsx OceanSurvivalExplainer out/perdido-alto-mar-lucas/perdido-alto-mar-lucas.mp4 \
+            --codec=h264 --pixel-format=yuv420p --crf=18 --gl=swangle --log=error
+
+      - name: Export one PNG for each of the nine scenes
+        working-directory: video
+        run: |
+          set -euo pipefail
+          for index in $(seq 0 8); do
+            scene=$(printf "scene-%02d" $((index + 1)))
+            if [ "$index" -eq 0 ]; then
+              frame=75
+            else
+              frame=$((135 + 150 * index))
+            fi
+            npx remotion still src/Root.tsx OceanSurvivalExplainer "out/perdido-alto-mar-lucas/scenes/"$scene".png" \
+              --frame="$frame" --gl=swangle --log=error
+          done
+          ffmpeg -y -pattern_type glob -i "out/perdido-alto-mar-lucas/scenes/scene-*.png" \
+            -vf "scale=640:360,tile=3x3" -frames:v 1 -q:v 2 \
+            out/perdido-alto-mar-lucas/contact-sheet.jpg
+
+      - name: Validate MP4 streams, duration and complete decode
+        working-directory: video
+        run: |
+          set -euo pipefail
+          VIDEO="out/perdido-alto-mar-lucas/perdido-alto-mar-lucas.mp4"
+          ffprobe -v error \
+            -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt \
+            -show_entries format=duration \
+            -of json "$VIDEO" > out/perdido-alto-mar-lucas/ffprobe.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('out/perdido-alto-mar-lucas/ffprobe.json', 'utf8'));
+          const video = report.streams.find((stream) => stream.codec_type === 'video');
+          const audio = report.streams.find((stream) => stream.codec_type === 'audio');
+          const duration = Number(report.format.duration);
+          const expected = {codec_name:'h264', width:1920, height:1080, r_frame_rate:'30/1', pix_fmt:'yuv420p'};
+          for (const [key, value] of Object.entries(expected)) {
+            if (video?.[key] !== value) throw new Error(key + ': esperado ' + value + ', recebido ' + video?.[key]);
+          }
+          if (!audio || audio.codec_name !== 'aac') throw new Error('A trilha de áudio AAC está ausente.');
+          if (!Number.isFinite(duration) || Math.abs(duration - 47) > 0.25) {
+            throw new Error('Duração esperada: 47s; recebida: ' + duration);
+          }
+          console.log('MP4 validado:', JSON.stringify({ ...expected, audio:audio.codec_name, duration }));
+          NODE
+          ffmpeg -v error -i "$VIDEO" -f null -
+
+      - name: Upload MP4, nine scene images, narration and QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: perdido-alto-mar-lucas
+          path: |
+            video/out/perdido-alto-mar-lucas/
+            video/public/audio/perdido-alto-mar/
+            video/pilots/perdido-alto-mar-lucas.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Write production render summary
+        if: always()
+        run: |
+          {
+            echo "## Perdido em Alto-Mar - Lucas"
+            echo "- Roteiro e legendas: pt-BR"
+            echo "- Voz: pt-BR-ThiagoNeural"
+            echo "- Composição: 1920x1080 / 30 FPS / 47 segundos"
+            echo "- Cenas: 9 imagens PNG individuais"
+            echo "- Publicação no YouTube: desativada"
+            echo "- Deploy Preview: não utilizado"
+            if [ -f video/out/perdido-alto-mar-lucas/ffprobe.json ]; then
+              cat video/out/perdido-alto-mar-lucas/ffprobe.json
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

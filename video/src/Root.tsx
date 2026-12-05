@@ -9,6 +9,7 @@ import { StickmanWorkSleepRepeat3D as StickmanWorkSleepRepeat } from './stickman
 import { CharacterEnginePilot, calculateCharacterPilotMetadata } from './compositions/CharacterEnginePilot';
 import { InvestigativeStickmanPilot } from './compositions/InvestigativeStickmanPilot';
 import { investigativePilotCalculateMetadata } from './compositions/investigative-pilot-content';
+import { OceanSurvivalExplainer } from './compositions/OceanSurvivalExplainer';
 
 // Brand fonts come from public/fonts (no network at render time).
 import './styles/loadFonts';
@@ -117,6 +118,14 @@ export const RemotionRoot = () => {
         height={1080}
         calculateMetadata={calculateCharacterPilotMetadata}
         defaultProps={{ audioUrl: '', audioDurationSeconds: 75 }}
+      />
+      <Composition
+        id="OceanSurvivalExplainer"
+        component={OceanSurvivalExplainer}
+        durationInFrames={1410}
+        fps={30}
+        width={1920}
+        height={1080}
       />
       <Composition
         id="InvestigativeStickmanPilot"

@@ -1,0 +1,99 @@
+{
+  "id": "perdido-alto-mar-lucas",
+  "title": "PERDIDO EM ALTO-MAR",
+  "question": "Como sobreviver sem água doce?",
+  "language": "pt-BR",
+  "voice": "pt-BR-ThiagoNeural",
+  "fps": 30,
+  "sceneDurationSeconds": 5,
+  "titleCardDurationSeconds": 2,
+  "finalDurationSeconds": 47,
+  "character": {
+    "name": "Lucas",
+    "referenceDescription": "Personagem cartoon desenhado à mão, cabeça grande perfeitamente redonda e branca, cabelo castanho curto e espetado, olhos pretos ovais pequenos, sobrancelhas escuras expressivas, braços e pernas de traços pretos finos, camisa azul-clara com gola e calça cinza-amarronzada. Manter o mesmo rosto, cabelo, proporções e roupas em todas as cenas.",
+    "visualSource": "Duas imagens de referência de Lucas fornecidas pelo usuário nesta conversa."
+  },
+  "style": "Ilustração cartoon 2D cinematográfica desenhada à mão, contornos finos em tinta preta, fundos pintados com textura suave, cores naturais discretas, iluminação documental dramática, oceano e clima detalhados, personagem consistente, widescreen 16:9, sem texto ou marca d'água nas imagens.",
+  "scenes": [
+    {
+      "id": "scene-01",
+      "number": 1,
+      "narration": "A última gota acabou, e uma nuvem escura surgiu no horizonte.",
+      "visualCue": "Lucas no pequeno barco segura uma garrafa vazia enquanto uma enorme nuvem de tempestade aparece no horizonte.",
+      "action": "panic",
+      "mood": "shocked"
+    },
+    {
+      "id": "scene-02",
+      "number": 2,
+      "narration": "Lucas estava sozinho num pequeno barco, cercado por água salgada.",
+      "visualCue": "Plano aberto revela Lucas sozinho em um barco pequeno, sem terra visível em nenhuma direção.",
+      "action": "scan",
+      "mood": "worried"
+    },
+    {
+      "id": "scene-03",
+      "number": 3,
+      "narration": "O sol castigava, a garganta secava, e o medo crescia sem parar.",
+      "visualCue": "Sol forte, Lucas cansado e suando, procurando sombra no convés do barco.",
+      "action": "shade",
+      "mood": "exhausted"
+    },
+    {
+      "id": "scene-04",
+      "number": 4,
+      "narration": "Beber água do mar parece solução, mas acelera a desidratação.",
+      "visualCue": "Lucas considera um copo de água salgada, percebe o risco e recua.",
+      "action": "reject",
+      "mood": "concerned"
+    },
+    {
+      "id": "scene-05",
+      "number": 5,
+      "narration": "Lucas estendeu uma lona limpa, conduzindo a chuva até um recipiente.",
+      "visualCue": "Lucas prende uma lona limpa em forma de coletor e posiciona um recipiente limpo embaixo.",
+      "action": "rig",
+      "mood": "focused"
+    },
+    {
+      "id": "scene-06",
+      "number": 6,
+      "narration": "Uma onda derrubou o pote, levando embora sua primeira coleta.",
+      "visualCue": "Uma onda atinge o barco, derruba o pote e espalha a água coletada pelo convés.",
+      "action": "brace",
+      "mood": "alarmed"
+    },
+    {
+      "id": "scene-07",
+      "number": 7,
+      "narration": "Ele amarrou tudo novamente e esperou protegido do sol forte.",
+      "visualCue": "Lucas reforça os nós da lona, protege o recipiente de respingos e descansa à sombra.",
+      "action": "tie",
+      "mood": "determined"
+    },
+    {
+      "id": "scene-08",
+      "number": 8,
+      "narration": "A chuva voltou, e Lucas a recolheu longe da água salgada.",
+      "visualCue": "A chuva escorre pela lona limpa diretamente para um recipiente protegido, sem contato com o mar.",
+      "action": "collect",
+      "mood": "hopeful"
+    },
+    {
+      "id": "scene-09",
+      "number": 9,
+      "narration": "O segredo não era beber o mar: era aproveitar a chuva.",
+      "visualCue": "Lucas guarda a água coletada em recipiente tampado e sinaliza por socorro com um objeto refletivo ao amanhecer.",
+      "action": "signal",
+      "mood": "relieved"
+    }
+  ],
+  "safety": [
+    "Nunca mostrar água do mar como potável.",
+    "Nunca sugerir que um pano comum remove o sal da água do mar.",
+    "Não sugerir ingestão de urina.",
+    "Mostrar coleta de chuva em superfície e recipiente limpos, protegidos contra respingos do mar.",
+    "Não afirmar que água coletada é necessariamente potável sem tratamento adequado.",
+    "Mostrar economia de energia, sombra e sinalização de socorro."
+  ]
+}
