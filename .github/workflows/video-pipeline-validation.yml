@@ -186,7 +186,7 @@ jobs:
           set -euo pipefail
           ids="$(npx remotion compositions src/Root.tsx --quiet)"
           echo "Detected Remotion compositions: $ids"
-          for expected in ReviewVideo LongReviewVideo ComparisonVideo TemplateShowcase StickmanReviewLandscape CharacterEnginePilot; do
+          for expected in ReviewVideo LongReviewVideo ComparisonVideo TemplateShowcase StickmanReviewLandscape CharacterEnginePilot StoryEngineVetorPilot; do
             if ! grep -qw "$expected" <<< "$ids"; then
               echo "::error::Missing Remotion composition: $expected"
               exit 1
@@ -338,6 +338,13 @@ jobs:
             "fps": 30
           }
           JSON
+
+      - name: Render cinematic Story Engine pilot without publishing
+        working-directory: video
+        run: |
+          npx remotion render src/Root.tsx StoryEngineVetorPilot /tmp/vetor-story-engine-pilot.mp4 --log=error
+          node scripts/render-artifact-qa.mjs --input /tmp/vetor-story-engine-pilot.mp4 --profile landscape --require-audio false --max-black-seconds 1.2
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json /tmp/vetor-story-engine-pilot.mp4
 
       - name: Render vertical Remotion sample without publishing
         working-directory: video
