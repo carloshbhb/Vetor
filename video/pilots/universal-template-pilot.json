@@ -1,0 +1,80 @@
+{
+  "title": "O Vetor agora pode usar qualquer template Remotion",
+  "category": "TECNOLOGIA • CRIAÇÃO",
+  "hook": "UM ROTEIRO. INFINITAS LINGUAGENS VISUAIS.",
+  "hookDuration": 3,
+  "totalDuration": 36,
+  "fps": 30,
+  "callToAction": "NOVOS FORMATOS. UMA ÚNICA ENGINE.",
+  "audioUrl": "/audio/universal-template-pilot.mp3",
+  "subtitleEntries": [
+    {
+      "start": 0,
+      "end": 3,
+      "text": "Um roteiro. Infinitas linguagens visuais."
+    },
+    {
+      "start": 3,
+      "end": 10,
+      "text": "Cada história precisa encontrar a linguagem visual certa."
+    },
+    {
+      "start": 10,
+      "end": 17,
+      "text": "Investigação pede atmosfera. Comparação pede clareza."
+    },
+    {
+      "start": 17,
+      "end": 24,
+      "text": "O runtime descobre e executa composições Remotion registradas."
+    },
+    {
+      "start": 24,
+      "end": 31,
+      "text": "Os dados mudam. O template mantém sua identidade visual."
+    },
+    {
+      "start": 31,
+      "end": 36,
+      "text": "Novos formatos. Uma única engine."
+    }
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "text": "Cada história precisa encontrar a linguagem visual certa.",
+      "duration": 7,
+      "visualCue": "A HISTÓRIA DEFINE A LINGUAGEM",
+      "brollKeywords": [],
+      "startFrame": 90,
+      "endFrame": 300
+    },
+    {
+      "id": 2,
+      "text": "Investigação pede atmosfera. Comparação pede clareza.",
+      "duration": 7,
+      "visualCue": "TEMPLATES COM IDENTIDADE PRÓPRIA",
+      "brollKeywords": [],
+      "startFrame": 300,
+      "endFrame": 510
+    },
+    {
+      "id": 3,
+      "text": "O runtime descobre e executa composições Remotion registradas.",
+      "duration": 7,
+      "visualCue": "DESCOBERTA AUTOMÁTICA DE COMPOSIÇÕES",
+      "brollKeywords": [],
+      "startFrame": 510,
+      "endFrame": 720
+    },
+    {
+      "id": 4,
+      "text": "Os dados mudam. O template mantém sua identidade visual.",
+      "duration": 7,
+      "visualCue": "CONTEÚDO SEPARADO DA APRESENTAÇÃO",
+      "brollKeywords": [],
+      "startFrame": 720,
+      "endFrame": 930
+    }
+  ]
+}
