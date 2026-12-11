@@ -68,6 +68,33 @@ interface ComparisonVideoData {
 
 type VideoData = ReviewVideoData | ComparisonVideoData;
 
+function assertValidMediaAssets(data: VideoData, projectRoot: string) {
+  if (process.env.ALLOW_PLACEHOLDER_MEDIA === 'true') return;
+  const candidates: string[] = [];
+  if ('imageUrl' in data && data.imageUrl) candidates.push(data.imageUrl);
+  if ('product1' in data && data.product1?.imageUrl) candidates.push(data.product1.imageUrl);
+  if ('product2' in data && data.product2?.imageUrl) candidates.push(data.product2.imageUrl);
+  if (Array.isArray(data.productImages)) candidates.push(...data.productImages);
+
+  for (const raw of candidates) {
+    const src = String(raw || '').trim();
+    if (!src) continue;
+    if (/D_NQ_NP_galaxy-s24|D_NQ_NP_iphone-15/i.test(src)) {
+      throw new Error('[MediaGuard] URL placeholder detectada: ' + src);
+    }
+    if (/^https?:\/\//i.test(src)) continue;
+    const rel = src.replace(/^\/+/, '');
+    const full = path.resolve(projectRoot, 'public', rel);
+    if (!fs.existsSync(full)) {
+      throw new Error('[MediaGuard] Imagem não encontrada em public/: ' + src);
+    }
+    const size = fs.statSync(full).size;
+    if (size < 5120) {
+      throw new Error('[MediaGuard] Imagem placeholder detectada (' + size + ' bytes < 5 KB): ' + src);
+    }
+  }
+}
+
 async function renderVideo(data: VideoData, outputPath: string): Promise<string> {
   const projectRoot = path.resolve(__dirname, '../..');
   // REMOTION_CHROME_PATH aponta para um Chrome já instalado (ex.: setup-chrome no CI);
@@ -134,6 +161,7 @@ async function renderVideo(data: VideoData, outputPath: string): Promise<string>
     console.log('[Remotion] Bundle compilado em ' + ((Date.now() - bundleStartedAt) / 1000).toFixed(1) + 's.');
   }
 
+  assertValidMediaAssets(data, projectRoot);
   const compositionId = resolveCompositionId(data);
   // selectComposition avalia calculateMetadata com as props reais, então a duração do MP4
   // acompanha totalDuration (a narração) em vez do valor fixo do <Composition>.
@@ -160,13 +188,13 @@ async function renderVideo(data: VideoData, outputPath: string): Promise<string>
     inputProps: data as unknown as InputProps,
     browserExecutable,
     chromeMode,
-    crf: 18,
+    crf: 16,
     // yuv420p + bt709: faixa limitada, o que o YouTube e os celulares decodificam corretamente.
     pixelFormat: 'yuv420p',
     colorSpace: 'bt709',
     // "fast" preserves CRF 18 visual quality while reducing CPU spent in x264
     // on GitHub-hosted runners; frame rendering and visual QA remain unchanged.
-    x264Preset: 'fast',
+    x264Preset: (process.env.REMOTION_X264_PRESET as any) || 'medium',
     audioBitrate: '192k',
     enforceAudioTrack: true,
     imageFormat: 'jpeg',

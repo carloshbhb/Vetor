@@ -16,16 +16,6 @@ import { getBrollStageLayout, SHORTS_STAGE } from '../utils/shorts-safe-zone';
 import { SceneProductStage3D, type ProductModelProfile, type ProductShot } from '../motion-graphics/SceneProductStage3D';
 import type { SceneCreativeDirection } from '../compositions/SceneCreativeTreatment';
 
-/**
- * Vertical (Shorts) stage for one beat. Rendered inside a <Sequence> that starts at the
- * beat, so useCurrentFrame() is the frame within the beat and every beat gets its own
- * punchy entrance.
- *
- * Geometry is tuned for the YouTube Shorts UI (1080x1920): the headline lives above the
- * stage, captions below it, and nothing important sits in the right-hand button column.
- */
-// Centred in the YouTube Shorts safe column (60px left, 160px right => x 60..920) with room
-// for the landing and zoom animations, so no frame of the product reaches into the Shorts UI.
 export const STAGE = SHORTS_STAGE;
 
 type BeatStageProps = {
@@ -42,7 +32,26 @@ type BeatStageProps = {
   brollLabel?: string;
 };
 
-const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
+// Cinematic deceleration curves (no linear robotic camera moves).
+const EXPO_OUT = Easing.bezier(0.16, 1, 0.3, 1);
+const CINEMATIC_IN_OUT = Easing.bezier(0.37, 0, 0.63, 1);
+
+const StageBackdropHalo: React.FC<{ accent: string; opacity?: number }> = ({ accent, opacity = 0.22 }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: STAGE.left - 40,
+      top: STAGE.top + 40,
+      width: STAGE.width + 80,
+      height: STAGE.height - 80,
+      borderRadius: '50%',
+      background: `radial-gradient(circle, ${accent} 0%, transparent 68%)`,
+      opacity,
+      filter: 'blur(42px)',
+      pointerEvents: 'none',
+    }}
+  />
+);
 
 const ProductBox: React.FC<{
   src: string;
@@ -66,19 +75,32 @@ const ProductBox: React.FC<{
       objectFit: 'contain',
       opacity,
       transformOrigin: `${originX * 100}% ${originY * 100}%`,
-      transform: `translate(${x}px, ${y}px) scale(${scale}) rotate(${rotate}deg)`,
-      filter: 'drop-shadow(0 38px 52px rgba(0,0,0,.55))',
+      transform: `translate3d(${x}px, ${y}px, 0) scale(${scale}) rotate(${rotate}deg)`,
+      filter: 'drop-shadow(0 36px 56px rgba(0, 0, 0, 0.62))',
     }}
   />
 );
 
-export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, metric, metricLabel, accent, motion, creativeDirection, productModelUrl, productModelLabel, brollLabel }) => {
+export const BeatStage: React.FC<BeatStageProps> = ({
+  beat,
+  images,
+  brollUrl,
+  metric,
+  metricLabel,
+  accent,
+  motion,
+  creativeDirection,
+  productModelUrl,
+  productModelLabel,
+  brollLabel,
+}) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const length = Math.max(1, beat.endFrame - beat.startFrame);
   const progress = Math.min(1, Math.max(0, frame / length));
   const main = images[0];
   const renderPlan = creativeDirection?.renderPlan;
+
   if (renderPlan?.renderer === 'three-product' && beat.kind !== 'callout' && beat.kind !== 'broll') {
     const shot: ProductShot = renderPlan.shotType.includes('exploded')
       ? 'exploded'
@@ -98,117 +120,156 @@ export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, me
     );
   }
 
-  // Overshooting spring: the product "lands" instead of just fading in.
-  const land = spring({ frame, fps, durationInFrames: 16, config: { damping: 13, stiffness: 170, mass: 0.7 } });
-  const slide = interpolate(frame, [0, 12], [0, 1], { easing: ease, extrapolateRight: 'clamp' });
-  // AI visualIntent drives the real product-camera move, not just a text label.
+  // Smooth spring entrance + eased cinematic camera drift.
+  const enter = spring({
+    frame,
+    fps,
+    durationInFrames: 20,
+    config: { damping: 18, stiffness: 150, mass: 0.8 },
+  });
+  const easedCamera = interpolate(progress, [0, 1], [0, 1], { easing: CINEMATIC_IN_OUT });
+
   const cameraX = motion === 'pan-left'
-    ? interpolate(progress, [0, 1], [24, -24])
+    ? interpolate(easedCamera, [0, 1], [22, -22])
     : motion === 'pan-right'
-      ? interpolate(progress, [0, 1], [-24, 24])
+      ? interpolate(easedCamera, [0, 1], [-22, 22])
       : 0;
-  const cameraY = motion === 'float' ? Math.sin(progress * Math.PI * 2) * 12 : 0;
+  const cameraY = motion === 'float'
+    ? Math.sin(easedCamera * Math.PI * 2) * 10
+    : 0;
   const cameraRotate = motion === 'tilt-left'
-    ? interpolate(progress, [0, 1], [1.8, -1.8])
+    ? interpolate(easedCamera, [0, 1], [1.4, -1.4])
     : motion === 'tilt-right'
-      ? interpolate(progress, [0, 1], [-1.8, 1.8])
+      ? interpolate(easedCamera, [0, 1], [-1.4, 1.4])
       : 0;
   const cameraScale = motion === 'push-in'
-    ? interpolate(progress, [0, 1], [1, 1.075])
-    : interpolate(progress, [0, 1], [1.025, 1]);
+    ? interpolate(easedCamera, [0, 1], [0.98, 1.075])
+    : interpolate(easedCamera, [0, 1], [1.03, 0.99]);
 
   if (beat.kind === 'detail') {
-    // Macro push-in towards a point of the product.
-    const zoom = interpolate(progress, [0, 1], [1.4, 1.62], { easing: Easing.inOut(Easing.quad) });
-    // The zoom is clipped to the stage window, so it reads as a macro lens and never
-    // spills over the headline or the captions.
+    const zoom = interpolate(progress, [0, 1], [1.36, 1.56], { easing: EXPO_OUT });
+    const fadeIn = interpolate(frame, [0, 8], [0, 1], { easing: EXPO_OUT, extrapolateRight: 'clamp' });
     return (
-      <div
-        style={{
-          position: 'absolute',
-          left: STAGE.left,
-          top: STAGE.top,
-          width: STAGE.width,
-          height: STAGE.height,
-          overflow: 'hidden',
-          borderRadius: 44,
-          border: '2px solid rgba(112,196,255,.28)',
-          boxShadow: '0 24px 70px rgba(0,0,0,.4)',
-        }}
-      >
-        <ProductBox
-          src={main}
-          box={{ left: 0, top: 0, width: STAGE.width, height: STAGE.height }}
-          scale={zoom * cameraScale}
-          x={cameraX}
-          y={cameraY}
-          rotate={cameraRotate}
-          originX={beat.focusX}
-          originY={beat.focusY}
-          opacity={interpolate(frame, [0, 5], [0, 1], { extrapolateRight: 'clamp' })}
-        />
-      </div>
+      <>
+        <StageBackdropHalo accent={accent} opacity={0.18} />
+        <div
+          style={{
+            position: 'absolute',
+            left: STAGE.left,
+            top: STAGE.top,
+            width: STAGE.width,
+            height: STAGE.height,
+            overflow: 'hidden',
+            borderRadius: 40,
+            background: 'rgba(15, 22, 35, 0.35)',
+            boxShadow: '0 28px 80px rgba(0, 0, 0, 0.45)',
+            opacity: fadeIn,
+          }}
+        >
+          <ProductBox
+            src={main}
+            box={{ left: 0, top: 0, width: STAGE.width, height: STAGE.height }}
+            scale={zoom * cameraScale}
+            x={cameraX}
+            y={cameraY}
+            rotate={cameraRotate}
+            originX={beat.focusX}
+            originY={beat.focusY}
+          />
+          <AbsoluteFill
+            style={{
+              pointerEvents: 'none',
+              background: 'radial-gradient(ellipse at center, transparent 58%, rgba(8,12,20,0.45) 100%)',
+            }}
+          />
+        </div>
+      </>
     );
   }
 
   if (beat.kind === 'gallery') {
     const src = images[beat.imageIndex % images.length] || main;
-    // Fade + scale in (no sideways slide: the slide would cross the Shorts UI margins).
+    const enterScale = interpolate(enter, [0, 1], [0.91, 1]);
+    const enterY = interpolate(enter, [0, 1], [24, 0]);
+    const enterRotate = interpolate(enter, [0, 1], [-1.2, 0]);
     return (
-      <ProductBox
-        src={src}
-        scale={interpolate(slide, [0, 1], [0.92, 1]) * interpolate(progress, [0, 1], [1.0, 1.03]) * cameraScale}
-        x={cameraX}
-        y={cameraY}
-        rotate={interpolate(slide, [0, 1], [-1.5, 0]) + cameraRotate}
-        opacity={interpolate(frame, [0, 6], [0, 1], { extrapolateRight: 'clamp' })}
-      />
+      <>
+        <StageBackdropHalo accent={accent} opacity={0.2} />
+        <ProductBox
+          src={src}
+          scale={enterScale * cameraScale}
+          x={cameraX}
+          y={enterY + cameraY}
+          rotate={enterRotate + cameraRotate}
+          opacity={interpolate(frame, [0, 8], [0, 1], { easing: EXPO_OUT, extrapolateRight: 'clamp' })}
+        />
+      </>
     );
   }
 
   if (beat.kind === 'callout' && metric) {
-    const cardScale = interpolate(land, [0, 1], [0.6, 1]);
+    const cardReveal = spring({
+      frame: Math.max(0, frame - 3),
+      fps,
+      durationInFrames: 18,
+      config: { damping: 16, stiffness: 175, mass: 0.75 },
+    });
+    const cardScale = interpolate(cardReveal, [0, 1], [0.88, 1]);
+    const cardY = interpolate(cardReveal, [0, 1], [22, 0]);
     const small = metric.length > 9;
+
     return (
       <>
+        <StageBackdropHalo accent={accent} opacity={0.24} />
         <ProductBox
           src={main}
-          scale={interpolate(progress, [0, 1], [0.72, 0.78]) * cameraScale}
+          scale={interpolate(easedCamera, [0, 1], [0.76, 0.82]) * cameraScale}
           x={cameraX}
-          y={72 + cameraY}
+          y={58 + cameraY}
           rotate={cameraRotate}
-          opacity={interpolate(frame, [0, 6], [0, 0.92], { extrapolateRight: 'clamp' })}
+          opacity={interpolate(frame, [0, 8], [0, 0.94], { easing: EXPO_OUT, extrapolateRight: 'clamp' })}
         />
         <div
           style={{
             position: 'absolute',
-            left: 80,
-            top: 590,
-            padding: '30px 46px 26px',
-            borderRadius: 38,
-            background: 'rgba(8,14,26,.9)',
-            border: `3px solid ${accent}`,
-            boxShadow: `0 24px 70px rgba(0,0,0,.45), 0 0 48px ${accent}33`,
+            left: 76,
+            top: 560,
+            padding: '24px 36px',
+            borderRadius: 28,
+            background: 'rgba(10, 15, 26, 0.72)',
+            backdropFilter: 'blur(16px)',
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            boxShadow: '0 24px 64px rgba(0, 0, 0, 0.45)',
             transformOrigin: 'left center',
-            transform: `scale(${cardScale})`,
-            opacity: interpolate(frame, [0, 4], [0, 1], { extrapolateRight: 'clamp' }),
+            transform: `translate3d(0, ${cardY}px, 0) scale(${cardScale})`,
+            opacity: interpolate(cardReveal, [0, 0.6], [0, 1], { extrapolateRight: 'clamp' }),
           }}
         >
           <div
             style={{
+              fontSize: 20,
+              fontWeight: 750,
+              letterSpacing: 3,
+              color: accent,
+              textTransform: 'uppercase',
+            }}
+          >
+            {metricLabel}
+          </div>
+          <div
+            style={{
+              marginTop: 8,
               fontFamily: fonts.heading,
-              fontSize: small ? 104 : 128,
+              fontSize: small ? 88 : 112,
               fontWeight: 800,
-              lineHeight: 1,
-              letterSpacing: -4,
+              lineHeight: 0.96,
+              letterSpacing: -3.5,
               color: '#F7FAFF',
+              fontVariantNumeric: 'tabular-nums',
               whiteSpace: 'nowrap',
             }}
           >
             {metric}
-          </div>
-          <div style={{ marginTop: 14, fontSize: 28, fontWeight: 800, letterSpacing: 5, color: accent }}>
-            {metricLabel}
           </div>
         </div>
       </>
@@ -216,12 +277,12 @@ export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, me
   }
 
   if (beat.kind === 'broll' && brollUrl) {
-    const footageScale = interpolate(progress, [0, 1], [1.04, 1.18]);
+    const footageScale = interpolate(easedCamera, [0, 1], [1.03, 1.14]);
     const footageDrift = motion === 'pan-left'
-      ? interpolate(progress, [0, 1], [22, -22])
+      ? interpolate(easedCamera, [0, 1], [20, -20])
       : motion === 'pan-right'
-        ? interpolate(progress, [0, 1], [-22, 22])
-        : Math.sin(progress * Math.PI * 2) * 10;
+        ? interpolate(easedCamera, [0, 1], [-20, 20])
+        : Math.sin(easedCamera * Math.PI * 2) * 8;
     const stage = getBrollStageLayout(width, height);
     const portrait = height > width;
     return (
@@ -238,7 +299,7 @@ export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, me
             borderRadius: stage.borderRadius,
             background: '#080C14',
             border: portrait ? '2px solid rgba(112,196,255,.24)' : 'none',
-            boxShadow: portrait ? '0 24px 70px rgba(0,0,0,.4)' : 'none',
+            boxShadow: portrait ? '0 28px 80px rgba(0, 0, 0, 0.45)' : 'none',
           }}
         >
           <OffthreadVideo
@@ -247,57 +308,77 @@ export const BeatStage: React.FC<BeatStageProps> = ({ beat, images, brollUrl, me
             delayRenderTimeoutInMilliseconds={90000}
             delayRenderRetries={1}
             style={{
-              position: 'absolute', inset: 0, width: '100%', height: '100%',
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
               objectFit: 'cover',
-              transform: 'translateX(' + footageDrift + 'px) scale(' + footageScale + ')',
+              transform: `translate3d(${footageDrift}px, 0, 0) scale(${footageScale})`,
               filter: 'saturate(1.06) contrast(1.04)',
             }}
           />
-          <AbsoluteFill style={{ background: 'linear-gradient(180deg,rgba(4,9,17,.22),transparent 35%,rgba(4,9,17,.58))' }} />
-          <div style={{
-            position: 'absolute', left: 24, right: 24, bottom: 22, padding: '12px 18px',
-            borderLeft: '4px solid ' + accent, background: 'rgba(5,12,22,.78)',
-            color: '#F7FAFF', fontSize: portrait ? 18 : 20, fontWeight: 900, letterSpacing: 2,
-            maxWidth: 'calc(100% - 48px)',
-          }}>{brollLabel || 'CENA DE USO REAL'}</div>
+          <AbsoluteFill
+            style={{
+              background: 'linear-gradient(180deg, rgba(4,9,17,0.18) 0%, transparent 32%, rgba(4,9,17,0.52) 100%)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              left: 24,
+              bottom: 24,
+              maxWidth: 'calc(100% - 48px)',
+              padding: '8px 14px',
+              borderRadius: 999,
+              background: 'rgba(8, 12, 20, 0.65)',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              color: '#F7FAFF',
+              fontSize: portrait ? 16 : 18,
+              fontWeight: 700,
+              letterSpacing: 1.5,
+            }}
+          >
+            {brollLabel || 'CENA DE USO REAL'}
+          </div>
         </div>
       </AbsoluteFill>
     );
   }
 
-  // hero: the main product shot, landing with a punch and then floating.
+  // hero: clean studio entrance with subtle float.
+  const heroScale = interpolate(enter, [0, 1], [0.92, 1]) * cameraScale;
+  const heroFloatY = Math.sin(easedCamera * Math.PI) * -10;
   return (
-    <ProductBox
-      src={main}
-      scale={interpolate(land, [0, 1], [1.03, 1]) * interpolate(progress, [0, 1], [1, 1.01]) * cameraScale}
-      x={cameraX}
-      y={Math.sin(progress * Math.PI) * -10 + cameraY}
-      rotate={cameraRotate}
-    />
+    <>
+      <StageBackdropHalo accent={accent} opacity={0.22} />
+      <ProductBox
+        src={main}
+        scale={heroScale}
+        x={cameraX}
+        y={heroFloatY + cameraY}
+        rotate={cameraRotate}
+        opacity={interpolate(frame, [0, 8], [0, 1], { easing: EXPO_OUT, extrapolateRight: 'clamp' })}
+      />
+    </>
   );
 };
 
 /**
- * Quick diagonal light sweep that masks the cut between beats and scenes.
- * strength 1 = scene change, ~0.45 = cut inside a scene.
+ * Subtle editorial light-wash cut between beats inside a scene.
  */
-export const BeatWipe: React.FC<{ strength?: number; frames?: number }> = ({ strength = 0.45, frames = 9 }) => {
+export const BeatWipe: React.FC<{ strength?: number; frames?: number }> = ({ strength = 0.35, frames = 10 }) => {
   const frame = useCurrentFrame();
   if (frame >= frames) return null;
-  const t = interpolate(frame, [0, frames], [0, 1], { easing: ease, extrapolateRight: 'clamp' });
+  const t = interpolate(frame, [0, frames], [0, 1], { easing: EXPO_OUT, extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden' }}>
       <div
         style={{
           position: 'absolute',
-          top: -80,
-          bottom: -80,
-          left: '-30%',
-          width: '160%',
-          transform: `translateX(${interpolate(t, [0, 1], [-100, 100])}%) skewX(-14deg)`,
-          background:
-            'linear-gradient(90deg, rgba(20,40,160,0) 0%, rgba(66,133,244,.55) 42%, rgba(220,236,255,.9) 50%, rgba(66,133,244,.55) 58%, rgba(20,40,160,0) 100%)',
-          opacity: interpolate(frame, [0, frames], [1, 0], { extrapolateRight: 'clamp' }) * strength,
+          inset: 0,
+          background: 'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.16), transparent 65%)',
+          opacity: interpolate(t, [0, 1], [strength, 0]),
         }}
       />
     </AbsoluteFill>

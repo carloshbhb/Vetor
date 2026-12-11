@@ -1,7 +1,7 @@
 import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { useLoader, useThree } from '@react-three/fiber';
-import { ContactShadows } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ThreeCanvas } from '@remotion/three';
 import { SHORTS_STAGE } from '../utils/shorts-safe-zone';
@@ -262,6 +262,11 @@ const ProductScene: React.FC<Props> = ({ profile, shot, cameraMove, accent, mode
       <directionalLight position={[4, 6, 7]} intensity={2.2} />
       <pointLight position={[-4, 1, 3]} intensity={36} color={accent} />
       <pointLight position={[3, -2, -4]} intensity={18} color="#8AB4FF" />
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 4, 3]} scale={[6, 2, 1]} color="#FFFFFF" />
+        <Lightformer form="rect" intensity={1.5} position={[-4, 1, 2]} scale={[3, 4, 1]} color={accent} />
+        <Lightformer form="rect" intensity={1.3} position={[4, -1, 2]} scale={[3, 4, 1]} color="#93C5FD" />
+      </Environment>
       <CameraRig move={cameraMove} durationFrames={durationFrames} />
       <group position={[landscapeOffsetX, 0, 0]}>
       <group position={[0, 0.05 + Math.sin(seconds * 1.4) * 0.025, 0]} scale={landscapeScale}>
