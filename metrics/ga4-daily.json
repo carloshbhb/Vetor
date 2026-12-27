@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "property": "properties/458038617",
   "organic": {
     "sessions": 0,
@@ -11,10 +11,6 @@
     "staleDays": 0,
     "lastDataDate": null,
     "daily": [
-      {
-        "date": "2026-09-25",
-        "sessions": 0
-      },
       {
         "date": "2026-09-26",
         "sessions": 0
@@ -370,10 +366,14 @@
       {
         "date": "2026-12-26",
         "sessions": 0
+      },
+      {
+        "date": "2026-12-27",
+        "sessions": 0
       }
     ]
   },
   "topPages": [],
   "anomaly": false,
-  "fetchedAt": "2026-12-26T15:23:29.325Z"
+  "fetchedAt": "2026-12-27T15:45:40.943Z"
 }
